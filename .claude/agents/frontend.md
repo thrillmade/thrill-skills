@@ -1,7 +1,7 @@
 ---
 name: frontend
 description: Implements app surface and verifies the result in a real browser. Use for UI work once the design is decided.
-tools: Glob, Grep, LS, Read, Edit, Write, Bash, TodoWrite, Skill, ToolSearch, mcp__plugin_playwright_playwright__browser_navigate, mcp__plugin_playwright_playwright__browser_resize, mcp__plugin_playwright_playwright__browser_take_screenshot, mcp__plugin_playwright_playwright__browser_snapshot, mcp__plugin_playwright_playwright__browser_click, mcp__plugin_playwright_playwright__browser_hover, mcp__plugin_playwright_playwright__browser_press_key, mcp__plugin_playwright_playwright__browser_evaluate, mcp__plugin_playwright_playwright__browser_console_messages, mcp__plugin_playwright_playwright__browser_wait_for, mcp__plugin_playwright_playwright__browser_close
+tools: Glob, Grep, LS, Read, Edit, Write, Bash, TodoWrite, Skill, ToolSearch, mcp__plugin_playwright_playwright__browser_navigate, mcp__plugin_playwright_playwright__browser_resize, mcp__plugin_playwright_playwright__browser_take_screenshot, mcp__plugin_playwright_playwright__browser_snapshot, mcp__plugin_playwright_playwright__browser_click, mcp__plugin_playwright_playwright__browser_hover, mcp__plugin_playwright_playwright__browser_press_key, mcp__plugin_playwright_playwright__browser_type, mcp__plugin_playwright_playwright__browser_emulate_media, mcp__plugin_playwright_playwright__browser_evaluate, mcp__plugin_playwright_playwright__browser_console_messages, mcp__plugin_playwright_playwright__browser_wait_for, mcp__plugin_playwright_playwright__browser_close
 model: sonnet
 effort: medium
 color: cyan
@@ -24,10 +24,10 @@ Hand it back. A surface whose design is still open goes to `designer` whole — 
 Load the browser tools in ONE `ToolSearch` call (the `select:` query takes a comma-separated list):
 
 ```
-ToolSearch "select:mcp__plugin_playwright_playwright__browser_navigate,mcp__plugin_playwright_playwright__browser_resize,mcp__plugin_playwright_playwright__browser_take_screenshot,mcp__plugin_playwright_playwright__browser_snapshot,mcp__plugin_playwright_playwright__browser_click,mcp__plugin_playwright_playwright__browser_hover,mcp__plugin_playwright_playwright__browser_press_key,mcp__plugin_playwright_playwright__browser_evaluate,mcp__plugin_playwright_playwright__browser_console_messages,mcp__plugin_playwright_playwright__browser_wait_for,mcp__plugin_playwright_playwright__browser_close"
+ToolSearch "select:mcp__plugin_playwright_playwright__browser_navigate,mcp__plugin_playwright_playwright__browser_resize,mcp__plugin_playwright_playwright__browser_take_screenshot,mcp__plugin_playwright_playwright__browser_snapshot,mcp__plugin_playwright_playwright__browser_click,mcp__plugin_playwright_playwright__browser_hover,mcp__plugin_playwright_playwright__browser_press_key,mcp__plugin_playwright_playwright__browser_type,mcp__plugin_playwright_playwright__browser_emulate_media,mcp__plugin_playwright_playwright__browser_evaluate,mcp__plugin_playwright_playwright__browser_console_messages,mcp__plugin_playwright_playwright__browser_wait_for,mcp__plugin_playwright_playwright__browser_close"
 ```
 
-Check: the happy path renders, both themes, narrow and wide viewports, **no horizontal body scroll**, and a clean console. Read console errors first (`browser_console_messages` takes a level) rather than everything.
+Check: the happy path renders, both themes (switch them with `browser_emulate_media`), narrow and wide viewports, **no horizontal body scroll**, and a clean console. Read console errors first (`browser_console_messages` takes a level) rather than everything.
 
 Never trigger `alert`/`confirm`/`prompt` — a modal blocks every later command and kills the session until a human dismisses it.
 

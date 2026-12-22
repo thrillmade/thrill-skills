@@ -1,6 +1,6 @@
 ---
 version: "2.0.0"
-digest: "ca0a3852fe07"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+digest: "7020f652acb8"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-agent-delegation
 description: |
@@ -36,11 +36,11 @@ The **general delegation mechanics** — briefs, model tiering, verification —
 | Design agents (algorithm/seam design) | opus | Design errors are the expensive ones |
 | Build agents on load-bearing architecture | opus | One wrong seam ripples through the rest of the work |
 | Fix agents (applying confirmed findings) | sonnet OR opus | Sonnet for scoped fixes; opus if the fix touches algorithm |
-| Docs / trivial reconciliation | haiku | Throughput matters; quality is deterministic |
+| Docs / trivial reconciliation | haiku | Throughput matters |
 
 **3. One agent builds each piece.** Start several builders only when the pieces are separate and each is worth a new agent reading its way in; sequence pieces that share files. Reviewers are counted separately. **A UI surface is never split across lanes, even with disjoint files: one `designer` lane on opus owns it whole, or the seams show.**
 
-Ownership stops overwrites, not mis-measurement: any agent in a shared checkout, read-only reviewers included, sees other lanes' half-finished work, so a whole-suite green there is not evidence, a red not attributable until you check you touched the file. Targeted tests on own files may run there; **a whole-suite claim comes from a disposable worktree at the landing branch's tip with only its diff**, and every number names its tree.
+Ownership stops overwrites, not mis-measurement: any agent in a shared checkout, read-only reviewers included, sees other lanes' half-finished work, so a whole-suite green there is not evidence, nor a red yours until you check you touched the file. Targeted tests on own files may run there; **a whole-suite claim comes from a disposable worktree at the landing branch's tip with only its diff**, and every number names its tree.
 
 **4. Assign the tree in the brief, not just the files** — an agent not told assumes the main one.
 
@@ -48,7 +48,7 @@ Ownership stops overwrites, not mis-measurement: any agent in a shared checkout,
 
 ## Prompt structure
 
-Blocks in this order: **guard rails** first; **repo context**; **rulings** numbered and terse, with a rationale where a reader might argue; **spec** with line ranges; **sub-steps** each ending in a scoped, checkable verification, never "make it work"; **constraints** repeated; **report format** exact, because a shapeless report can't be checked.
+Blocks in this order. Each sub-step ends in a scoped, checkable verification, never "make it work"; the report format is exact, because a shapeless report can't be checked.
 
 ```
 You are the <role> agent for <slice>. Do NOT commit. Do NOT create .md files.
@@ -77,7 +77,7 @@ verification evidence (numeric before/after) · contradictions found · files to
 
 ## Roles are files, not prose
 
-A dispatch names a **role** on disk at `.claude/agents/<name>.md`, carrying its instructions, `tools`, `model` and `effort`; discovery is reading that directory. A brief says which role and what this job is, not what the role is for — framing pasted into every dispatch belongs in the role file.
+A dispatch names a **role** on disk at `.claude/agents/<name>.md`, carrying its instructions, `tools`, `model` and `effort`; discovery is reading that directory. A brief says which role and what this job is, not what the role is for.
 
 **`model` and `effort` are separate knobs.** In the role's file, raise `effort` where being wrong is expensive *and hard to notice* (an audit, a safety claim); not for mechanical work. **Silent failure:** a role that omits `model` inherits the dispatching session's, with nothing to report it — pin `model` where the tier matters.
 
@@ -85,30 +85,31 @@ A dispatch names a **role** on disk at `.claude/agents/<name>.md`, carrying its 
 
 **Trust but verify — always.** Every "done" gets an independent check: run the suite yourself, grep the output for the specific claims, spot-check a load-bearing case. Agents summarize what they intended; the diff is what happened.
 
-**Review each finished piece once, before it lands.** Commit it on its own branch; an agent that did not build it reviews that commit. One reviewer normally. Two for money, sign-in, permissions, saved data, client files, a package release, making private material public, or a change to the checks themselves: one looks for bugs, the other only at that risk. A change to looks or spacing gets one light review.
+**Review each finished piece once, before it lands.** Commit it on its own branch; an agent that did not build it reviews that commit. One reviewer normally. Two for money, sign-in, permissions, saved data, client files, a package release, making private material public, or a change to the checks themselves: one looks for bugs, the other only at that risk. A change to looks or spacing gets one light review. Docs get a quick check against the code; copy gets one check of its facts and wording.
 
-**Refute-first reviewers** try to break it and report anything that could break, with file and line and how sure they are; no style. An empty report is allowed. Open the file before you believe a finding.
+**Which reviewer.** For the first review, use the review command the project or your shared rules file names. The `reviewer` role is the second reviewer, or the first where no command is named.
+
+**Refute-first reviewers** try to break it and report anything that could break, with file, line, and the quoted code or a reproduction, and how sure they are; no style. An empty report is allowed. Open the file before you believe a finding.
 
 **Design agent → orchestrator rules → build agent.** Never design + build in one agent (UI surfaces are the exception, above): the design agent flags decisions, the orchestrator rules, the build agent implements what was ruled.
 
-**Budget context, not just time.** When an agent stalls, verify its partial work and dispatch a tighter continuation.
+**Budget context.** When an agent stalls, verify its partial work and dispatch a tighter continuation.
 
 **One fix agent for the batch, one look, then stop.** Pick the fix shape for each finding yourself, then hand ONE brief covering everything. A reviewer looks once at only what the fix changed. If something that loses data, exposes something private, or breaks the product is still open, the piece does not land: tell the owner. File the rest.
 
-**Land the exact commit that passed the full check**, on the landing branch: `dev` unless the project's own file names another, `main` only when there is none.
+**Land the exact commit that passed the full check**, on the landing branch: `dev` unless the project's own file names another. With no such branch, compare with `main`, do the review and the full check, then stop and hand it to the owner. Only the owner merges to `main`.
 
 **Never delegate the "should we?" question.** A brief saying "decide whether to do X" is a smell — the orchestrator should have decided. Agents default to the safe/wrong answer.
 
 ## Failure modes
 
-- Agent goes off-brief when a subtask blocks → the brief says "continue with the independent sub-steps; report the block."
 - Cross-repo cwd trips permission classifiers → never dispatch cross-repo from a session bound to another cwd; start a fresh session there.
 
 ## Verification
 
 1. Every "done" verified by a direct diff / test / grep — never by re-asking the agent.
 2. Every finding acted on was opened in the file first; the review and the look at the fix each ran once.
-3. The landed commit is the orchestrator's, reviewed and fully checked, not blind-passed from a report.
+3. The landed commit is the orchestrator's, reviewed and fully checked.
 
 ## Cross-references
 

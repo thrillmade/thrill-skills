@@ -1,6 +1,6 @@
 ---
 version: "2.0.0"
-digest: "446f3b1c30b5"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+digest: "f3cd834df055"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-elite-agent-qa
 description: Use when subagents build something people will look at or use by hand — a page, a screen, an interactive editor — and you must decide which checks it clears before it lands. Covers one independent review of the commit, a browser-driven design check, QA on a fresh case, one fix pass, then landing. Cite when a panel of reviewers or a second full review is planned for one slice, or when a pass came from a headless engine, a responsive emulator or a narrowed desktop window rather than the shipping engine and device, or from a check never shown able to fail.
@@ -35,7 +35,7 @@ Run all three; each catches what the others miss, and repeating one replaces non
 
 ## The Per-Slice Pipeline (run in order)
 
-1. **Scope ONE slice → branch** off the project's landing branch: `dev`, unless the project's own file names another; `main` only when there is no such branch. Small, able to land on its own.
+1. **Scope ONE slice → branch** off the project's landing branch: `dev`, unless the project's own file names another; off `main` when there is no such branch. Small, able to land on its own.
 2. **Design first (complex slices)** — a planning agent reads the *real code* and designs the logic + exact file/function seams before any build. Skip for trivial slices.
 3. **Build** — one agent implements on the branch. It must NOT commit. **For UI that one agent is a single `designer` lane on opus owning the whole surface (every state, every mode step 6 names); never split a surface across builders — the seams show.** The reviewer and the critic stay separate: they check, not shape.
 4. **Commit** — the orchestrator does, on the slice's branch, with an explicit pathspec. Steps 5–7 check that commit, named by its id.
@@ -43,7 +43,7 @@ Run all three; each catches what the others miss, and repeating one replaces non
 6. **Design-critic visual gate** — a dedicated agent drives the browser (cache-bust the JS, screenshot each of the bar's modes: light, dark, increased contrast, forced colors; open menus/states) and challenges the render against the elite bar.
 7. **QA on a FRESH + REALISTIC setup** — verify on a *fresh simple* case (2–3 named items), not only the complex seed, with realistic pointer sequences (pointer-capture, `pointermove` with `buttons:1`, dispatch at the *location*, not the exact `data-*` handle).
 8. **Fix in one pass, look once, stop** — one agent fixes what steps 5–7 found, and you commit it. A reviewer looks once at only what the fix changed, in the browser when the fix is visual. If something that loses data, exposes something private, or breaks the product is still open, the slice does not land: tell the owner. File the rest.
-9. **Full check, then land** — run it on the exact commit that will land, then land that commit on the landing branch. Update the SPEC/docs and plan **in the same pass**.
+9. **Full check, then land** — run it on the exact commit that will land, then land that commit on the landing branch. With no such branch, compare with `main`, then stop and hand it to the owner: only the owner merges to `main`. Update the SPEC/docs and plan **in the same pass**.
 10. **Show the owner** — a preview and a short list of what to look at; looks are theirs to judge. **Interaction slices need their real-mouse pass before release** — synthetic events can't exercise pointer-capture, hover, or thin hit-targets.
 
 ## Orchestration Discipline
@@ -64,7 +64,6 @@ Run all three; each catches what the others miss, and repeating one replaces non
 | Synthetic exact-handle QA (grab the `data-*` el) | Masks real-mouse bugs (thin targets, missing pointer capture). Use location-based events + a human pass. |
 | Skip the design-critic "it's just logic" | UI slices have visual bugs (clipping, off-center, contrast) invisible to code review. |
 | A reviewer that summarizes, not attacks | Prompt it to break the change, or it rubber-stamps. |
-| Another full review after the fix | One look at only what the fix changed, then stop. |
 
 ## Verification
 
