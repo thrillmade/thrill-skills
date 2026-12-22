@@ -1,6 +1,6 @@
 ---
-version: "1.0.9"
-digest: "a1020f100a06"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.10"
+digest: "7925357292c3"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: finding-a-catalog-skill
 description: >-
@@ -63,7 +63,7 @@ Handing work out, gating what comes back, surviving a long session.
 - `making-decision-artifacts` — the owner's call and moves pages
 - `orchestrating-a-multi-agent-run` — start here: the four obligations
 - `orchestrating-agent-delegation` — the brief, model tiering, verify
-- `orchestrating-elite-agent-qa` — the panel and design-critic gate
+- `orchestrating-elite-agent-qa` — review, design check, QA
 - `session-heartbeat` — beats, checkpoints, resuming
 - `unattended-operation` — what a handover permits
 

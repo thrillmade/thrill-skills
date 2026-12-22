@@ -1,6 +1,6 @@
 ---
-version: "1.0.2"
-digest: "6ca852acf9bf"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.0"
+digest: "f97093e56ed9"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: logmind
 description: |
@@ -34,13 +34,27 @@ not. But don't log every tiny edit: the 20-line rule is a guideline;
 use judgement.
 
 ```bash
-logmind log "Use PostgreSQL" -r "Need ACID + joins" -a "MongoDB" -a "SQLite" -i "Pooling"
+logmind log --no-commit "Use PostgreSQL" -r "Need ACID + joins" -a "MongoDB" -a "SQLite" -i "Pooling"
 ```
 
-## `logmind log` IS the commit primitive — no manual git around it
+## Commit the decision with its code
 
-One invocation replaces `git add` + `git commit`. This skill describes
-logmind v1.2.0, the latest release; `logmind version` shows yours.
+**When other work may be in the folder, or you have your own files to
+commit, use `--no-commit`,** then commit the decision file and your own files
+by name, together:
+
+```bash
+logmind log --no-commit "Use PostgreSQL" -r "Need ACID + joins"
+git add docs/decisions-branches/<sanitized-branch>.md src/db.ts
+git commit -m "Use PostgreSQL" -- docs/decisions-branches/<sanitized-branch>.md src/db.ts
+```
+
+Plain `logmind log` commits every changed file, so another agent's
+unfinished work rides along with no error. Use it only in a folder that holds
+nothing but your change; there, one call replaces `git add` + `git commit`.
+
+What the command does, as of logmind v1.2.0, the latest release (`logmind
+version` shows yours):
 
 1. Appends to `docs/decisions-branches/<sanitized-branch>.md` on a feature
    branch (`decisions.branch_aware`, on by default) — one file per branch,
@@ -48,9 +62,9 @@ logmind v1.2.0, the latest release; `logmind version` shows yours.
    directory it appends to `docs/decisions.md` instead. `logmind log`
    routes this, you don't.
 2. **Stages the whole working tree** (`--stage all`, the default) so the
-   decision and its code land in one commit — **don't `git add` first**.
-   `--stage scoped` stages only the decision file when you have unrelated
-   WIP you don't want swept in.
+   decision and its code land in one commit. Plain `logmind log` needs no
+   `git add` first. `--stage scoped` stages only the decision file, so your
+   code is not in that commit. `--no-commit` skips steps 2 and 3.
 3. `git commit` with message `logmind: <decision>`. It **does not push** —
    `git.auto_push` is in the config but v1.2.0 never reads it. Run
    `git push` yourself.
@@ -60,8 +74,8 @@ logmind v1.2.0, the latest release; `logmind version` shows yours.
    prompt path exits 1 on `q` or after three failed rechecks. The commit
    has landed either way.
 
-`logmind log` does not regenerate the derived docs — see below. After it
-you owe only the push.
+`logmind log` does not regenerate the derived docs — see below. Once the
+commit is made, only the push is left.
 
 ## Enforcement: a local hook and a PR gate
 
@@ -113,8 +127,8 @@ base or tip copy to choose between.
 Two PRs that both run `logmind log` don't conflict on the derived docs:
 `logmind init` installs a `.gitattributes` merge-driver block, the
 per-clone `git config` defining the drivers, and a `.git/hooks/post-merge`
-sweep that regenerates what the driver missed (unstaged — the next
-`logmind log` picks it up); `logmind doctor` reports drift on all three.
+sweep that regenerates what the driver missed (unstaged — commit
+it by name; only plain `logmind log` picks it up); `logmind doctor` reports drift on all three.
 Client-side only — it can't help a server-side merge.
 
 ## Authoring skills — `logmind skill …`
@@ -159,8 +173,8 @@ is not reliable in v1.2.0 — don't read it as "up to date".
 
 - Don't write the decision after the fact in past tense for trivial code.
 - Don't reword a decision someone else already logged — link or extend it.
-- Don't bypass the auto-commit (`--no-commit`) unless the project's branch
-  protection requires it.
+- Don't run plain `logmind log` in a folder that holds anything but your
+  change.
 
 ## Cross-references
 

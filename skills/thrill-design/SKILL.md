@@ -1,6 +1,6 @@
 ---
-version: "1.1.3"
-digest: "ab76bd518928"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.1.4"
+digest: "63a69c5f3c46"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: thrill-design
 description: |
@@ -51,7 +51,7 @@ Where [designing-elite-ui](../designing-elite-ui/SKILL.md) owns the universal ru
 
 ## Scale the check to the change
 
-The rule is [designing-elite-ui](../designing-elite-ui/SKILL.md)'s (Verification). The house lean: a look-and-feel tweak — a fade, a tone, a curve, a line of copy — is one builder on one branch, judged by the decider; no panel, no measurement campaign, since measurement governs sizes, grid and contrast, not feel. The full gate is [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md).
+The rule is [designing-elite-ui](../designing-elite-ui/SKILL.md)'s (Verification). The house lean: a look-and-feel tweak — a fade, a tone, a curve, a line of copy — is one builder on one branch, one light review, then the decider judges it; no measurement campaign: that governs sizes, grid and contrast, not feel. The full gate is [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md).
 
 ## Silent failures
 

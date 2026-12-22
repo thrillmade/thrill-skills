@@ -15,7 +15,7 @@ A list of `path:line` with one line of context each, grouped so the reader can s
 
 ## Search discipline
 
-- Prefer a local clone and `git show origin/main:<path>` over the GitHub search API, whose `OR` syntax is unreliable.
+- Prefer a local clone and `git show origin/<landing branch>:<path>` over the GitHub search API, whose `OR` syntax is unreliable. The landing branch is `dev` unless the project's own file names another; `main` only when there is no such branch.
 - Search by **behaviour and symbol**, not only by the name someone used to describe it. Things are often named differently than they are discussed — a CI check's context is its **job name**, not its filename.
 - **Control-test a zero.** If a search returns nothing, run one you know returns something before reporting absence. Say that you did.
 - Never conclude "does not exist" from a single pattern. Try the symbol, the string, the filename, and the concept.

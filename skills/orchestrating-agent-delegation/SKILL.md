@@ -1,10 +1,10 @@
 ---
-version: "1.0.4"
-digest: "243890029b28"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.0"
+digest: "7020f652acb8"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-agent-delegation
 description: |
-  Use when about to dispatch a subagent (or multiple) to execute work, when writing a prompt for another agent that will do the coding, when planning parallel work across agents, when structuring an adversarial review panel, or when a subagent reports "done" and you're about to trust its summary instead of the diff. Names the CTO-as-orchestrator model, the model-tiering table (haiku for exploration, sonnet for build + review + scoped fixes, opus for design agents and load-bearing architecture), the trust-but-verify discipline (verify every "done" against the diff, don't trust the agent's summary), refute-first adversarial reviewer prompts, the design→rule→build separation that prevents agents from silently picking architecture, and the "never delegate the 'should we?' question" rule. Cite when a prompt says "decide whether to do X" (smell — the orchestrator should decide already), when a review panel is prompted to grade rather than refute, when a single agent is asked to both design and build a non-trivial slice, or when a fix agent is dispatched per-finding instead of batched.
+  Use when about to dispatch a subagent (or multiple) to execute work, when writing a prompt for another agent that will do the coding, when planning parallel work across agents, when deciding how many agents review a finished piece, or when a subagent reports "done" and you're about to trust its summary instead of the diff. Names the CTO-as-orchestrator model, one builder per piece, which model to name (the role file's; with no file, haiku for exploration, sonnet for build + review + scoped fixes, opus for design agents and load-bearing architecture), the trust-but-verify discipline (verify every "done" against the diff, don't trust the agent's summary), the review rule (one refute-first reviewer that did not build it, two on risky work, one look at the fix, then stop), the design→rule→build separation that prevents agents from silently picking architecture, and the "never delegate the 'should we?' question" rule. Cite when a prompt says "decide whether to do X" (smell — the orchestrator should decide already), when a reviewer is prompted to grade rather than break the work, when a panel or a second full review is planned for one piece, when a single agent is asked to both design and build a non-trivial slice, or when a fix agent is dispatched per-finding instead of batched.
 ---
 
 # Orchestrating agent delegation
@@ -15,41 +15,40 @@ The **general delegation mechanics** — briefs, model tiering, verification —
 
 - Dispatching subagents to non-trivial work, or writing the prompt for the coding agent.
 - Planning parallel work across agents.
-- Structuring an adversarial review panel.
-- Reviewing a draft prompt before it is sent.
+- Deciding how a finished piece gets reviewed.
 
 ## When NOT to use
 
 - Single-shot trivial tasks (typo fix, one-line rename) — direct action beats delegation overhead.
 - When you are the executing agent, not the orchestrator — this skill is the layer above.
-- Solo work where no delegation is planned.
 
 ## Core principles
 
-**1. The orchestrator owns synthesis; agents own execution.** The orchestrator reads the spec, decides architecture, rules on ambiguities, verifies results. Agents implement a spec it has already committed to: "here's what to do, execute + report."
+**1. The orchestrator owns synthesis; agents own execution.** The orchestrator reads the spec, decides architecture, rules on ambiguities, verifies results. Agents implement a spec it has already committed to.
 
-**2. Model tier matches task complexity.** Three tiers — cheap-fast, mid, frontier — named by their Claude instantiations (haiku / sonnet / opus); map to your stack's.
+**2. Name the model the role's file gives**; the model you name overrides the file. With no role file, match the tier to the task (haiku / sonnet / opus are Claude's cheap-fast, mid and frontier; map to your stack's).
 
 | Task | Tier | Why |
 |---|---|---|
 | Broad code exploration | haiku | Reading is cheap; depth wasted |
-| Adversarial reviewers (refute-first) | sonnet | Pattern recognition + tenacity, not novel reasoning — bump to opus when the correctness surface is subtle or algorithmic |
+| Reviewers | sonnet | Pattern recognition + tenacity, not novel reasoning |
 | Build agents (implementing to spec) | sonnet | Spec removes ambiguity; execution is mechanical |
 | Design agents (algorithm/seam design) | opus | Design errors are the expensive ones |
 | Build agents on load-bearing architecture | opus | One wrong seam ripples through the rest of the work |
 | Fix agents (applying confirmed findings) | sonnet OR opus | Sonnet for scoped fixes; opus if the fix touches algorithm |
-| UI design and build | opus, **one agent per surface** | lanes take different paths and the seams show |
-| Docs / trivial reconciliation | haiku | Throughput matters; quality is deterministic |
+| Docs / trivial reconciliation | haiku | Throughput matters |
 
-**3. Parallelize by file-isolation — and isolate verification separately.** Different files run concurrently; sequence when they share files. Reviewers always parallel (3+ lenses, distinct hunts). Verify isolation. **A UI surface is never split across lanes, even with disjoint files: one `designer` lane on opus owns it whole.**
+**3. One agent builds each piece.** Start several builders only when the pieces are separate and each is worth a new agent reading its way in; sequence pieces that share files. Reviewers are counted separately. **A UI surface is never split across lanes, even with disjoint files: one `designer` lane on opus owns it whole, or the seams show.**
 
-Ownership stops overwrites, not mis-measurement: any agent in a shared checkout, read-only reviewers included, sees other lanes' half-finished work, so a whole-suite green there is not evidence, a red not attributable until you check you touched the file. Targeted tests on own files may run there; **a whole-suite claim comes from a disposable worktree at trunk HEAD with only its diff**, and every number names its tree.
+Ownership stops overwrites, not mis-measurement: any agent in a shared checkout, read-only reviewers included, sees other lanes' half-finished work, so a whole-suite green there is not evidence, nor a red yours until you check you touched the file. Targeted tests on own files may run there; **a whole-suite claim comes from a disposable worktree at the landing branch's tip with only its diff**, and every number names its tree.
 
 **4. Assign the tree in the brief, not just the files** — an agent not told assumes the main one.
 
+**5. Subagents never commit**, except in a throwaway copy inside the session's scratch folder. No brief or project file changes that. You commit, with an explicit pathspec.
+
 ## Prompt structure
 
-Blocks in this order: **guard rails** first; **repo context** so a fresh agent lands with a coordinate system; **rulings** numbered and terse, with a rationale where a reader might argue — this is where authority is encoded; **spec** with line ranges so the agent doesn't hunt; **sub-steps** each ending in a scoped, checkable verification, never "make it work"; **constraints** repeated; **report format** exact, because a shapeless report can't be checked.
+Blocks in this order. Each sub-step ends in a scoped, checkable verification, never "make it work"; the report format is exact, because a shapeless report can't be checked.
 
 ```
 You are the <role> agent for <slice>. Do NOT commit. Do NOT create .md files.
@@ -78,43 +77,45 @@ verification evidence (numeric before/after) · contradictions found · files to
 
 ## Roles are files, not prose
 
-A dispatch names a **role** on disk at `.claude/agents/<name>.md`, carrying its instructions, `tools`, `model` and `effort`; discovery is reading that directory. A brief says which role and what this job is, not what the role is for — framing pasted into every dispatch belongs in the role file. A review pass is a dispatched role too.
+A dispatch names a **role** on disk at `.claude/agents/<name>.md`, carrying its instructions, `tools`, `model` and `effort`; discovery is reading that directory. A brief says which role and what this job is, not what the role is for.
 
-**`model` and `effort` are separate knobs:** a strong model thinking briefly and a cheap one thinking hard are different trades. Raise `effort` where being wrong is expensive *and hard to notice* (an audit, a safety claim); not for mechanical work. **Silent failure:** a role that omits `model` inherits the dispatching session's, with nothing to report it — pin `model` where the tier matters.
+**`model` and `effort` are separate knobs.** In the role's file, raise `effort` where being wrong is expensive *and hard to notice* (an audit, a safety claim); not for mechanical work. **Silent failure:** a role that omits `model` inherits the dispatching session's, with nothing to report it — pin `model` where the tier matters.
 
 ## Rules the orchestrator holds
 
 **Trust but verify — always.** Every "done" gets an independent check: run the suite yourself, grep the output for the specific claims, spot-check a load-bearing case. Agents summarize what they intended; the diff is what happened.
 
-**Refute-first for reviewers.** Panels get an explicit "empty report if genuinely clean." Bad reviewers rubber-stamp; license silence and reward findings with grounded evidence (quoted line / reproduction / named invariant).
+**Review each finished piece once, before it lands.** Commit it on its own branch; an agent that did not build it reviews that commit. One reviewer normally. Two for money, sign-in, permissions, saved data, client files, a package release, making private material public, or a change to the checks themselves: one looks for bugs, the other only at that risk. A change to looks or spacing gets one light review. Docs get a quick check against the code; copy gets one check of its facts and wording.
 
-**Overlap 2–3 concerns across reviewers** from different angles, then triangulate.
+**Which reviewer.** For the first review, use the review command the project or your shared rules file names. The `reviewer` role is the second reviewer, or the first where no command is named.
 
-**Design agent → orchestrator rules → build agent.** Never design + build in one agent (UI surfaces are the exception, above): the design agent flags decisions, the orchestrator rules, the build agent implements what was ruled. Removes a class of "agent silently picked" bugs.
+**Refute-first reviewers** try to break it and report anything that could break, with file, line, and the quoted code or a reproduction, and how sure they are; no style. An empty report is allowed. Open the file before you believe a finding.
 
-**Budget context, not just time.** A fix agent burning 200 tool uses on failing classifier calls is worse than a scoped rebrief: verify a stalled agent's partial work and dispatch a tighter continuation.
+**Design agent → orchestrator rules → build agent.** Never design + build in one agent (UI surfaces are the exception, above): the design agent flags decisions, the orchestrator rules, the build agent implements what was ruled.
 
-**One fix agent for the batch, not one per finding.** After a panel, consolidate findings, pick fix shapes yourself, and hand ONE brief covering everything — cheaper, coherent.
+**Budget context.** When an agent stalls, verify its partial work and dispatch a tighter continuation.
+
+**One fix agent for the batch, one look, then stop.** Pick the fix shape for each finding yourself, then hand ONE brief covering everything. A reviewer looks once at only what the fix changed. If something that loses data, exposes something private, or breaks the product is still open, the piece does not land: tell the owner. File the rest.
+
+**Land the exact commit that passed the full check**, on the landing branch: `dev` unless the project's own file names another. With no such branch, compare with `main`, do the review and the full check, then stop and hand it to the owner. Only the owner merges to `main`.
 
 **Never delegate the "should we?" question.** A brief saying "decide whether to do X" is a smell — the orchestrator should have decided. Agents default to the safe/wrong answer.
 
 ## Failure modes
 
-- Agent goes off-brief when a subtask blocks → the brief says "continue with the independent sub-steps; report the block."
-- Fix shape left ambiguous → agent picks wrong: state it per finding, or name the options.
-- Cross-repo cwd trips permission classifiers (a Claude Code behavior; others vary) → never dispatch cross-repo from a session bound to another cwd; start a fresh session there.
+- Cross-repo cwd trips permission classifiers → never dispatch cross-repo from a session bound to another cwd; start a fresh session there.
 
 ## Verification
 
 1. Every "done" verified by a direct diff / test / grep — never by re-asking the agent.
-2. Adversarial findings triangulated: 2+ reviewers flagging the same thing = real; 1 reviewer alone = judgment call.
-3. The landed commit is the orchestrator's (or consensus-reviewed output), not blind-passed from a report.
+2. Every finding acted on was opened in the file first; the review and the look at the fix each ran once.
+3. The landed commit is the orchestrator's, reviewed and fully checked.
 
 ## Cross-references
 
-- **REQUIRED COMPANION for UI work:** [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md) — *which gates a slice must clear* (adversarial panels, the browser-driving design-critic gate, fresh-case QA), where this skill covers *how to brief and verify*. Hold only this one elsewhere.
+- **REQUIRED COMPANION for UI work:** [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md) — *which gates a slice must clear* (the review, the browser-driving design-critic gate, fresh-case QA), where this skill covers *how to brief and verify*. Hold only this one elsewhere.
 - Authoring the skills your agents load: [skillforge](../skillforge/SKILL.md). Their trigger surface: [skill-frontmatter-quality](../skill-frontmatter-quality/SKILL.md).
 
 ## Sources
 
-- Practitioner-derived from multi-agent slices run at the CTO layer, including the thrill-skills skill-unification build (PR #136: 23-agent build/verify workflow run on this skill's model).
+- Practitioner-derived from multi-agent slices run at the CTO layer, including the thrill-skills skill-unification build (PR #136). The review rule is a house ruling.
