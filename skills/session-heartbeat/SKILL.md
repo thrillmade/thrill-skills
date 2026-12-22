@@ -1,10 +1,10 @@
 ---
-version: "1.0.2"
-digest: "df41921a1df2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.1.0"
+digest: "81469f661f77"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: session-heartbeat
 description: |
-  Use when a session must keep working across a stretch longer than one uninterrupted sitting — an orchestrator rolling through a multi-slice plan for hours, a run that will cross a usage-limit reset, a session resumed after a limit or a compaction with someone else's work in flight, or the moment before dispatching an agent when you do not know whether the remaining window can finish it. Also use when a long run is accumulating wakeups but no landed commits, when you are polling for a result the harness would have pushed to you, or when a resumed session is re-deriving pipeline state it should have read off a checkpoint. Names the per-beat order, the largest-dispatch threshold rule, the checkpoint's required slots, and the resume-as-survivor protocol. Not for a single task inside one sitting, and not the unattended-operation policy — that is `unattended-operation`, which builds on this.
+  Use when a session must keep working across a stretch longer than one uninterrupted sitting — an orchestrator rolling through a multi-slice plan for hours, a run that will cross a usage-limit reset, a session resumed after a limit or a compaction with someone else's work in flight, or the moment before dispatching an agent when you do not know whether the remaining window can finish it. Also use when a long run is accumulating wakeups but no landed commits, when you are polling for a result the harness would have pushed to you, when a resumed session is re-deriving pipeline state it should have read off a checkpoint, or when the owner pauses the work and a wake is still set. Names the per-beat order, the largest-dispatch threshold rule, the checkpoint's required slots, and the resume-as-survivor protocol. Not for a single task inside one sitting, and not the unattended-operation policy — that is `unattended-operation`, which builds on this.
 ---
 
 # Session heartbeat
@@ -34,18 +34,16 @@ This is the **mechanism**. `unattended-operation` is the policy layered on it fo
 3. **Verify the ground.** The commit the run stands on; which branches and worktrees are occupied, by whom. The checkpoint says what you expected; the tree says what happened.
 4. **Dispatch at most what the headroom can finish** (below).
 5. **Checkpoint** (below) — after dispatch, so it records what is in flight.
-6. **Re-arm, last, always.** A beat that ends without scheduling the next one ends the run — silently, with a green tree and no error anywhere. Re-arm even on the beat that decides to pause: a pause is a longer wake, not the absence of one.
+6. **Re-arm, last, unless the owner paused the work.** A beat that ends without scheduling the next one ends the run — silently, with a green tree and no error anywhere. A usage-limit reset is just a longer wake. **An owner's pause is not: cancel any wake already set, arm none, and stay paused until they say resume.**
 
 ## Pacing: derive the interval from the work
 
-The interval is set by **how often new information actually arrives** — the completion time of the shortest thing you await. A beat that wakes to an unchanged world pays a full context read for zero information. Two costs bound it:
+The interval is set by **how often new information actually arrives** — the completion time of the shortest thing you await. Two costs bound it:
 
 - **Below the work's cadence is pure waste.** If dispatches take ~15 minutes, a 3-minute beat wakes five times to learn nothing.
-- **Past the cache TTL, every beat re-writes the prefix.** Anthropic's prompt cache defaults to a 5-minute TTL (1 hour available at 2× the write price), is refreshed free on use, and is measured from the *start* of the request that reads it. Any cadence beyond your configured TTL pays a cache write per beat. That can be the right trade — choose it, don't discover it.
+- **Every beat reads the whole context, and past the cache TTL it re-writes the prefix too.** Anthropic's prompt cache defaults to a 5-minute TTL (1 hour available at 2× the write price), is refreshed free on use, and is measured from the *start* of the request that reads it. Any cadence beyond your configured TTL pays a cache write per beat. That can be the right trade — choose it, don't discover it.
 
-**Establish once, at entry, whether your harness pushes completion notifications into the session.** If it does, the beat is a safety net and should be long — polling for what will be pushed to you is the commonest way a heartbeat burns a night. If it does not, the beat is your only harvest and must be no longer than your shortest dispatch.
-
-*(One instantiation: thrill-skills#173 reports ~20-minute beats — one operator's number for one shape of work, not a default.)*
+**Establish once, at entry, whether your harness pushes completion notifications into the session.** If it does, the beat is a safety net and should be long — polling for what will be pushed to you is the commonest way a heartbeat burns a night. If it does not, the beat is your only harvest: set it to when your shortest dispatch should finish, not sooner.
 
 ## The threshold is your largest dispatch, not a round number
 
@@ -59,7 +57,7 @@ At the threshold:
 
 - **Stop dispatching. Do not kill what is running.** An agent told to stop may still be writing; resetting its files races those writes and leaves a tree neither party owns. Confirm it stopped, *then* reclaim by its owned-files list.
 - **Checkpoint.**
-- **Schedule the wake for the reset, not a short retry.** A retry beat spends a full context read to learn the limit is still there.
+- **Schedule one wake for the reset, not a short retry.** A retry beat spends a full context read to learn the limit is still there.
 
 ## The checkpoint
 
@@ -70,13 +68,13 @@ Write it to a durable file the project already reads — the plan doc. Not sessi
 - **Occupancy** — which trees are not free to merge into.
 - **Next dispatch, already decided.** The resumer executes it; it does not re-derive it.
 - **Blocked, on what** · **Parked, awaiting whom.**
-- **Next wake time, and why** — normal cadence or limit reset. This is what lets a fresh session tell *paused* from *died*.
+- **Next wake time, and why** — normal cadence, limit reset, or *none: the owner paused it*. This is what lets a fresh session tell *paused* from *died*.
 
 ## Resume: you are the survivor
 
 A check must always reach a final state, and a producer that dies cannot get it there, so that falls to a survivor that does not need the producer alive. The resumed session is that survivor.
 
-1. Read the checkpoint before anything else.
+1. Read the checkpoint before anything else. If it records an owner's pause, stop until they say resume.
 2. **Verify it against the tree; do not trust it.** It was written before the last writes landed.
 3. Per in-flight agent: confirm it stopped, then reclaim its files — or let it finish.
 4. Re-fire whatever is recorded pending: reviews and gates that died with their producer.
@@ -88,7 +86,8 @@ Each of these leaves a green tree and reports nothing.
 
 | Failure | How it looks | Fix |
 |---|---|---|
-| Beat never re-armed | The run just stops; no error | Re-arm last, every beat; checkpoint the next wake so absence is detectable |
+| Beat never re-armed | The run just stops; no error | Re-arm last; checkpoint the next wake so absence is detectable |
+| Wake left armed through an owner's pause | Paused work restarts itself | Cancel it; checkpoint the pause |
 | Dispatch that could not finish | A partial diff that reads like work | Per-dispatch headroom check, not a global % |
 | Reset raced a dying agent | Files from two owners; tests pass | Confirm stopped before reclaiming |
 | Merged into an occupied tree | Another agent's edits ride into your commit (whole-tree staging) | Occupancy slot in the checkpoint; commit with an explicit pathspec |
@@ -99,7 +98,7 @@ Each of these leaves a green tree and reports nothing.
 
 1. `git log --oneline <run-start-sha>..HEAD` — the run's value is commits, not beats. State the count.
 2. Every checkpoint names a sha that `git cat-file -e` resolves.
-3. Each beat closed with the next wake already scheduled — check before it ends, not after.
+3. Each beat closed with the next wake already scheduled, or the owner's pause recorded and none armed — check before it ends, not after.
 4. No agent's files were reclaimed without evidence it stopped.
 5. Nothing left pending that no one will sweep.
 

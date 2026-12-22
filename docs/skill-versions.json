@@ -11,14 +11,14 @@
  "enumeration": {
   "refs": "refs/remotes/origin/*",
   "publishing_ref": "origin/main",
-  "commits": 157,
+  "commits": 176,
   "blobs": 419
  },
  "versions_enumerated": 272,
  "verification": {
   "current": "GATED. validate_skills.py recomputes every `current` from skills/<slug>/SKILL.md on every pull request. Needs no git history, so it holds at the depth-1 checkout CI uses.",
   "history": "NOT GATED. History content is derived from git and CI cannot recompute these rows; only that every row's `commit` is an ancestor of the checked revision is gated (`gen_skill_versions.py --check`). Regenerate them in a full clone with `.github/scripts/gen_skill_versions.py --write`.",
-  "history_rows_ungated": 207
+  "history_rows_ungated": 213
  },
  "skills": {
   "apca-contrast": {
@@ -678,8 +678,8 @@
    ]
   },
   "finding-a-catalog-skill": {
-   "current": "a1020f100a06",
-   "version": "1.0.9",
+   "current": "7925357292c3",
+   "version": "1.0.10",
    "authoring_home": "catalog",
    "history": [
     {
@@ -770,8 +770,8 @@
    ]
   },
   "guarding-a-regression": {
-   "current": "15808738e2f6",
-   "version": "1.0.0",
+   "current": "a98a707ea43a",
+   "version": "1.0.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1041,8 +1041,8 @@
    ]
   },
   "orchestrating-a-multi-agent-run": {
-   "current": "f1f2d3b55611",
-   "version": "1.0.3",
+   "current": "605f7a173620",
+   "version": "2.0.0",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1072,8 +1072,8 @@
    ]
   },
   "orchestrating-agent-delegation": {
-   "current": "243890029b28",
-   "version": "1.0.4",
+   "current": "ca0a3852fe07",
+   "version": "2.0.0",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1115,8 +1115,8 @@
    ]
   },
   "orchestrating-elite-agent-qa": {
-   "current": "8ca1bd16dd76",
-   "version": "1.1.4",
+   "current": "446f3b1c30b5",
+   "version": "2.0.0",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1363,8 +1363,8 @@
    ]
   },
   "session-heartbeat": {
-   "current": "df41921a1df2",
-   "version": "1.0.2",
+   "current": "81469f661f77",
+   "version": "1.1.0",
    "authoring_home": "catalog",
    "history": [
     {

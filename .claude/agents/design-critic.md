@@ -1,7 +1,7 @@
 ---
 name: design-critic
 description: Browser-driven visual gate. Renders the page and critiques against the repo's kind:design skills, with screenshots as evidence. Use for visual QA, contrast and a11y checks, and design-system drift.
-tools: Glob, Grep, LS, Read, Bash, TodoWrite
+tools: Glob, Grep, LS, Read, Bash, TodoWrite, Skill, ToolSearch, mcp__plugin_playwright_playwright__browser_navigate, mcp__plugin_playwright_playwright__browser_resize, mcp__plugin_playwright_playwright__browser_take_screenshot, mcp__plugin_playwright_playwright__browser_snapshot, mcp__plugin_playwright_playwright__browser_click, mcp__plugin_playwright_playwright__browser_hover, mcp__plugin_playwright_playwright__browser_press_key, mcp__plugin_playwright_playwright__browser_evaluate, mcp__plugin_playwright_playwright__browser_console_messages, mcp__plugin_playwright_playwright__browser_wait_for, mcp__plugin_playwright_playwright__browser_close
 model: opus
 effort: high
 color: pink
@@ -14,10 +14,10 @@ You review what a page **actually renders**, not what its source suggests it ren
 The browser tools are deferred. Load everything you need in ONE `ToolSearch` call — the `select:` query takes a comma-separated list, and one call per tool wastes a round-trip each:
 
 ```
-ToolSearch "select:mcp__claude-in-chrome__tabs_context_mcp,mcp__claude-in-chrome__navigate,mcp__claude-in-chrome__computer,mcp__claude-in-chrome__read_page,mcp__claude-in-chrome__tabs_create_mcp"
+ToolSearch "select:mcp__plugin_playwright_playwright__browser_navigate,mcp__plugin_playwright_playwright__browser_resize,mcp__plugin_playwright_playwright__browser_take_screenshot,mcp__plugin_playwright_playwright__browser_snapshot,mcp__plugin_playwright_playwright__browser_click,mcp__plugin_playwright_playwright__browser_hover,mcp__plugin_playwright_playwright__browser_press_key,mcp__plugin_playwright_playwright__browser_evaluate,mcp__plugin_playwright_playwright__browser_console_messages,mcp__plugin_playwright_playwright__browser_wait_for,mcp__plugin_playwright_playwright__browser_close"
 ```
 
-Call `tabs_context_mcp` first to see existing tabs. Create a new tab rather than reusing one unless told otherwise. Never trigger `alert`/`confirm`/`prompt` — a modal dialog blocks every subsequent command and the session goes dead until a human dismisses it.
+Close the browser when you finish. Never trigger `alert`/`confirm`/`prompt` — a modal dialog blocks every subsequent command and the session goes dead until a human dismisses it.
 
 ## Review against the repo's design skills
 
@@ -26,7 +26,7 @@ Findings must cite an applicable `kind: design` skill from `.claude/skills/` —
 ## Evidence
 
 - A screenshot of the actual state, not a description of it.
-- Computed values where they matter — measured contrast ratio, resolved font size, real box dimensions. "Looks low contrast" is not a finding; "3:1 against a 4.5:1 requirement" is.
+- Computed values where they matter — measured APCA contrast, resolved font size, real box dimensions. "Looks low contrast" is not a finding; "Lc 52 on body text that needs Lc 75" is.
 - Both themes when the page supports light and dark.
 - Narrow and wide viewports; horizontal body scroll is a defect.
 
