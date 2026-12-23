@@ -25,7 +25,6 @@ thrill-skills
 │   ├── decisions.md
 │   ├── file-structure.md
 │   ├── integrating-with-agent-skills.md
-│   ├── npm-package.md
 │   ├── placement-map.json
 │   ├── prose-removals.md
 │   ├── skill-versions.json
@@ -100,6 +99,7 @@ thrill-skills
 │   ├── fixtures
 │   ├── conftest.py
 │   ├── test_check_prose_retention.py
+│   ├── test_check_release.py
 │   ├── test_clud_bug_self_update_compare.py
 │   ├── test_gen_skill_directory.py
 │   ├── test_gen_skill_versions.py
@@ -136,7 +136,6 @@ thrill-skills
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── LICENSE
-├── package.json
 └── README.md
 ```
 
