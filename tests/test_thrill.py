@@ -1162,3 +1162,51 @@ def test_the_address_git_really_uses_is_checked(world: World) -> None:
     p = world.thrill("update")
     assert p.returncode == 2 and "not at thrillmade/thrill-skills" in p.out, p.out
     assert not world.claude.exists()
+
+
+# --- what it prints ----------------------------------------------------------
+
+TOKEN = "ghs_not_a_real_token"
+
+
+@pytest.mark.parametrize("command", ["status", "update"])
+def test_a_token_in_a_git_rule_is_never_printed(world: World, command: str) -> None:
+    world.ok("update")
+    config = world.home / ".gitconfig"
+    rules = config.read_text().replace('[url "git@github.com:thrillmade/"]\n insteadOf = https://github.com/thrillmade/\n', "")
+    config.write_text(rules + f'[url "https://x-access-token:{TOKEN}@github.com/"]\n insteadOf = https://github.com/\n')
+    p = world.thrill(command)
+    assert p.returncode == 2 and "https://github.com/thrillmade/thrill-skills, not at" in p.out, p.out
+    assert TOKEN not in p.out
+
+
+def test_a_token_in_an_error_from_git_is_never_printed(world: World) -> None:
+    world.ok("update")
+    (world.base / "ssh").write_text(
+        f"#!/bin/sh\necho \"fatal: unable to access 'https://x-access-token:{TOKEN}@github.com/a/b/'\" >&2\nexit 128\n")
+    p = world.thrill("status")
+    assert p.returncode == 2 and "unable to access 'https://github.com/a/b/'" in p.out, p.out
+    assert TOKEN not in p.out
+
+
+def test_an_in_between_version_is_not_promised_to_arrive(world: World) -> None:
+    world.publish(PUBLIC, skill("alpha", "in between"), branch="dev")
+    write(world.installed(), skill("alpha", "in between")["skills/alpha/SKILL.md"])
+    p = world.thrill("update")  # dev has it now
+    assert p.returncode == 1 and "SKILL.md is not on main yet, so it stays until main has it" in p.out, p.out
+    # A release that skipped it: dev moves on, and main gets only what came after.
+    world.publish(PUBLIC, skill("alpha", "released"), branch="dev")
+    world.publish(PUBLIC, skill("alpha", "released"))
+    p = world.thrill("update")
+    assert p.returncode == 1 and ("SKILL.md is an in-between version that no branch has now. When you want "
+                                  "main's copy, move yours aside and run thrill update") in p.out, p.out
+    assert "until main has it" not in p.out
+    assert "in between" in world.installed().read_text()
+
+
+def test_an_edited_copy_is_told_mains_may_be_older(world: World) -> None:
+    world.ok("update")
+    write(world.installed(), "mine\n")
+    p = world.thrill("status")
+    assert ("An edited one stays as it is. To take main's copy, which may be older, move yours aside "
+            "and run thrill update.") in p.out, p.out

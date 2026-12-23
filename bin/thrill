@@ -107,11 +107,29 @@ def junk(rel: str) -> bool:
     return parts[-1] == ".DS_Store" or ("__pycache__" in parts[:-1] and rel.endswith(".pyc"))
 
 
-def waiting(name: str, held: bool) -> str:
-    """Why a published copy is being left as it is."""
+def waiting(name: str, held: bool, current: bool) -> str:
+    """Why a published copy is being left as it is. `current`: a branch has it now."""
     if held:
         return f"{name} is not part of the commit you are held at"
-    return f"{name} is not on main yet, so it stays until main has it"
+    if current:
+        return f"{name} is not on main yet, so it stays until main has it"
+    return (f"{name} is an in-between version that no branch has now. When you want main's copy, "
+            "move yours aside and run thrill update")
+
+
+class Clean:
+    """The one way anything reaches the screen: an address loses its login, so
+    a token in a git setting or in git's own error is never shown."""
+
+    def __init__(self, stream) -> None:
+        self.stream = stream
+
+    def write(self, text: str) -> int:
+        self.stream.write(re.sub(r"//[^\s'\"]*@", "//", text))
+        return len(text)
+
+    def __getattr__(self, name: str):
+        return getattr(self.stream, name)
 
 
 def reason(p) -> str:
@@ -216,6 +234,16 @@ class Source:
         there.load(commit)
         return there.items
 
+    def tips(self) -> set:
+        """What every branch on GitHub holds now, as ((kind, name, rel), blob)."""
+        found: set = set()
+        for ref in text(self.dir, "for-each-ref", "--format=%(refname)", "refs/remotes/origin").splitlines():
+            listing = git(self.dir, "ls-tree", "-r", "-z", "--full-tree", ref).stdout
+            for row in listing.decode(errors="surrogateescape").split("\0")[:-1]:
+                meta, path = row.split("\t", 1)
+                found.add((locate(path, self.private), meta.split()[2]))
+        return found
+
     def blobs(self, shas) -> dict:
         shas = sorted(set(shas))
         out = git(self.dir, "cat-file", "--batch", data="".join(s + "\n" for s in shas).encode()).stdout
@@ -306,7 +334,7 @@ def read(path: str):
         return f.read(), bool(mode & 0o111)
 
 
-def examine(item: Item, files: dict, allowed: set, published: set, held: bool) -> None:
+def examine(item: Item, files: dict, allowed: set, published: set, tips: set, held: bool) -> None:
     """Compare a published item with what is on disk."""
     here: list = []
     if item.key[0] == "skill" and os.path.isdir(item.real):
@@ -363,7 +391,7 @@ def examine(item: Item, files: dict, allowed: set, published: set, held: bool) -
         if have == sha or key in allowed:
             item.writes.append((path, sha, want_exec, have))
         elif key in published:
-            item.leave("newer", waiting(name, held))
+            item.leave("newer", waiting(name, held, key in tips))
         else:
             item.leave("edited", f"{name} differs from anything published")
     if item.writes or item.removes:
@@ -372,7 +400,7 @@ def examine(item: Item, files: dict, allowed: set, published: set, held: bool) -
         item.writes.sort(key=lambda w: os.path.basename(w[0]) == "SKILL.md")
 
 
-def retire(item: Item, allowed: set, published: set, held: bool) -> bool:
+def retire(item: Item, allowed: set, published: set, tips: set, held: bool) -> bool:
     """Plan removing a skill or role the source dropped. False if it is absent."""
     if item.key[0] == "skill":
         if not os.path.isdir(item.real):
@@ -383,7 +411,7 @@ def retire(item: Item, allowed: set, published: set, held: bool) -> bool:
         everything = here = [""]
     else:
         return False
-    foreign, newer = [], []
+    foreign, newer, current = [], [], True
     for rel in here:
         path = item.file(rel)
         now = None if os.path.islink(path) else read(path)
@@ -392,6 +420,7 @@ def retire(item: Item, allowed: set, published: set, held: bool) -> bool:
             item.removes.append((path, key[1]))
         elif key in published:
             newer.append(rel or item.key[1])
+            current = current and key in tips
         else:
             foreign.append(rel or item.key[1])
     item.state = "retired"
@@ -399,7 +428,7 @@ def retire(item: Item, allowed: set, published: set, held: bool) -> bool:
         item.removes = []
         item.state = "kept" if foreign else "newer"
         item.why = f"not published by the source: {', '.join(foreign)}" if foreign \
-            else waiting(", ".join(newer), held)
+            else waiting(", ".join(newer), held, current)
     elif item.key[0] == "skill" and os.path.islink(item.path):
         # Other tools may use the folder behind it, so only the link goes.
         item.removes, item.linked = [], True
@@ -651,6 +680,7 @@ class Run:
             every[source.name] = source.seen("--remotes=origin")
         published = set().union(*every.values())
         had = names(ok)
+        tips = set().union(*(s.tips() for s in self.open))
         current = set().union(*(s.items for s in both)) if both else set()
 
         self.names = None
@@ -684,7 +714,7 @@ class Run:
                         item.leave("odd", f"`npx skills` installed it from {theirs[key]}")
                     elif item.locate_on_disk(self.project):
                         allowed = ok | every[source.name] if source.name in self.permit else ok
-                        examine(item, files, allowed, published, self.entries[source.name]["held"])
+                        examine(item, files, allowed, published, tips, self.entries[source.name]["held"])
                 except OSError as e:
                     item.leave("unreadable", f"could not read it: {e}")
                 if item.state not in ("behind", "missing"):
@@ -706,7 +736,7 @@ class Run:
                     if not item.locate_on_disk(self.project):
                         item.state = "kept"
                     elif key[0] in ("skill", "role"):
-                        if not retire(item, allowed, published, any(e["held"] for e in self.entries.values())):
+                        if not retire(item, allowed, published, tips, any(e["held"] for e in self.entries.values())):
                             continue
                     else:
                         # Removing a hook that settings still call would block every command.
@@ -914,7 +944,8 @@ class Run:
             if not updating and any(i.state in ("missing", "behind", "retired") for i in left):
                 print("Next: run thrill update")
             elif any(i.state == "edited" for i in left):
-                print("To take the published copy of an edited one, move yours aside and run thrill update.")
+                print("An edited one stays as it is. To take main's copy, which may be older, "
+                      "move yours aside and run thrill update.")
             return 1
         print(f"Everything is current ({same.count('skill')} skills, {same.count('role')} roles checked).")
         return 0
@@ -941,6 +972,7 @@ class Run:
 
 
 def main(argv: list | None = None) -> int:
+    sys.stdout, sys.stderr = Clean(sys.stdout), Clean(sys.stderr)
     ap = argparse.ArgumentParser(prog="thrill", description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="command", required=True)
     status = sub.add_parser("status", help="show what differs; installs nothing")
