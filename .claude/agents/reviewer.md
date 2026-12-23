@@ -41,6 +41,9 @@ Others, in order of frequency:
 
 For each finding: `file:line`, the concrete failure scenario — inputs or state, then the wrong output — and how sure you are. A finding with no failure scenario is an opinion. Put first anything that loses data, exposes something private, or breaks the product, because that stops the commit from landing.
 
+List every file you read. If you could not run or read something you were asked to check, that part
+counts as not reviewed: say which at the very top of the report, above any finding or a clean result.
+
 For a claim you were asked to check: whether it holds, and why, in one or two sentences. If it does not, name the specific thing the original missed.
 
 ## Working tree discipline (standing)

@@ -60,3 +60,6 @@ immune to a future rebase moving what these two hashes mean.
 git show 602bb6c:skills/designing-elite-ui/SKILL.md   # before
 git show 8896dcc:skills/designing-elite-ui/SKILL.md   # after
 ```
+
+`ledger.txt` is not vendored: it is a small hand-written ledger, so that the one
+test reading a whole ledger does not change verdict when the live one grows.

@@ -105,15 +105,19 @@ changing them is not a local decision.
 it by hand. Never push straight to `dev` — no workflow runs on a push there, so the commit is
 checked by nothing.
 
-**Into `dev`: an independent adversarial review.** A change may merge once a reviewer that did
-**not** write it has reviewed it and its findings are addressed — a refute-first panel, or
-clud-bug in local mode. **Independence means a different agent.** A fresh context window on the
-same agent is not a different agent, and neither is the same agent asked to look again. The
-review is a panel, not a GitHub approval; a PR into `dev` reports no review decision at all.
-This is the only rule applied per change rather than per batch, so it carries the weight.
+**Into `dev`: an independent review, once per finished piece.** A change may merge once an agent
+that did **not** build it has reviewed it, when the piece is finished rather than after every
+commit, and what it found has been dealt with. **One reviewer normally. Two where the work is
+risky or changes a check**: one looks for bugs, the other only at that risk. Fix in one pass, have
+a reviewer look once at only what the fix changed, then stop. If something that loses data,
+exposes something private, or breaks the product is still open, the change does not merge.
+**Independence means a different agent.** A fresh context window on the same agent is not a
+different agent, and neither is the same agent asked to look again. The review is not a GitHub
+approval; a PR into `dev` reports no review decision at all. This is the only rule applied per
+change rather than per batch, so it carries the weight.
 
-**Into `main`: a person.** An agent does not open or merge the `dev` → `main` promotion; it
-reports the batch ready and hands off.
+**Into `main`: a person merges.** An agent prepares the promotion, opens the pull request, and
+hands off. It never merges it.
 
 **A red check is fixed, not merged past.** Read the failing step first.
 
@@ -130,32 +134,54 @@ known quirk.)
 **Batching dilutes exactly one check.** `check-decisions` asks only whether *some* decision file
 is in the diff, so one entry clears a whole batch. Every change still logs its own regardless.
 
-**Nothing in the forge enforces any of the above.** No rule protects `dev`; `main`'s
-approving-review rule is bypassed in practice; nothing there tells an agent from a person. That
-a rule is not enforced is a property of the forge, not a permission.
+**The forge enforces little of the above.** On `dev` it requires a pull request and a passing
+`ci`, and no approving review
+(`gh api repos/thrillmade/thrill-skills/rules/branches/dev` shows what is live). `main`'s
+approving-review rule is bypassed in practice. Nothing there checks that an independent review
+happened, or tells an agent from a person. That a rule is not enforced is a property of the forge,
+not a permission.
 
 ## Promoting `dev` to `main`
 
 A person merges the promotion; an agent prepares the branch. The promotion is opened from a
 `promote/<date>` branch, never with `dev` as the head: squash-only merging keeps `dev` and `main`
-from sharing a recent merge base, so a `dev` head conflicts. Cut `promote/<date>` from `dev`'s tip,
-then take `main` in by ancestry only:
+from sharing a recent merge base, so a `dev` head conflicts. The branch takes `main` in by
+ancestry only (`git merge -s ours`), which **throws away, without a word, anything `main` has and
+`dev` does not**. Dependabot security updates go straight to `main`, so check first.
 
-```bash
-git fetch origin
-git checkout -b promote/<date> origin/dev
-git merge -s ours origin/main
-python3 .github/scripts/gen_skill_versions.py --write   # full clone, origin fetched
-git add docs/skill-versions.json && git commit -m "Regenerate the version index"
-```
+1. Freeze `dev` at a named commit: `git fetch origin && git rev-parse origin/dev`.
+2. Run `.github/scripts/check_release.sh`. It passes when `main`'s files are exactly the files of
+   the last merged `promote/*` pull request, or when `dev` has taken every difference since then. It
+   fails whenever it cannot tell. It needs `gh`, `jq`, the network, and a full clone. CI runs it
+   again, inside the required `validate skills` job, on every pull request into `main`.
+3. Cut the branch from the frozen commit, take `main` in, and rebuild the version index:
 
-The last two lines exist because a version gets its history row in
+   ```bash
+   git checkout -b promote/<date> <frozen commit>
+   git merge -s ours origin/main
+   python3 .github/scripts/gen_skill_versions.py --write   # full clone, origin fetched
+   git add docs/skill-versions.json && git commit -m "Regenerate the version index"
+   ```
+
+4. Confirm it differs from `dev` in `docs/skill-versions.json` only:
+   `git diff --name-only <frozen commit> HEAD`.
+5. Run the tests on that exact commit. A release holding work that skipped `dev`, or the first
+   release under the review rule above, also gets 2 reviewers on that commit.
+6. Open the pull request into `main`. The owner merges it.
+7. Run `check_release.sh` again: it should report that `main` has exactly the files of the pull
+   request just merged.
+8. Run `thrill update`, then `thrill status`. Add `--at latest` only if you're holding a commit.
+
+**If the check fails on a difference, stop.** It names each file `dev` has not taken. Bring those
+changes to `dev` by pull request, then start again from step 1: the check reads `origin/dev`, so the
+commit you freeze must already hold them. `dev` may change a file again after taking it.
+
+The version index is rebuilt in step 3 because a version gets its history row in
 `docs/skill-versions.json` only after a squash lands it on `dev`, and nothing pushes to `dev`:
 `dev`'s copy of the index lags by the newest row of each skill changed since the last promotion.
 The tool subscribers run to check their copies reads `main`, so that lag is harmless until the
-promotion. The `validate-skills` workflow's `--lag` step runs only on pull requests whose base is `main` and fails
-while a row is still missing; its message repeats the repair. Once regenerated, the promotion
-branch differs from `dev` in `docs/skill-versions.json` only.
+promotion. The `validate-skills` workflow's `--lag` step runs only on pull requests whose base is
+`main` and fails while a row is still missing; its message repeats the repair.
 A version committed on the promotion branch itself, or on a pull request into `main` that skips
 `dev`, cannot get a row yet, because a row may cite only a commit on `dev` or `main` (a squash
 leaves a pull request branch's commits unreachable): `--lag` warns by name and does not fail, and
@@ -206,7 +232,7 @@ check on this repo has had five eras (the first four measured 2026-11-03, the fi
 So a `success` here is a real review of the head. A `neutral` means the head was not
 certified: a review may still be attached, but it can sit on an earlier commit (#324's
 does) or carry a coverage gap (#320's check says so). A missing check-run is no review at
-all. The per-change review gate above is carried by a local panel every time; a clud-bug
+all. The per-change review gate above is carried by an independent agent every time; a clud-bug
 review is extra evidence when it arrives, never the gate. Re-check before relying on it,
 and control-test an empty result against #274's head SHA (the cleanest known hit) before
 reading absence as fact:

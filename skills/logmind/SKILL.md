@@ -1,6 +1,6 @@
 ---
-version: "2.0.0"
-digest: "f97093e56ed9"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.1"
+digest: "f52043689bd8"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: logmind
 description: |
@@ -71,8 +71,9 @@ version` shows yours):
 4. Link-checks the markdown. On findings it prints an advisory; in a
    terminal it offers up to three fix-and-recheck tries, and
    `--no-interactive` (or piped stdin) skips the prompt and exits 0. The
-   prompt path exits 1 on `q` or after three failed rechecks. The commit
-   has landed either way.
+   prompt path exits 1 on `q` or after three failed rechecks. With plain
+   `logmind log` the commit has landed either way; with `--no-commit` the
+   link check still runs and nothing is committed.
 
 `logmind log` does not regenerate the derived docs — see below. Once the
 commit is made, only the push is left.

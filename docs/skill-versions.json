@@ -11,14 +11,14 @@
  "enumeration": {
   "refs": "refs/remotes/origin/*",
   "publishing_ref": "origin/main",
-  "commits": 177,
+  "commits": 157,
   "blobs": 425
  },
- "versions_enumerated": 272,
+ "versions_enumerated": 280,
  "verification": {
   "current": "GATED. validate_skills.py recomputes every `current` from skills/<slug>/SKILL.md on every pull request. Needs no git history, so it holds at the depth-1 checkout CI uses.",
   "history": "NOT GATED. History content is derived from git and CI cannot recompute these rows; only that every row's `commit` is an ancestor of the checked revision is gated (`gen_skill_versions.py --check`). Regenerate them in a full clone with `.github/scripts/gen_skill_versions.py --write`.",
-  "history_rows_ungated": 215
+  "history_rows_ungated": 216
  },
  "skills": {
   "apca-contrast": {
@@ -723,6 +723,12 @@
      "version": "1.0.9",
      "commit": "4554bfd",
      "date": "2026-11-11"
+    },
+    {
+     "v": "7925357292c3",
+     "version": "1.0.10",
+     "commit": "9511f4c",
+     "date": "2026-12-22"
     }
    ]
   },
@@ -779,6 +785,12 @@
      "version": null,
      "commit": "1bec314",
      "date": "2026-08-18"
+    },
+    {
+     "v": "a98a707ea43a",
+     "version": "1.0.1",
+     "commit": "9511f4c",
+     "date": "2026-12-22"
     }
    ]
   },
@@ -839,8 +851,8 @@
    ]
   },
   "logmind": {
-   "current": "f97093e56ed9",
-   "version": "2.0.0",
+   "current": "f52043689bd8",
+   "version": "2.0.1",
    "authoring_home": "repo-mirrored:logmind",
    "history": [
     {
@@ -944,6 +956,12 @@
      "version": "1.0.2",
      "commit": "72b025c",
      "date": "2026-11-03"
+    },
+    {
+     "v": "f97093e56ed9",
+     "version": "2.0.0",
+     "commit": "9511f4c",
+     "date": "2026-12-22"
     }
    ]
   },
@@ -1068,6 +1086,12 @@
      "version": "1.0.3",
      "commit": "3730f46",
      "date": "2026-11-12"
+    },
+    {
+     "v": "605f7a173620",
+     "version": "2.0.0",
+     "commit": "9511f4c",
+     "date": "2026-12-22"
     }
    ]
   },
@@ -1111,6 +1135,12 @@
      "version": "1.0.4",
      "commit": "3730f46",
      "date": "2026-11-12"
+    },
+    {
+     "v": "7020f652acb8",
+     "version": "2.0.0",
+     "commit": "9511f4c",
+     "date": "2026-12-22"
     }
    ]
   },
@@ -1172,6 +1202,12 @@
      "version": "1.1.4",
      "commit": "8732762",
      "date": "2026-11-03"
+    },
+    {
+     "v": "f3cd834df055",
+     "version": "2.0.0",
+     "commit": "9511f4c",
+     "date": "2026-12-22"
     }
    ]
   },
@@ -1384,6 +1420,12 @@
      "version": "1.0.2",
      "commit": "3730f46",
      "date": "2026-11-12"
+    },
+    {
+     "v": "81469f661f77",
+     "version": "1.1.0",
+     "commit": "9511f4c",
+     "date": "2026-12-22"
     }
    ]
   },
@@ -1552,6 +1594,12 @@
      "version": "1.1.3",
      "commit": "9807626",
      "date": "2026-11-06"
+    },
+    {
+     "v": "63a69c5f3c46",
+     "version": "1.1.4",
+     "commit": "9511f4c",
+     "date": "2026-12-22"
     }
    ]
   },

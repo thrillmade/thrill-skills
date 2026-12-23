@@ -43,6 +43,8 @@ on:
 
 permissions:
   contents: read
+  # For check_release.sh, which looks up the last merged promotion.
+  pull-requests: read
 
 jobs:
   validate:
@@ -96,3 +98,12 @@ jobs:
         # nothing on a pull request into dev.
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: python .github/scripts/gen_skill_versions.py --lag
+
+      - name: Check main holds nothing the last promotion did not put there
+        # Pull requests into main only. A promotion takes main in with
+        # `git merge -s ours`, which drops anything main has and dev does not.
+        # Fails when it cannot tell. See AGENTS.md, "Promoting dev to main".
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/check_release.sh

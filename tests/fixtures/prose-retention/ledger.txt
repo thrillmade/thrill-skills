@@ -1,0 +1,11 @@
+# Prose removals
+
+A ledger in the shape of docs/prose-removals.md: prose, then the table, last in
+the file. It holds a smaller row for the skill the test cuts, as the real one
+does, and no row that already covers that cut.
+
+| skill | words | why |
+|---|---|---|
+| clud-bug-collaboration | 12 | A row for another skill. |
+| session-heartbeat | 19 | An earlier, smaller cut. |
+| session-heartbeat | 48 | A later cut, one word short of the fixture's. |
