@@ -38,11 +38,16 @@ name: validate-skills
 # A committed test asserts this filter stays absent.
 on:
   pull_request:
+    # `edited`: a pull request opened against dev and then moved to main has to
+    # run again, or its green check stands without the steps only main gets.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
 permissions:
   contents: read
+  # For check_release.py, which looks up the last merged promotion.
+  pull-requests: read
 
 jobs:
   validate:
@@ -96,3 +101,13 @@ jobs:
         # nothing on a pull request into dev.
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: python .github/scripts/gen_skill_versions.py --lag
+
+      - name: Check releasing this would drop nothing from main
+        # Pull requests into main only. A promotion takes main in with
+        # `git merge -s ours`, which drops anything main has and dev does not.
+        # Fails when it cannot tell. See AGENTS.md, "Promoting dev to main".
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python .github/scripts/check_release.py "$PR_HEAD"

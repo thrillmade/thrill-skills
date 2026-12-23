@@ -10,9 +10,8 @@ __pycache__/
 # Playwright MCP session debris (console logs, page snapshots) — never repo content
 .playwright-mcp/
 
-# npm — this repo ships thrill-skills as content only (no deps, no lockfile
-# needed), so node_modules/ and a stray *.tgz from a local `npm pack` are
-# always build output, never repo content.
+# Node — this repo has no package of its own, so node_modules/ and a stray
+# *.tgz are always debris from a tool run here, never repo content.
 node_modules/
 *.tgz
 
