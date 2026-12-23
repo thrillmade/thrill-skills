@@ -24,6 +24,10 @@ logmind log "summary" -r "why" -a "alternative" -i "implication"
 This project uses [logmind](https://logmind.dev). What counts as a decision, branch routing, `--stage scoped` for unrelated WIP, `logmind doctor`, and the required-reading list ([`docs/timeline.md`](docs/timeline.md), [`docs/decisions.md`](docs/decisions.md), [`docs/file-structure.md`](docs/file-structure.md), `docs/decisions-branches/<branch>.md`) all live in the **`logmind` agent skill** at https://github.com/thrillmade/thrill-skills/tree/main/skills/logmind.
 <!-- logmind-end -->
 
+Where the block above and the `logmind` skill disagree, the skill wins: use `logmind log --no-commit`,
+then commit the decision file and your own files by name. Plain `logmind log` commits every changed
+file, so in a shared folder another agent's unfinished work rides along.
+
 ## Project Overview
 
 <!-- Replace with a short description of what this project does. -->
@@ -40,7 +44,7 @@ python3 .github/scripts/check_prose_retention.py        # no undeclared prose re
 logmind check-links                                     # every markdown link resolves
 logmind check-decisions                                 # changed code needs a decision entry (the check prints its own rule)
 pytest tests/ -q                                        # the gates' own regression guard
-logmind log "…" -r "…" -a "…" -i "…"                    # the commit primitive (see above)
+logmind log --no-commit "…" -r "…" -a "…" -i "…"        # writes the decision; commits nothing (see above)
 ```
 
 The validator runs in about a second. The suite takes minutes: most of its wall clock is the
@@ -153,7 +157,18 @@ ancestry only (`git merge -s ours`), which **throws away, without a word, anythi
 1. Finish the reviews first. A fix from one goes to `dev`, never onto the promotion branch. A
    release holding work that skipped `dev`, or the first release under the review rule above, gets
    2 reviewers.
-2. Freeze `dev` at a named commit: `git fetch origin && git rev-parse origin/dev`.
+2. Freeze `dev` at a named commit and check its 2 derived docs. Use a clone in a folder named
+   `thrill-skills`, because `docs/file-structure.md` records the folder's name. A workflow pushes a
+   commit onto the promotion branch when either doc is out of date, and `check_release.py` then
+   refuses the branch (#356).
+
+   ```bash
+   git fetch origin && git rev-parse origin/dev               # the frozen commit
+   git checkout <frozen commit>
+   logmind timeline --write docs/timeline.md --check
+   logmind file-structure --write docs/file-structure.md --check
+   ```
+
 3. Cut the branch from that commit, take `main` in, and rebuild the version index:
 
    ```bash
@@ -163,21 +178,28 @@ ancestry only (`git merge -s ours`), which **throws away, without a word, anythi
    git add docs/skill-versions.json && git commit -m "Regenerate the version index"
    ```
 
-4. Run `python3 .github/scripts/check_release.py promote/<date>`. It needs `gh`, the network, and a
-   full clone. It passes only when the branch differs from its `dev` commit in
-   `docs/skill-versions.json` alone, and everything `main` changed since the last promotion is
-   already in that commit; its header has the exact rule. CI runs it on the pull request's head,
-   inside the required `validate skills` job.
-5. Run the tests on that exact commit.
-6. Open the pull request into `main`. The owner merges it.
-7. Confirm `main` has the branch's files: `git fetch origin && git diff --exit-code origin/main promote/<date>`.
-8. Run `bin/thrill update`, then `bin/thrill status`.
+4. Run the checks on that exact commit. They need `gh`, the network, and a full clone.
 
-**If the check fails, stop.** It names each file and the `main` commits that touched it. Bring the
-change to `dev` by pull request. If `dev` already has it in another form, put a line
+   ```bash
+   python3 .github/scripts/check_release.py promote/<date>
+   python3 .github/scripts/check_prose_retention.py --base origin/main --head promote/<date>
+   python3 .github/scripts/validate_skills.py
+   python3 .github/scripts/validate_agents.py
+   python3 .github/scripts/gen_skill_versions.py --check
+   python3 .github/scripts/gen_skill_versions.py --lag
+   logmind check-links
+   pytest tests/ -q
+   ```
+
+5. Open the pull request into `main`. The owner merges it.
+6. Confirm `main` has the branch's files: `git fetch origin && git diff --exit-code origin/main promote/<date>`.
+7. Run `bin/thrill update`, then `bin/thrill status`.
+
+**If any check in step 2 or 4 fails, stop.** Bring the fix to `dev` by pull request, then cut the
+branch again from step 2. `check_release.py` names each file and the `main` commits that touched it;
+its header has the exact rule. If `dev` already has a change in another form, put a line
 `Takes main <full commit id>` for each of those commits in the message of a commit on `dev`: a squash
-makes the pull request's description that message, so write the lines there. Then cut the branch again
-from step 2.
+makes the pull request's description that message, so write the lines there.
 
 The version index is rebuilt in step 3 because a version gets its history row in
 `docs/skill-versions.json` only after a squash lands it on `dev`, and nothing pushes to `dev`:
