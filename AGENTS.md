@@ -111,6 +111,7 @@ commit, and what it found has been dealt with. **One reviewer normally. Two wher
 risky or changes a check**: one looks for bugs, the other only at that risk. Fix in one pass, have
 a reviewer look once at only what the fix changed, then stop. If something that loses data,
 exposes something private, or breaks the product is still open, the change does not merge.
+A part that wasn't reviewed is still open: it gets reviewed before the change merges.
 **Independence means a different agent.** A fresh context window on the same agent is not a
 different agent, and neither is the same agent asked to look again. The review is not a GitHub
 approval; a PR into `dev` reports no review decision at all. This is the only rule applied per
@@ -149,12 +150,11 @@ from sharing a recent merge base, so a `dev` head conflicts. The branch takes `m
 ancestry only (`git merge -s ours`), which **throws away, without a word, anything `main` has and
 `dev` does not**. Dependabot security updates go straight to `main`, so check first.
 
-1. Freeze `dev` at a named commit: `git fetch origin && git rev-parse origin/dev`.
-2. Run `.github/scripts/check_release.sh`. It passes when `main`'s files are exactly the files of
-   the last merged `promote/*` pull request, or when `dev` has taken every difference since then. It
-   fails whenever it cannot tell. It needs `gh`, `jq`, the network, and a full clone. CI runs it
-   again, inside the required `validate skills` job, on every pull request into `main`.
-3. Cut the branch from the frozen commit, take `main` in, and rebuild the version index:
+1. Finish the reviews first. A fix from one goes to `dev`, never onto the promotion branch. A
+   release holding work that skipped `dev`, or the first release under the review rule above, gets
+   2 reviewers.
+2. Freeze `dev` at a named commit: `git fetch origin && git rev-parse origin/dev`.
+3. Cut the branch from that commit, take `main` in, and rebuild the version index:
 
    ```bash
    git checkout -b promote/<date> <frozen commit>
@@ -163,18 +163,21 @@ ancestry only (`git merge -s ours`), which **throws away, without a word, anythi
    git add docs/skill-versions.json && git commit -m "Regenerate the version index"
    ```
 
-4. Confirm it differs from `dev` in `docs/skill-versions.json` only:
-   `git diff --name-only <frozen commit> HEAD`.
-5. Run the tests on that exact commit. A release holding work that skipped `dev`, or the first
-   release under the review rule above, also gets 2 reviewers on that commit.
+4. Run `python3 .github/scripts/check_release.py promote/<date>`. It needs `gh`, the network, and a
+   full clone. It passes only when the branch differs from its `dev` commit in
+   `docs/skill-versions.json` alone, and everything `main` changed since the last promotion is
+   already in that commit; its header has the exact rule. CI runs it on the pull request's head,
+   inside the required `validate skills` job.
+5. Run the tests on that exact commit.
 6. Open the pull request into `main`. The owner merges it.
-7. Run `check_release.sh` again: it should report that `main` has exactly the files of the pull
-   request just merged.
-8. Run `thrill update`, then `thrill status`. Add `--at latest` only if you're holding a commit.
+7. Confirm `main` has the branch's files: `git fetch origin && git diff --exit-code origin/main promote/<date>`.
+8. Run `bin/thrill update`, then `bin/thrill status`.
 
-**If the check fails on a difference, stop.** It names each file `dev` has not taken. Bring those
-changes to `dev` by pull request, then start again from step 1: the check reads `origin/dev`, so the
-commit you freeze must already hold them. `dev` may change a file again after taking it.
+**If the check fails, stop.** It names each file and the `main` commits that touched it. Bring the
+change to `dev` by pull request. If `dev` already has it in another form, put a line
+`Takes main <full commit id>` for each of those commits in the message of a commit on `dev`: a squash
+makes the pull request's description that message, so write the lines there. Then cut the branch again
+from step 2.
 
 The version index is rebuilt in step 3 because a version gets its history row in
 `docs/skill-versions.json` only after a squash lands it on `dev`, and nothing pushes to `dev`:
@@ -182,10 +185,10 @@ The version index is rebuilt in step 3 because a version gets its history row in
 The tool subscribers run to check their copies reads `main`, so that lag is harmless until the
 promotion. The `validate-skills` workflow's `--lag` step runs only on pull requests whose base is
 `main` and fails while a row is still missing; its message repeats the repair.
-A version committed on the promotion branch itself, or on a pull request into `main` that skips
-`dev`, cannot get a row yet, because a row may cite only a commit on `dev` or `main` (a squash
-leaves a pull request branch's commits unreachable): `--lag` warns by name and does not fail, and
-the next promotion's regeneration adds the row. So do not change a skill on the promotion branch.
+A version committed on a pull request into `main` that skips `dev` cannot get a row yet, because a
+row may cite only a commit on `dev` or `main` (a squash leaves a pull request branch's commits
+unreachable): `--lag` warns by name and does not fail, and the next promotion's regeneration adds
+the row.
 
 <!-- clud-bug-start -->
 <!-- clud-bug-block-version: v2 -->

@@ -43,6 +43,7 @@ For each finding: `file:line`, the concrete failure scenario — inputs or state
 
 List every file you read. If you could not run or read something you were asked to check, that part
 counts as not reviewed: say which at the very top of the report, above any finding or a clean result.
+A part that wasn't reviewed is still open, and it gets reviewed before the change merges.
 
 For a claim you were asked to check: whether it holds, and why, in one or two sentences. If it does not, name the specific thing the original missed.
 
