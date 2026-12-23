@@ -13,10 +13,11 @@ and the history. There is one record per place (thrill.json) and it holds
 commits, never file fingerprints: whether a file is current, old, or edited by
 hand is worked out from git on every run.
 
-"Published" means a commit that is on the source's GitHub copy. A file is
-replaced or removed only if it is byte for byte one of those, so a hand edit is
-never lost. Without --at, a file newer than the commit being installed is left
-alone too.
+A file is replaced or removed only if it is byte for byte something published,
+so a hand edit is never lost. By itself that means something in the history of
+the commit being installed, or in a commit thrill installed before. A copy that
+is only on another branch is left alone until main has it, unless --at names
+its source on this run.
 
 Exit codes:
 
@@ -34,6 +35,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -60,7 +62,7 @@ class Stop(Exception):
 def git(where, *args, data: bytes | None = None, check: bool = True):
     env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
     env.update(GIT_TERMINAL_PROMPT="0", LC_ALL="C")  # never hang asking for a password
-    cmd = ["git", "-c", "core.quotepath=false", "-c", "log.showRoot=true"]
+    cmd = ["git", "-c", "core.quotepath=false"]
     if where is not None:
         cmd += ["-C", str(where)]
     try:
@@ -94,6 +96,24 @@ def locate(path: str, private: bool):
     return None
 
 
+def names(contents: set) -> set:
+    """The (kind, name) items in a set of ((kind, name, rel), blob)."""
+    return {found[:2] for found, _ in contents}
+
+
+def junk(rel: str) -> bool:
+    """A file the computer makes by itself. It is never anybody's work."""
+    parts = rel.split(os.sep)
+    return parts[-1] == ".DS_Store" or ("__pycache__" in parts[:-1] and rel.endswith(".pyc"))
+
+
+def waiting(name: str, held: bool) -> str:
+    """Why a published copy is being left as it is."""
+    if held:
+        return f"{name} is not part of the commit you are held at"
+    return f"{name} is not on main yet, so it stays until main has it"
+
+
 def reason(p) -> str:
     """The line of git's error that says what went wrong."""
     lines = p.stderr.decode(errors="replace").strip().splitlines() or ["git gave no reason"]
@@ -113,14 +133,20 @@ class Source:
     def open(self) -> None:
         """Clone if missing, check the address, and fetch."""
         if not (self.dir / ".git").is_dir():
+            # Beside it, then renamed: a clone that was cut off is never used.
             self.dir.parent.mkdir(parents=True, exist_ok=True)
-            p = git(None, "clone", "--quiet", URL.format(self.name), str(self.dir), check=False)
+            beside = tempfile.mkdtemp(prefix=self.name + ".partial-", dir=self.dir.parent)
+            p = git(None, "clone", "--quiet", URL.format(self.name), beside, check=False)
             if p.returncode:
+                shutil.rmtree(beside)
                 self.problem = reason(p)
                 return
-        address = text(self.dir, "config", "--get", "remote.origin.url")
-        if not re.fullmatch(ADDRESS.format(self.name), address):
-            raise Stop(f"{self.dir} points at {address}, not at thrillmade/{self.name}.")
+            os.rename(beside, self.dir)
+        # The stored address, and the one git uses after any `insteadOf` rule.
+        for how in (("config", "--get", "remote.origin.url"), ("remote", "get-url", "origin")):
+            address = text(self.dir, *how)
+            if not re.fullmatch(ADDRESS.format(self.name), address):
+                raise Stop(f"{self.dir} points at {address}, not at thrillmade/{self.name}.")
         p = git(self.dir, "fetch", "--quiet", "--prune", "origin", check=False)
         if p.returncode:
             self.problem = reason(p)
@@ -157,27 +183,38 @@ class Source:
         if not self.private and not any(k[0] == "skill" for k in self.items):
             raise Stop(f"{self.name} at {target[:7]} has no skills, so nothing was compared.")
 
-    def history(self):
-        """Which published contents are safe to replace (`old`), which are
-        newer than the target (`new`), and which items the target once had."""
-        first: dict = {}
-        when = 0
-        log = text(self.dir, "log", "--remotes=origin", self.target, "-m", "--raw", "--no-renames",
-                   "--no-abbrev", "--format=%x01%ct")
-        for line in log.splitlines():
-            if line.startswith("\x01"):
-                when = int(line[1:])
-            elif line.startswith(":"):
+    def seen(self, revs: str) -> set:
+        """Every ((kind, name, rel), blob) the history of `revs` ever held.
+        Plumbing only, so nobody's `log.*` settings change what it prints."""
+        commits = git(self.dir, "rev-list", revs).stdout
+        out = git(self.dir, "diff-tree", "--stdin", "-r", "-m", "--root", "--no-renames", "--no-commit-id",
+                  "--no-abbrev", data=commits).stdout.decode(errors="surrogateescape")
+        found: set = set()
+        for line in out.splitlines():
+            if line.startswith(":"):
                 meta, path = line.split("\t", 1)
-                found = locate(path, self.private)
-                sha = meta.split()[3]
-                if found and sha.strip("0"):
-                    first[found, sha] = min(when, first.get((found, sha), when))
-        cut = int(text(self.dir, "log", "-1", "--format=%ct", self.target))
-        old = {k for k, t in first.items() if t <= cut}
-        names = text(self.dir, "log", self.target, "-m", "--no-renames", "--name-only", "--format=")
-        had = {f[:2] for f in (locate(x, self.private) for x in names.splitlines()) if f}
-        return old, set(first) - old, had
+                where, sha = locate(path, self.private), meta.split()[3]
+                if where and sha.strip("0"):
+                    found.add((where, sha))
+        return found
+
+    def has(self, commit) -> bool:
+        return bool(re.fullmatch(r"[0-9a-f]{40}", str(commit))) and not git(
+            self.dir, "cat-file", "-e", commit + "^{commit}", check=False).returncode
+
+    def recorded(self, entry: dict) -> list:
+        """The commits a record says thrill installed from, newest first."""
+        commits = [entry.get("commit"), *entry.get("also", [])]
+        return [c for c in dict.fromkeys(commits) if self.has(c)]
+
+    def older(self, commit: str, than: str) -> bool:
+        return not git(self.dir, "merge-base", "--is-ancestor", commit, than, check=False).returncode
+
+    def at(self, commit: str) -> dict:
+        """The items one commit holds."""
+        there = Source(self.name)
+        there.load(commit)
+        return there.items
 
     def blobs(self, shas) -> dict:
         shas = sorted(set(shas))
@@ -217,6 +254,7 @@ class Item:
         self.label = f"{KINDS[key[0]]} {key[1].removesuffix('.md') if key[0] == 'role' else key[1]}"
         self.real = str(path)
         self.state = "current"  # behind, missing, edited, newer, unreadable, odd, retired, kept
+        self.linked = False  # retired, and only the link to it goes
         self.why = ""
         self.writes: list = []  # (path, blob, executable, what was there)
         self.removes: list = []
@@ -268,32 +306,52 @@ def read(path: str):
         return f.read(), bool(mode & 0o111)
 
 
-def examine(item: Item, files: dict, old: set, new: set, permit: bool) -> None:
+def examine(item: Item, files: dict, allowed: set, published: set, held: bool) -> None:
     """Compare a published item with what is on disk."""
     here: list = []
     if item.key[0] == "skill" and os.path.isdir(item.real):
         here = scan(item.real)
     wanted = {r.casefold(): r for r in files}
-    for rel in here:
-        if rel.casefold() in wanted and rel not in files:
+    removing: set = set()
+    for rel in here:  # what the published copy does not have
+        if rel in files or junk(rel) or os.path.basename(rel).startswith(TMP):
+            continue
+        try:
+            now = None if os.path.islink(item.file(rel)) else read(item.file(rel))
+        except OSError:
+            now = None
+        key = None if now is None else ((*item.key, rel), blob_id(now[0]))
+        if key in allowed:  # a published copy the source has since dropped
+            item.removes.append((item.file(rel), key[1]))
+            removing.add(rel)
+        elif rel.casefold() in wanted:
             item.leave("odd", f"{rel} differs only in capitals from the published {wanted[rel.casefold()]}")
-        elif rel not in files and not os.path.basename(rel).startswith(TMP):
+        else:
             item.extras.append(rel)
-    present = False
+    renamed = {r.casefold() for r in removing}
+    present = bool(removing)
     for rel, (mode, sha) in files.items():
         if mode not in ("100644", "100755"):
             item.leave("unreadable", f"the published {rel or item.key[1]} is a link, so it was refused")
             continue
         parts = rel.split("/") if rel else []
-        chain = [item.real] + [os.path.join(item.real, *parts[: i + 1]) for i in range(len(parts) - 1)]
-        if rel and any(os.path.islink(p) or (os.path.lexists(p) and not os.path.isdir(p)) for p in chain[1:]):
+        chain = ["/".join(parts[: i + 1]) for i in range(len(parts) - 1)]
+        if any(os.path.islink(item.file(r)) or (os.path.isfile(item.file(r)) and r not in removing) for r in chain):
             item.leave("odd", f"there is a link or a file where a folder should be, on the way to {rel}")
             continue
         path, want_exec = item.file(rel), mode == "100755"
         if os.path.islink(path):
             item.leave("odd", f"{rel or item.key[1]} is a link inside it")
             continue
-        now = read(path)
+        now = None
+        if rel and os.path.isdir(path):  # a folder that is now a file
+            under = [r for r in here if r.startswith(rel + "/")]
+            if not all(r in removing or junk(r) for r in under):
+                item.leave("odd", f"there is a folder where {rel} should be")
+                continue
+            item.removes += [(item.file(r), None) for r in under if junk(r)]
+        elif rel in here or rel.casefold() not in renamed:
+            now = read(path)
         if now is None:
             item.writes.append((path, sha, want_exec, None))
             continue
@@ -302,26 +360,27 @@ def examine(item: Item, files: dict, old: set, new: set, permit: bool) -> None:
         if have == sha and now[1] == want_exec:
             continue
         key = ((*item.key, rel), have)
-        if have == sha or key in old or (permit and key in new):
+        if have == sha or key in allowed:
             item.writes.append((path, sha, want_exec, have))
-        elif key in new:
-            item.leave("newer", f"{name} is newer than what would be installed")
+        elif key in published:
+            item.leave("newer", waiting(name, held))
         else:
             item.leave("edited", f"{name} differs from anything published")
-    if item.writes:
+    if item.writes or item.removes:
         item.leave("behind" if present or here else "missing", "")
         # SKILL.md goes last, so a half-finished update still shows as old.
         item.writes.sort(key=lambda w: os.path.basename(w[0]) == "SKILL.md")
 
 
-def retire(item: Item, old: set, new: set, permit: bool) -> bool:
+def retire(item: Item, allowed: set, published: set, held: bool) -> bool:
     """Plan removing a skill or role the source dropped. False if it is absent."""
     if item.key[0] == "skill":
         if not os.path.isdir(item.real):
             return False
-        here = [r for r in scan(item.real) if not os.path.basename(r).startswith(TMP)]
+        everything = [r for r in scan(item.real) if not os.path.basename(r).startswith(TMP)]
+        here = [r for r in everything if not junk(r)]
     elif os.path.lexists(item.real):
-        here = [""]
+        everything = here = [""]
     else:
         return False
     foreign, newer = [], []
@@ -329,9 +388,9 @@ def retire(item: Item, old: set, new: set, permit: bool) -> bool:
         path = item.file(rel)
         now = None if os.path.islink(path) else read(path)
         key = None if now is None else ((*item.key, rel), blob_id(now[0]))
-        if key in old or (permit and key in new):
+        if key in allowed:
             item.removes.append((path, key[1]))
-        elif key in new:
+        elif key in published:
             newer.append(rel or item.key[1])
         else:
             foreign.append(rel or item.key[1])
@@ -339,9 +398,15 @@ def retire(item: Item, old: set, new: set, permit: bool) -> bool:
     if foreign or newer:
         item.removes = []
         item.state = "kept" if foreign else "newer"
-        item.why = f"not published by the source: {', '.join(foreign)}" if foreign else "newer than the source"
-    # SKILL.md goes first, so a half-removed skill stops loading.
-    item.removes.sort(key=lambda r: os.path.basename(r[0]) != "SKILL.md")
+        item.why = f"not published by the source: {', '.join(foreign)}" if foreign \
+            else waiting(", ".join(newer), held)
+    elif item.key[0] == "skill" and os.path.islink(item.path):
+        # Other tools may use the folder behind it, so only the link goes.
+        item.removes, item.linked = [], True
+    else:
+        item.removes += [(item.file(r), None) for r in everything if r not in here]
+        # SKILL.md goes first, so a half-removed skill stops loading.
+        item.removes.sort(key=lambda r: os.path.basename(r[0]) != "SKILL.md")
     return True
 
 
@@ -353,7 +418,8 @@ def write_file(path: str, data: bytes, executable: bool) -> None:
         mode = stat.S_IMODE(os.lstat(path).st_mode)
     except FileNotFoundError:
         mode = 0o644
-    mode = mode | 0o111 if executable else mode & ~0o111
+    # Runnable only by those who can already read it.
+    mode = mode | (mode & 0o444) >> 2 if executable else mode & ~0o111
     handle, tmp = tempfile.mkstemp(prefix=TMP, dir=parent)
     try:
         with os.fdopen(handle, "wb") as f:
@@ -368,24 +434,29 @@ def write_file(path: str, data: bytes, executable: bool) -> None:
 
 
 def apply(item: Item, contents: dict) -> None:
+    if item.linked:
+        os.remove(item.path)
+        return
     if item.key[0] == "skill" and os.path.isdir(item.real):
         for rel in scan(item.real):  # left by a run that was killed
             if os.path.basename(rel).startswith(TMP):
                 os.remove(item.file(rel))
+    for path, seen in item.removes:  # first, as a file may be making way for a folder
+        if seen and blob_id(read(path)[0]) != seen:
+            raise OSError(f"{path} changed while this was running, so it was left")
+        os.remove(path)
+        parent = os.path.dirname(path)
+        while inside(parent, item.real) and not os.listdir(parent):
+            os.rmdir(parent)
+            parent = os.path.dirname(parent)
     for path, sha, executable, seen in item.writes:
         now = read(path)
         if (None if now is None else blob_id(now[0])) != seen:
             raise OSError(f"{path} changed while this was running, so it was left")
         write_file(path, contents[sha], executable)
-    for path, seen in item.removes:
-        if blob_id(read(path)[0]) != seen:
-            raise OSError(f"{path} changed while this was running, so it was left")
-        os.remove(path)
     if item.state == "retired" and item.key[0] == "skill":
         for top, _, _ in os.walk(item.real, topdown=False):
             os.rmdir(top)
-        if os.path.islink(item.path):
-            os.remove(item.path)
 
 
 def load_json(path: Path):
@@ -509,7 +580,7 @@ class Run:
         names = [PUBLIC] if self.project else [PUBLIC, PRIVATE]
         at = parse_at(getattr(self.args, "at", None), names)
         self.record = load_record(self.record_path)
-        self.open, self.cached, self.permit, self.entries, self.back = [], [], {}, {}, []
+        self.open, self.cached, self.permit, self.entries, self.back = [], [], set(), {}, []
         self.held_behind = False
         for name in names:
             source = Source(name)
@@ -529,15 +600,26 @@ class Run:
             want = at.get(name)
             held = bool(known.get("held")) if want is None else want != "latest"
             if want is None and held:
-                commit = source.published(known["commit"])
+                try:
+                    commit = source.published(str(known.get("commit")))
+                except Stop:
+                    repo = f" --repo {shlex.quote(self.project)}" if self.project else ""
+                    self.failed.append(f"{name} is held at {str(known.get('commit'))[:7]}, which is no longer on "
+                                       f"GitHub, so it was not checked. To follow main again: "
+                                       f"thrill update{repo} --at {name}@latest")
+                    source.load(source.main)
+                    self.cached.append(source)
+                    continue
             elif want in (None, "latest"):
                 commit = source.main
             else:
                 commit = source.published(want)
-            self.permit[name] = want is not None or known.get("unfinished") == "at"
-            was = known.get("commit", "")
-            if was and not held and not self.permit[name]:
-                if git(source.dir, "merge-base", "--is-ancestor", was, commit, check=False).returncode:
+            # Only --at, on this run, lets copies that are not on main be replaced.
+            if want is not None:
+                self.permit.add(name)
+            was = known.get("commit")
+            if was and not held and want is None:
+                if not source.has(was) or not source.older(was, commit):
                     self.back.append(name)
                     self.notes.append(f"{name}: main no longer has the commit installed here, and this does "
                                       f"not go backwards by itself. To accept main: thrill update --at {name}@latest")
@@ -548,9 +630,7 @@ class Run:
                 self.notes.append(f"{name} is held at {commit[:7]}.{differs} "
                                   f"To follow main again: thrill update --at latest")
                 if differs:
-                    newest = Source(name)
-                    newest.load(source.main)
-                    self.held_behind |= newest.items != source.items
+                    self.held_behind |= source.at(source.main) != source.items
             self.open.append(source)
 
     def plan(self) -> None:
@@ -563,17 +643,14 @@ class Run:
                     raise Stop(f"Two published copies are called {name} ({owner[key]} and {source.name}). "
                                "Nothing was changed. One of them has to be renamed or removed.")
                 owner[key] = source.name
-        old, new, had = set(), set(), set()
+        ok, every = set(), {}  # safe to replace; everything on any branch
         for source in self.open:
-            o, n, h = source.history()
-            old |= o
-            new |= n
-            had |= h
-            was = self.record["sources"].get(source.name, {}).get("commit")
-            if was and git(source.dir, "cat-file", "-e", was + "^{commit}", check=False).returncode == 0:
-                before = Source(source.name)
-                before.load(was)
-                had |= set(before.items)
+            ok |= source.seen(source.target)
+            for commit in source.recorded(self.record["sources"].get(source.name, {})):
+                ok |= {((*key, rel), sha) for key, files in source.at(commit).items() for rel, (_, sha) in files.items()}
+            every[source.name] = source.seen("--remotes=origin")
+        published = set().union(*every.values())
+        had = names(ok)
         current = set().union(*(s.items for s in both)) if both else set()
 
         self.names = None
@@ -589,7 +666,7 @@ class Run:
                            "thrill update --repo <folder> <skill> ...")
             wanted = {("skill", n) for n in self.names}
             for name in self.names:
-                if ("skill", name) not in current | had:
+                if ("skill", name) not in current | had | names(published):
                     self.failed.append(f"{name} is listed for this project but {PUBLIC} never had it.")
 
         where = {"skill": "skills", "role": "agents", "rules": ".", "hook": "hooks"}
@@ -606,38 +683,44 @@ class Run:
                     if key in theirs and os.path.lexists(item.path):
                         item.leave("odd", f"`npx skills` installed it from {theirs[key]}")
                     elif item.locate_on_disk(self.project):
-                        examine(item, files, old, new, self.permit[source.name])
+                        allowed = ok | every[source.name] if source.name in self.permit else ok
+                        examine(item, files, allowed, published, self.entries[source.name]["held"])
                 except OSError as e:
                     item.leave("unreadable", f"could not read it: {e}")
                 if item.state not in ("behind", "missing"):
-                    item.writes = []  # one problem file leaves the whole item alone
+                    item.writes, item.removes = [], []  # one problem file leaves the whole item alone
                 self.items.append(item)
                 self.source_of[item] = source
         # Nothing is removed unless every source answered: it may have moved.
         if not self.failed and not self.back:
-            permit = any(self.permit.values())
             settings = self.claude / "settings.json"
-            for key in sorted(had - current - set(theirs)):
+            for key in sorted((had | names(published)) - current - set(theirs)):
                 if self.project and key not in wanted:
                     continue
                 item = Item(key, self.claude / where[key[0]] / key[1])
+                allowed = set(ok)
+                for name in self.permit:
+                    if key in had and key in names(every[name]):
+                        allowed |= every[name]
                 try:
                     if not item.locate_on_disk(self.project):
                         item.state = "kept"
                     elif key[0] in ("skill", "role"):
-                        if not retire(item, old, new, permit):
+                        if not retire(item, allowed, published, any(e["held"] for e in self.entries.values())):
                             continue
                     else:
                         # Removing a hook that settings still call would block every command.
                         now = read(item.real)
-                        if now is None or ((*key, ""), blob_id(now[0])) not in old:
+                        if now is None or ((*key, ""), blob_id(now[0])) not in ok:
                             continue
                         item.state = "kept"
                         item.why = f"remove its entry in {settings} first, then delete {item.real}" \
                             if key[0] == "hook" else f"delete {item.real} if you no longer want it"
                 except OSError as e:
                     item.state, item.why = "unreadable", f"could not read it: {e}"
-                self.items.append(item)
+                # Never on main and never installed here: only worth saying if it is a published copy.
+                if key in had or item.state == "newer":
+                    self.items.append(item)
 
         reals: dict = {}
         for item in self.items:
@@ -646,7 +729,7 @@ class Run:
                 for one in (item, twin):
                     one.state, one.writes, one.removes = "odd", [], []
                     one.why = f"{item.label} and {twin.label} are the same folder on disk"
-        self.known = current | had
+        self.known = current | had | names(published)
 
     def guard(self) -> None:
         hooks = [i for i in self.items if i.key[0] == "hook" and i.writes]
@@ -679,19 +762,26 @@ class Run:
             if item.writes:
                 contents.update(self.source_of[item].blobs(w[1] for w in item.writes))
         record = {"format": 1, "sources": dict(self.record["sources"])}
-        for name, entry in self.entries.items():
-            if name not in self.back:
-                record["sources"][name] = entry
+        earlier: dict = {}  # commits whose files may still be here
+        for source in self.open:
+            if source.name not in self.back:
+                entry = record["sources"][source.name] = self.entries[source.name]
+                was = source.recorded(self.record["sources"].get(source.name, {}))
+                earlier[source.name] = [c for c in was if not source.older(c, entry["commit"])]
         if self.project:
             record["skills"] = self.names
         if not record["sources"]:
             return []
+
+        def keeping(**extra) -> dict:
+            sources = dict(record["sources"])
+            for name, commits in earlier.items():
+                sources[name] = dict(sources[name], **extra, **({"also": commits} if commits else {}))
+            return dict(record, sources=sources)
+
         if changes:
             # Say so first: if this run is killed, the next one knows.
-            marked = {n: dict(e, unfinished="at" if self.permit.get(n) else "plain")
-                      if n in self.entries and n not in self.back else e
-                      for n, e in record["sources"].items()}
-            save_record(self.record_path, dict(record, sources=marked))
+            save_record(self.record_path, keeping(unfinished=True))
         done = []
         for item in changes:
             try:
@@ -699,22 +789,50 @@ class Run:
                 done.append(item)
             except OSError as e:
                 self.failed.append(f"Could not finish {item.label}: {e}")
-        if self.project:
-            gone = {i.key[1] for i in done if i.state == "retired"}
-            gone |= {n for n in self.names if ("skill", n) not in {i.key for i in self.items}
-                     and ("skill", n) in self.known and not self.failed}
-            record["skills"] = [n for n in self.names if n not in gone]
         if len(done) == len(changes):
-            if record != self.record:
-                save_record(self.record_path, record)
+            clean = not self.failed and not self.back and all(i.state == "current" or i in done for i in self.items)
+            if clean:
+                earlier = {}  # nothing is left over from them
+            if self.project and not self.failed and not self.back:
+                record["skills"] = [n for n in self.names if not self.retired(n)]
+            if keeping() != self.record:
+                save_record(self.record_path, keeping())
         return done
 
-    def report(self, done: list, missing: list) -> int:
+    def retired(self, name: str) -> bool:
+        """Has main dropped this skill, and are its files gone from the project?"""
+        public = next(s for s in self.open if not s.private)
+        return (not os.path.lexists(self.claude / "skills" / name)
+                and ("skill", name) not in public.at(public.main)
+                and ("skill", name) in names(public.seen(public.main)))
+
+    def stuck(self, merge: bool) -> str:
+        """The command runs from its own clone, so bringing that up to date is
+        how it updates itself. Says how to repair it when that cannot be done."""
+        clone = next((s for s in self.open if not s.private), None)
+        if not clone:
+            return ""
+
+        def ask(*args) -> str:
+            return git(clone.dir, *args, check=False).stdout.decode().strip()
+
+        branch = ask("rev-parse", "--abbrev-ref", "HEAD")
+        failed = merge and branch == "main" and git(
+            clone.dir, "merge", "--quiet", "--ff-only", "origin/main", check=False).returncode
+        behind = ask("rev-parse", "HEAD") != clone.main
+        if not (failed or branch != "main" or not clone.older("HEAD", clone.main)
+                or (behind and ask("status", "--porcelain", "--untracked-files=no"))):
+            return ""
+        here, aside = shlex.quote(str(clone.dir)), shlex.quote(str(clone.dir) + ".old")
+        return (f"thrill's own copy cannot be brought up to date, so the command may be old. To repair it:\n"
+                f"  mv {here} {aside} && git clone {URL.format(PUBLIC)} {here}")
+
+    def report(self, done: list, missing: list, stuck: str) -> int:
         updating = self.args.command == "update"
         unrecorded = [n for n in self.entries if n not in self.record["sources"]]
         unfinished = [n for n, e in self.record["sources"].items() if e.get("unfinished")]
         lines: list = []
-        attention = bool(missing) or self.held_behind or bool(self.back)
+        attention = bool(missing) or self.held_behind or bool(self.back) or bool(stuck)
 
         def group(title: str, items: list, detail: bool = False) -> None:
             if not items:
@@ -737,13 +855,22 @@ class Run:
         group(verb + "update" if verb else "Out of date", by("behind"))
         group(verb + "remove, no longer published" if verb else "No longer published", by("retired"))
         group("Edited by hand, left alone", by("edited"), True)
-        group("Newer than the version to install, left alone", by("newer"), True)
+        group("Published copies, left as they are", by("newer"), True)
         group("Left alone", by("odd", "kept"), True)
         group("Could not be read", by("unreadable"), True)
         group("Held back", by("held back"))
         for item in self.items:
             if item.extras:
                 lines.append(f"Extra files in {item.label}, left in place: {', '.join(item.extras)}")
+        for item in self.items:
+            if item.linked:
+                lines.append(f"Only the link to {item.label} goes. Its folder stays at {item.real}")
+        if self.project:
+            here = {i.key for i in self.items if i.state != "retired"}
+            absent = [n for n in self.names if ("skill", n) not in here
+                      and not os.path.lexists(self.claude / "skills" / n) and not self.retired(n)]
+            if absent and not self.failed:
+                lines.append(f"Listed for this project but not in this version: {', '.join(absent)}")
         if missing:
             lines.append(f"The hard stops are not all switched on. Add these to {self.claude / 'settings.json'}:")
             lines.extend("  " + m for m in missing)
@@ -760,6 +887,8 @@ class Run:
         elif (Path(self.project) / "skills-lock.json").exists():
             lines.append("skills-lock.json is still here. thrill.json replaces it; take these skills out of it.")
         lines.extend(self.notes)
+        if stuck:
+            lines.append(stuck)
         lines.extend(self.failed)
 
         left = [i for i in self.items if i.state != "current" and i not in done]
@@ -786,8 +915,6 @@ class Run:
                 print("Next: run thrill update")
             elif any(i.state == "edited" for i in left):
                 print("To take the published copy of an edited one, move yours aside and run thrill update.")
-            if any(i.state == "newer" for i in left):
-                print("To replace newer copies with the published ones: thrill update --at latest")
             return 1
         print(f"Everything is current ({same.count('skill')} skills, {same.count('role')} roles checked).")
         return 0
@@ -806,12 +933,8 @@ class Run:
             elif self.write:
                 self.guard()
                 done = self.apply()
-                clone = self.open[0]
-                if clone.name == PUBLIC and text(clone.dir, "rev-parse", "--abbrev-ref", "HEAD") == "main":
-                    # The command runs from this clone, so this is how it updates itself.
-                    if git(clone.dir, "merge", "--quiet", "--ff-only", "origin/main", check=False).returncode:
-                        self.notes.append(f"Could not bring {clone.dir} up to date. Was it edited?")
-            return self.report(done, self.settings())
+            stuck = self.stuck(merge=self.write and not blocked)
+            return self.report(done, self.settings(), stuck)
         finally:
             if held:
                 held.close()

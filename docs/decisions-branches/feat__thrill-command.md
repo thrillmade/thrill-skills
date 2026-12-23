@@ -7,8 +7,8 @@
 **Alternatives considered:** Move the older Go program's subscribe code, Grow skills_current.py in place, which outside copies depend on
 
 **Implications:**
-- A file is replaced or removed only when it matches something published on the source's GitHub copy
-- Without --at, a copy newer than the commit being installed is left alone
+- A file is replaced or removed only when it matches the history of the commit being installed, or a commit thrill installed before; --at, on that run and for that source, also allows copies from other branches
+- A published copy that is not on main yet is left alone until main has it
 - Hard stop scripts and shared rules are never removed automatically
 - The first install still needs skills that npx skills manages to be taken out of its lock file
 

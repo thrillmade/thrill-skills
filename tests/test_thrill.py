@@ -44,12 +44,16 @@ class World:
         self.claude = self.home / ".claude"
         self.clock = 1_700_000_000
         self.home.mkdir()
+        ssh = base / "ssh"
+        ssh.write_text("#!/bin/sh\nfor last; do :; done\nname=${last##*/}\n"
+                       f"exec git-upload-pack '{base}/remote/'\"${{name%\\'}}\"\n")
+        ssh.chmod(0o755)
         config = "[user]\n name = t\n email = t@example.com\n"
+        config += '[url "git@github.com:thrillmade/"]\n insteadOf = https://github.com/thrillmade/\n'
         for name in (PUBLIC, PRIVATE):
             self.git(base, "init", "-q", "--bare", "-b", "main", str(self.remote(name)))
             self.git(base, "init", "-q", "-b", "main", str(base / "work" / name))
             self.git(self.work(name), "remote", "add", "origin", str(self.remote(name)))
-            config += f'[url "{self.remote(name)}"]\n insteadOf = https://github.com/thrillmade/{name}\n'
         (self.home / ".gitconfig").write_text(config)
         self.publish(PUBLIC, {**skill("alpha"), **role("scout")})
         self.publish(PRIVATE, {"README.md": "private\n"})
@@ -67,6 +71,8 @@ class World:
             HOME=str(self.home),
             GIT_CONFIG_GLOBAL=str(self.home / ".gitconfig"),
             GIT_CONFIG_NOSYSTEM="1",
+            GIT_SSH_COMMAND=str(self.base / "ssh"),
+            GIT_SSH_VARIANT="simple",
             GIT_AUTHOR_NAME="t",
             GIT_AUTHOR_EMAIL="t@example.com",
             GIT_COMMITTER_NAME="t",
@@ -595,11 +601,11 @@ def test_a_newer_copy_is_not_replaced_without_at(world: World) -> None:
     write(world.installed(), skill("alpha", "on dev")["skills/alpha/SKILL.md"])
     write(world.installed("trial"), skill("trial")["skills/trial/SKILL.md"])
     p = world.thrill("update")
-    assert p.returncode == 1 and "Newer than the version to install" in p.out, p.out
-    assert "thrill update --at latest" in p.out
+    assert p.returncode == 1 and "is not on main yet, so it stays until main has it" in p.out, p.out
     assert "on dev" in world.installed().read_text() and world.installed("trial").is_file()
-    world.ok("update", "--at", "latest")
-    assert "v1" in world.installed().read_text()
+    p = world.thrill("update", "--at", "latest")
+    assert p.returncode == 1, p.out  # trial has nothing on main to replace it, so it stays
+    assert "v1" in world.installed().read_text() and world.installed("trial").is_file()
 
 
 def test_it_does_not_go_backwards_when_main_is_rewritten(world: World) -> None:
@@ -612,7 +618,8 @@ def test_it_does_not_go_backwards_when_main_is_rewritten(world: World) -> None:
     assert p.returncode == 1 and "does not go backwards" in p.out, p.out
     assert "v2" in world.installed().read_text()
     assert world.record()["sources"][PUBLIC]["commit"] == second
-    world.ok("update", "--at", "latest")
+    p = world.thrill("update", "--at", "latest")
+    assert p.returncode == 1 and "cannot be brought up to date" in p.out, p.out  # its own clone too
     assert "v1" in world.installed().read_text()
 
 
@@ -894,3 +901,264 @@ def test_killed_while_removing_is_finished(world: World) -> None:
     assert p.returncode == 9 and not world.installed("beta").exists(), p.out
     world.ok("update")
     assert not (world.claude / "skills/beta").exists()
+
+
+# --- what may be replaced ----------------------------------------------------
+
+
+def test_a_copy_from_another_branch_stays_when_main_moves_past_it(world: World) -> None:
+    world.publish(PUBLIC, skill("alpha", "on dev"), branch="dev")
+    write(world.installed(), skill("alpha", "on dev")["skills/alpha/SKILL.md"])
+    world.publish(PUBLIC, skill("alpha", "later on main"))  # committed after the dev copy
+    p = world.thrill("update")
+    assert p.returncode == 1 and "stays until main has it" in p.out, p.out
+    assert "on dev" in world.installed().read_text()
+    assert "--at latest" not in p.out
+
+
+def drop_branch(world: World, name: str = "dev") -> None:
+    world.git(world.work(PUBLIC), "push", "-q", "origin", f":{name}")
+
+
+def test_what_was_installed_is_replaceable_after_its_branch_is_gone(world: World) -> None:
+    dev = world.publish(PUBLIC, skill("alpha", "on dev"), branch="dev")
+    world.thrill("update", "--at", f"{PUBLIC}@{dev}")
+    drop_branch(world)
+    p = world.thrill("update", "--at", "latest")
+    assert "Edited by hand" not in p.out and p.returncode == 0, p.out
+    assert "v1" in world.installed().read_text()
+
+
+def test_what_was_installed_is_replaceable_after_main_is_rewritten(world: World) -> None:
+    first = world.git(world.work(PUBLIC), "rev-parse", "HEAD")
+    world.publish(PUBLIC, skill("alpha", "v2"))
+    world.ok("update")
+    world.git(world.work(PUBLIC), "push", "-qf", "origin", f"{first}:main")
+    p = world.thrill("status")
+    assert p.returncode == 1 and "Edited by hand" not in p.out, p.out
+    p = world.thrill("update", "--at", "latest")
+    assert "Edited by hand" not in p.out, p.out
+    assert "v1" in world.installed().read_text()
+
+
+def test_permission_from_a_killed_run_is_not_kept(world: World) -> None:
+    world.publish(PUBLIC, skill("beta"))
+    world.publish(PUBLIC, skill("beta", "on dev"), branch="dev")
+    world.ok("update")
+    mine = write(world.installed("beta"), skill("beta", "on dev")["skills/beta/SKILL.md"])
+    world.publish(PUBLIC, skill("alpha", "v2"))
+    # Killed after the record is marked, before alpha is replaced.
+    assert world.thrill("update", "--at", "latest", prelude=(
+        "real = os.replace\n"
+        "def stop(a, b):\n"
+        "    if str(b).endswith('SKILL.md'): os._exit(9)\n"
+        "    real(a, b)\n"
+        "os.replace = stop")).returncode == 9
+    mine.write_text(skill("beta", "on dev")["skills/beta/SKILL.md"])
+    assert world.thrill("update").returncode == 1
+    assert "on dev" in mine.read_text() and "v2" in world.installed().read_text()
+
+
+def test_at_one_source_gives_no_permission_over_the_other(world: World) -> None:
+    world.publish(PRIVATE, skill("secret"))
+    world.ok("update")
+    world.publish(PRIVATE, skill("secret", "private dev"), branch="dev")
+    world.publish(PRIVATE, {"skills/secret/SKILL.md": None})
+    mine = write(world.installed("secret"), skill("secret", "private dev")["skills/secret/SKILL.md"])
+    p = world.thrill("update", "--at", f"{PUBLIC}@latest")
+    assert p.returncode == 1 and "stays until main has it" in p.out, p.out
+    assert "private dev" in mine.read_text()
+
+
+# --- nothing is forgotten ----------------------------------------------------
+
+
+def test_a_removal_that_had_to_wait_is_finished_later(world: World) -> None:
+    dev = world.publish(PUBLIC, skill("trial"), branch="dev")
+    world.thrill("update", "--at", f"{PUBLIC}@{dev}")
+    away = world.base / "away.git"
+    shutil.move(str(world.remote(PRIVATE)), str(away))
+    p = world.thrill("update", "--at", "latest")
+    assert p.returncode == 2 and world.installed("trial").is_file(), p.out
+    shutil.move(str(away), str(world.remote(PRIVATE)))
+    p = world.thrill("status")
+    assert "Not from your sources" not in p.out and "trial" in p.out, p.out
+    world.ok("update")
+    assert not (world.claude / "skills/trial").exists()
+    assert "also" not in world.record()["sources"][PUBLIC]  # nothing left to remember
+
+
+def project_with(world: World, *names: str) -> Path:
+    project = world.base / "project"
+    project.mkdir()
+    world.ok("update", "--repo", str(project), *names)
+    return project
+
+
+def test_a_project_keeps_a_name_while_its_files_are_there(world: World) -> None:
+    first = world.git(world.work(PUBLIC), "rev-parse", "HEAD")
+    world.publish(PUBLIC, skill("beta"))
+    project = project_with(world, "alpha", "beta")
+    world.git(world.work(PUBLIC), "push", "-qf", "origin", f"{first}:main")
+    p = world.thrill("update", "--repo", str(project))
+    assert p.returncode == 1, p.out
+    assert (project / ".claude/skills/beta/SKILL.md").is_file()
+    assert world.record(project / ".claude")["skills"] == ["alpha", "beta"]
+
+
+def test_rolling_a_project_back_keeps_its_list(world: World) -> None:
+    first = world.git(world.work(PUBLIC), "rev-parse", "HEAD")
+    world.publish(PUBLIC, skill("beta"))
+    project = project_with(world, "alpha", "beta")
+    p = world.thrill("update", "--repo", str(project), "--at", first)
+    assert p.returncode == 1 and "Listed for this project but not in this version: beta" in p.out, p.out
+    assert not (project / ".claude/skills/beta").exists()
+    assert world.record(project / ".claude")["skills"] == ["alpha", "beta"]
+    p = world.thrill("status", "--repo", str(project))
+    assert p.returncode == 1 and "never had it" not in p.out, p.out
+    world.ok("update", "--repo", str(project), "--at", "latest")
+    assert (project / ".claude/skills/beta/SKILL.md").is_file()
+
+
+@pytest.mark.parametrize("before, after", [
+    ({"references/old.md": "o\n"}, {}),
+    ({"references": "a file\n"}, {"references/a.md": "a\n"}),
+    ({"references/a.md": "a\n"}, {"references": "a file\n"}),
+    ({"references/A.md": "a\n"}, {"references/a.md": "a2\n"}),
+])
+def test_a_file_the_source_dropped_from_a_skill_goes(world: World, before: dict, after: dict) -> None:
+    under = lambda files: {f"skills/alpha/{k}": v for k, v in files.items()}
+    world.publish(PUBLIC, under(before))
+    world.ok("update")
+    for path in under(before):
+        (world.work(PUBLIC) / path).unlink()
+    shutil.rmtree(world.work(PUBLIC) / "skills/alpha/references", ignore_errors=True)
+    world.git(world.work(PUBLIC), "add", "-A", ".")  # or a change of capitals is not seen
+    world.publish(PUBLIC, under(after))
+    assert world.thrill("status").returncode == 1
+    world.ok("update")
+    base = world.claude / "skills/alpha"
+    have = {str(p.relative_to(base)): p.read_text() for p in base.rglob("*") if p.is_file()}
+    assert have == {"SKILL.md": skill("alpha")["skills/alpha/SKILL.md"], **after}
+    world.ok("status")
+
+
+def test_an_edited_or_unknown_file_the_source_dropped_stays(world: World) -> None:
+    world.publish(PUBLIC, {"skills/alpha/references/old.md": "o\n"})
+    world.ok("update")
+    mine = write(world.claude / "skills/alpha/references/old.md", "mine now\n")
+    world.publish(PUBLIC, {"skills/alpha/references/old.md": None})
+    p = world.ok("update")
+    assert "left in place: references/old.md" in p.out and mine.read_text() == "mine now\n"
+
+
+def test_what_the_computer_makes_by_itself_is_not_yours(world: World) -> None:
+    retire_beta(world)
+    world.publish(PUBLIC, {**skill("gamma")})
+    world.ok("update")
+    for name in ("alpha", "gamma"):
+        write(world.claude / f"skills/{name}/.DS_Store", "x")
+        write(world.claude / f"skills/{name}/scripts/__pycache__/a.cpython-39.pyc", "x")
+    p = world.ok("status")
+    assert "Extra files" not in p.out, p.out
+    world.publish(PUBLIC, {"skills/gamma/SKILL.md": None})
+    world.ok("update")
+    assert not (world.claude / "skills/gamma").exists()
+    assert (world.claude / "skills/alpha/.DS_Store").is_file()
+
+
+# --- links and modes ---------------------------------------------------------
+
+
+def test_retiring_a_linked_skill_removes_only_the_link(world: World) -> None:
+    world.publish(PUBLIC, skill("beta"))
+    real = write(world.home / ".agents/skills/beta/SKILL.md", skill("beta")["skills/beta/SKILL.md"])
+    (world.claude / "skills").mkdir(parents=True)
+    (world.claude / "skills/beta").symlink_to("../../.agents/skills/beta")
+    world.ok("update")
+    world.publish(PUBLIC, {"skills/beta/SKILL.md": None})
+    p = world.ok("update")
+    assert not os.path.lexists(world.claude / "skills/beta") and real.is_file(), p.out
+    assert f"Only the link to skill beta goes. Its folder stays at {real.parent}" in p.out
+
+
+@pytest.mark.parametrize("was, becomes", [(0o600, 0o700), (0o640, 0o750)])
+def test_the_executable_mark_lets_nobody_new_in(world: World, was: int, becomes: int) -> None:
+    files = {"skills/alpha/run.sh": "echo\n"}
+    world.publish(PUBLIC, files)
+    world.ok("update")
+    target = world.claude / "skills/alpha/run.sh"
+    target.chmod(was)
+    world.publish(PUBLIC, files, executable=("skills/alpha/run.sh",))
+    world.ok("update")
+    assert stat.S_IMODE(target.stat().st_mode) == becomes
+
+
+# --- never stuck, never a false "current" ------------------------------------
+
+
+def test_a_clone_that_cannot_update_itself_is_not_current(world: World) -> None:
+    world.ok("update")
+    clone = world.clone()
+    write(clone / "local.txt", "x")
+    world.git(clone, "add", "local.txt")
+    world.git(clone, "commit", "-qm", "local")
+    world.publish(PUBLIC, skill("alpha", "v2"))
+    p = world.thrill("update")
+    assert p.returncode == 1 and "cannot be brought up to date" in p.out, p.out
+    assert world.thrill("status").returncode == 1
+    repair = p.out.split("To repair it:\n")[1].splitlines()[0].strip()
+    subprocess.run(repair, shell=True, env=world.env(), check=True, capture_output=True)
+    world.ok("status")
+
+
+def test_a_held_commit_that_is_gone_does_not_stop_the_other_source(world: World) -> None:
+    dev = world.publish(PUBLIC, skill("alpha", "on dev"), branch="dev")
+    world.thrill("update", "--at", f"{PUBLIC}@{dev}")
+    drop_branch(world)
+    world.publish(PRIVATE, skill("secret"))
+    p = world.thrill("update")
+    assert p.returncode == 2 and "no longer on GitHub" in p.out, p.out
+    assert f"thrill update --at {PUBLIC}@latest" in p.out
+    assert world.installed("secret").is_file() and "on dev" in world.installed().read_text()
+    world.ok("update", "--at", f"{PUBLIC}@latest")
+
+
+def test_a_first_clone_that_was_cut_off_is_started_again(world: World) -> None:
+    p = world.thrill("update", prelude=(
+        "import subprocess\n"
+        "real = subprocess.run\n"
+        "def cut(cmd, *a, **k):\n"
+        "    if 'clone' not in cmd: return real(cmd, *a, **k)\n"
+        "    real(['git', 'init', '-q', cmd[-1]])\n"
+        "    real(['git', '-C', cmd[-1], 'remote', 'add', 'origin', cmd[-2]])\n"
+        "    os._exit(9)\n"
+        "subprocess.run = cut"))
+    assert p.returncode == 9, p.out
+    assert not world.clone().exists()
+    world.ok("update")
+
+
+def test_signed_commits_and_log_show_signature(world: World) -> None:
+    gpg = world.base / "gpg"
+    gpg.write_text("#!/bin/sh\ncase \"$*\" in\n*--verify*) echo 'gpg: Good signature' >&2\n"
+                   "  echo '[GNUPG:] GOODSIG 0 t' ;;\n*) cat >/dev/null\n"
+                   "  printf '\\n[GNUPG:] SIG_CREATED \\n' >&2\n"
+                   "  printf -- '-----BEGIN PGP SIGNATURE-----\\nx\\n-----END PGP SIGNATURE-----\\n' ;;\nesac\n")
+    gpg.chmod(0o755)
+    with open(world.home / ".gitconfig", "a") as f:
+        f.write(f"[gpg]\n program = {gpg}\n[log]\n showSignature = true\n")
+    work = world.work(PUBLIC)
+    world.git(work, "config", "commit.gpgsign", "true")
+    world.publish(PUBLIC, skill("alpha", "v2"))
+    assert "Good signature" in world.git(work, "log", "-1")  # the control: it does print
+    world.ok("update")
+    world.ok("status")
+
+
+def test_the_address_git_really_uses_is_checked(world: World) -> None:
+    with open(world.home / ".gitconfig", "a") as f:
+        f.write(f'[url "{world.remote(PUBLIC)}"]\n insteadOf = https://github.com/thrillmade/{PUBLIC}\n')
+    p = world.thrill("update")
+    assert p.returncode == 2 and "not at thrillmade/thrill-skills" in p.out, p.out
+    assert not world.claude.exists()
