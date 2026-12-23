@@ -17,7 +17,8 @@ first-parent line that is also on dev's first-parent line.
 2. A promotion carries nothing of its own: R differs from its dev point only in
    docs/skill-versions.json.
 3. Take the newest merged pull request into main that was a promotion by rule 1,
-   and its dev point. Every other file that differs between that dev point and
+   and its dev point. R's dev point must be that commit, or come after it on the
+   same first-parent line. Every other file that differs between that dev point and
    main must already be in R's dev point:
    a. the same there, or deleted in both;
    b. a regular file with the same mode, where a 3-way merge of the old dev
@@ -186,6 +187,13 @@ def check(release: str) -> str:
     number, old, merge = last_promotion(dev_line, main_line)
     if merge not in main_line:
         raise CannotPass(f"#{number} was merged as {merge}, which is not on main.")
+    if old not in first_parents(point):
+        # An older tree can equal what main has and still lack what was shipped.
+        raise CannotPass(
+            f"this branch is cut from dev at {point}, which does not come after {old}, "
+            f"the dev commit #{number} promoted. Cut the branch from a dev commit at or "
+            "after that one."
+        )
     since = main_order[: main_order.index(merge) + 1]  # newest first, merge last
 
     taken = set(re.findall(

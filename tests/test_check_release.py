@@ -347,6 +347,31 @@ def test_a_promotion_that_carried_something_dev_never_got_fails(release):
     assert_passed(release.check(), "only-on-the-branch.txt\t(taken by name)")
 
 
+@pytest.mark.parametrize("how", ["cut from an older commit", "a stale branch reused"])
+def test_a_dev_point_older_than_the_last_promotions_fails(release, how):
+    """main equals what #2 promoted, so no file differs, and `-s ours` from an
+    older dev commit would delete what #2 shipped.
+    """
+    older = git(release.work, "rev-parse", "dev")
+    if how == "a stale branch reused":
+        release.cut("promote/stale")
+    release.promote(2, "promote/second", "shipped.txt", "2026-03-01T00:00:00Z")
+    shipped = git(release.work, "rev-parse", "dev")
+    if how == "a stale branch reused":
+        git(release.work, "checkout", "-q", "promote/stale")
+    else:
+        git(release.work, "checkout", "-q", "-B", "promote/older", older)
+    git(release.work, "merge", "-q", "--no-edit", "-s", "ours", "main")
+    head = git(release.work, "rev-parse", "HEAD")
+    git(release.work, "checkout", "-q", "main")
+    assert_failed(release.check(head), older, shipped, "at or after")
+
+
+def test_a_promotion_from_the_same_dev_commit_as_the_last_passes(release):
+    promoted = git(release.work, "rev-parse", "dev")
+    assert_passed(release.check(), f"promoting dev at {promoted}")
+
+
 def diverged(release: Release) -> str:
     """main sets line 5 to X, dev to Y: only a line naming the commit settles it."""
     sha = release.straight_to_main("a.txt", LINES.replace("5", "X"))
