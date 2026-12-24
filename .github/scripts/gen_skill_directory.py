@@ -30,8 +30,8 @@ frontmatter is deliberate, and there are three reasons:
      without an `owns` fails the gate the day it is added -- which is the
      property the README table has never had -- and it costs no new
      reconciliation machinery.
-  2. Nine of the catalog's skills are `repo-mirrored` (logmind, the eight
-     `udts-*` stubs): authored elsewhere and PR'd here by release automation.
+  2. A `repo-mirrored` skill (logmind is one) is authored elsewhere and PR'd
+     here by release automation.
      A required FRONTMATTER key would turn a foreign sync PR red over a field
      the mirror source never agreed to carry. Editorial copy about a skill in
      this catalog belongs to this catalog.
@@ -215,7 +215,7 @@ SOURCES = """
 - Published by [thrillmot](https://thrillmot.com)
 - The catalog: <https://github.com/thrillmade/thrill-skills>
 - Placement, distribution and subscribers per skill: `docs/placement-map.json`
-- The census that promotes, revises and retires these:
+- How these are judged, revised and retired:
   <https://github.com/thrillmade/thrill-skills/tree/main/skills/curating-a-skill-catalog>
 """
 
@@ -228,8 +228,8 @@ def _trigger_surface(md: Path, name: str) -> str:
     Outward: the probe scan used to read whole bodies, so one cross-reference
     in one skill ("`superpowers:test-driven-development` owns that") reddened
     the whole gate, with the error filed against THIS file, on a PR that never
-    touched it -- including a foreign release-sync PR for one of the nine
-    `repo-mirrored` skills. That is the same hazard the design rejected a
+    touched it -- including a foreign release-sync PR for a
+    `repo-mirrored` skill. That is the same hazard the design rejected a
     required frontmatter key to avoid, walking in the other door.
 
     Inward: a skill "covers" a topic when its trigger surface says so, because

@@ -179,7 +179,7 @@ Prose lives in the generator, not in the SKILL.md. No ceiling is written down an
 
 Two things a byte-identical re-render **cannot** catch, because both sides of the comparison agree with each other — so each has its own rule:
 
-- **A retired skill filed as live.** A skill whose `description` opens `SUPERSEDED` (or that carries `superseded_by` / `status: superseded`) must sit in the `deprecated` family. `skillforge` did not, and the directory routed agents to guidance its own author had told them to stop following.
+- **A retired skill filed as live.** A skill whose `description` opens `SUPERSEDED` (or that carries `superseded_by` / `status: superseded`) must sit in the `deprecated` family. One did not, and the directory routed agents to guidance its own author had told them to stop following.
 - **A skill missing from `README.md`.** The gate reconciles the README's `skills/<name>/SKILL.md` links 1:1 against the tree — membership only; the purpose column stays hand-written.
 
 And one thing nothing catches, stated plainly because the directory reads as though something did: `owns` is editorial text, so a skill can be rewritten from top to bottom and its fragment will still say what it said before. The rendered header tells the reader that, rather than letting them infer a freshness guarantee nothing makes.
@@ -197,7 +197,7 @@ Editing the map is a normal PR through the same gate as any other catalog change
 
 ## Deprecations and the migration window
 
-When the catalog supersedes a skill (e.g. `design-token-naming` → `token-naming-conventions` + `udts-naming-convention`), the old skill stays with a SUPERSEDED frontmatter marker until downstream migrations land, then gets removed in a major per the catalog's own deprecation discipline (`semver-design-tokens` teaches it — warn in a minor, remove in the next major). If your repo references a deprecated slug, re-point when you see the marker.
+When the catalog supersedes a skill, the old skill stays with a SUPERSEDED frontmatter marker until downstream migrations land, then gets removed in a major per the catalog's own deprecation discipline (`semver-design-tokens` teaches it — warn in a minor, remove in the next major). If your repo references a deprecated slug, re-point when you see the marker.
 
 ## Who enforces what
 

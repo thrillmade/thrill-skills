@@ -1,6 +1,6 @@
 ---
-version: "1.0.10"
-digest: "7925357292c3"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.11"
+digest: "39006ac42e75"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: finding-a-catalog-skill
 description: >-
@@ -60,7 +60,6 @@ What a review flags, what it lets go, and what a claim has to cite.
 ## Running agents
 Handing work out, gating what comes back, surviving a long session.
 
-- `making-decision-artifacts` — the owner's call and moves pages
 - `orchestrating-a-multi-agent-run` — start here: the four obligations
 - `orchestrating-agent-delegation` — the brief, model tiering, verify
 - `orchestrating-elite-agent-qa` — review, design check, QA
@@ -68,10 +67,10 @@ Handing work out, gating what comes back, surviving a long session.
 - `unattended-operation` — what a handover permits
 
 ## The catalog itself
-Finding, censusing and authoring skills; decision logging; CLI conventions.
+Finding, judging and authoring skills; decision logging; CLI conventions.
 
 - `clud-bug-collaboration` — living with the review bot
-- `curating-a-skill-catalog` — the census rubric and verdicts
+- `curating-a-skill-catalog` — the judging rubric and verdicts
 - `finding-a-catalog-skill` — this directory
 - `logmind` — when and how to log a decision
 - `retiring-a-superseded-decision` — retiring a stale ruling
@@ -125,27 +124,6 @@ Judging the rendered surface -- and the standard it is judged against.
 - `visual-polish` — the fine-but-not-elite lens
 - `web-interface-guidelines-review` — the code and markup lens
 
-## Design stances (L2)
-One system's or one studio's lean on L0. The udts-* stubs are not guidance yet.
-
-- `thrill-design` — Thrill's house design taste
-- `udts-component-sizing-ladders` — per-density size ladders
-- `udts-dtcg-extensions` — namespaced DTCG extensions
-- `udts-linter-rules` — machine-enforceable lint rules
-- `udts-naming-convention` — the concrete naming convention
-- `udts-review` — the system-specific lens
-- `udts-semver-defaults` — SemVer policy choices
-- `udts-spacing-defaults` — density-mode spacing units
-- `udts-token-model` — taxonomy and resolution
-
-## Deprecated (migration window)
-Superseded. Each one names its successors; load those, not these.
-
-- `brand-voice-review` — use writing-*, defining-a-voice
-- `component-sizing` — use component-sizing-principles
-- `design-token-naming` — use token-naming-conventions
-- `skillforge` — use skill-creator / skill-smith
-
 ## Templates
 Copy-and-edit scaffolds. They fail the slug check until you customise.
 
@@ -175,5 +153,5 @@ know is there, the way the counts above are controlled.
 - Published by [thrillmot](https://thrillmot.com)
 - The catalog: <https://github.com/thrillmade/thrill-skills>
 - Placement, distribution and subscribers per skill: `docs/placement-map.json`
-- The census that promotes, revises and retires these:
+- How these are judged, revised and retired:
   <https://github.com/thrillmade/thrill-skills/tree/main/skills/curating-a-skill-catalog>

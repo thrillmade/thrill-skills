@@ -39,6 +39,7 @@ DETECTOR = REPO_ROOT / ".github" / "scripts" / "check_prose_retention.py"
 SUITE = Path(__file__).parent / "test_check_prose_retention.py"
 FIXTURES = Path(__file__).parent / "fixtures" / "prose-retention"
 LEDGER = REPO_ROOT / "docs" / "prose-removals.md"
+VERSIONS_INDEX = REPO_ROOT / "docs" / "skill-versions.json"
 SKILLS = REPO_ROOT / "skills"
 
 # Each entry: a name, the exact source text to replace, and what to replace it
@@ -878,6 +879,8 @@ def _scratch(tmp_path: Path, source: str) -> Path:
     # path relative to itself, so the scratch tree needs the real file.
     (tmp_path / "docs").mkdir()
     shutil.copy(LEDGER, tmp_path / "docs" / "prose-removals.md")
+    # A row outlives its skill, so the suite looks a missing name up here.
+    shutil.copy(VERSIONS_INDEX, tmp_path / "docs" / "skill-versions.json")
 
     # And it asserts that reading indented code moves no line in any SKILL.md
     # this catalog ships, resolved the same way. Copied rather than skipped when

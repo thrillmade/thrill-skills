@@ -154,3 +154,28 @@ def test_history_lag_gate_runs_only_on_pull_requests_into_main():
     ]
     assert len(steps) == 1, "expected exactly one --lag step"
     assert steps[0]["if"] == "github.event_name == 'pull_request' && github.base_ref == 'main'"
+
+
+# --- the logmind download is never anonymous ---------------------------------
+
+
+def test_every_setup_logmind_step_passes_a_token():
+    """Without `token` the action downloads logmind anonymously, and GitHub
+    refuses that once a runner's address is over its limit. The refusal fails
+    `check-links`, which `main` requires. Reads every workflow, so a new one
+    is covered the day it is added."""
+    steps = [
+        (path.name, step)
+        for path in sorted([*WORKFLOWS.glob("*.yml"), *WORKFLOWS.glob("*.yaml")])
+        for job in _load(path.name)[0]["jobs"].values()
+        for step in job.get("steps") or []
+        if str(step.get("uses", "")).startswith("thrillmade/setup-logmind@")
+    ]
+    assert steps, "found no setup-logmind step, so this test checked nothing"
+    bare = [
+        name for name, step in steps
+        if (step.get("with") or {}).get("token") != "${{ github.token }}"
+    ]
+    assert not bare, (
+        f"setup-logmind without `token: ${{{{ github.token }}}}` under `with:` in {bare}"
+    )

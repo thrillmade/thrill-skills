@@ -1,6 +1,6 @@
 ---
-version: "1.0.5"
-digest: "e5f3424d3dc1"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.6"
+digest: "08302c9c0eeb"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: web-interface-guidelines-review
 description: |
@@ -119,4 +119,4 @@ After completing a review:
 - [Material Design 3](https://m3.material.io/) — alternate canon for cross-checks.
 - [Radix UI documentation](https://www.radix-ui.com/primitives) — accessible-component reference.
 - [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) — the legal baseline.
-- System-specific review layers (e.g. [udts-review](../udts-review/SKILL.md), incubating) compose on top of this generic lens.
+- System-specific review layers compose on top of this generic lens.

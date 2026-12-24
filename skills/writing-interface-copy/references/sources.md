@@ -14,7 +14,7 @@ Why [writing-interface-copy](../SKILL.md) holds what it holds: the research trai
 
 - **Terms of art (rule 4).** Heuristic 2's own test is "familiar to the user", so a term the domain's users already use ("Action items" in a meeting tool) is their word, not internal jargon. The skill's ruling, derived from that line.
 
-## Rules moved here from brand-voice-review (#301)
+## Rules moved here from brand-voice-review, now retired (#301)
 
 brand-voice-review carried these as catalog opinion without a cited source. They now live in rules 7, 8, 9 and 10, checked against these pages:
 

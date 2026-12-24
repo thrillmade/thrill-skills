@@ -1,6 +1,6 @@
 ---
-version: "1.0.1"
-digest: "d1f117138319"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.2"
+digest: "ef47c9d99180"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: motion-continuity
 description: |
@@ -59,7 +59,7 @@ Motion between two states exists to tell the reader *this is the same thing, mov
 
 ## Cross-references
 
-- **Consumed by:** [thrill-design](../thrill-design/SKILL.md) (principle 5) and [designing-elite-ui](../designing-elite-ui/SKILL.md) (alive interaction, both worked examples); [visual-polish](../visual-polish/SKILL.md) records motion rather than judging stills.
+- **Consumed by:** [designing-elite-ui](../designing-elite-ui/SKILL.md) (alive interaction, both worked examples); [visual-polish](../visual-polish/SKILL.md) records motion rather than judging stills.
 - **Motion criteria and modes:** [frontend-a11y](../frontend-a11y/SKILL.md).
 - **Code-level rule set:** [web-interface-guidelines-review](../web-interface-guidelines-review/SKILL.md) flags layout-property transitions in a diff.
 - **Testing on the engine that ships:** [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md), [ios-safari-surfaces](../ios-safari-surfaces/SKILL.md).

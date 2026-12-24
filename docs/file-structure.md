@@ -32,10 +32,8 @@ thrill-skills
 ├── skills
 │   ├── apca-contrast
 │   ├── api-contract-enforcement
-│   ├── brand-voice-review
 │   ├── chroma-harmonization
 │   ├── clud-bug-collaboration
-│   ├── component-sizing
 │   ├── component-sizing-principles
 │   ├── composing-a-screen
 │   ├── consuming-a-design-system
@@ -44,7 +42,6 @@ thrill-skills
 │   ├── curating-a-skill-catalog
 │   ├── defining-a-voice
 │   ├── design-system-consistency
-│   ├── design-token-naming
 │   ├── designing-a-design-system
 │   ├── designing-elite-ui
 │   ├── dtcg-format
@@ -56,7 +53,6 @@ thrill-skills
 │   ├── ios-safari-surfaces
 │   ├── line-height-grid
 │   ├── logmind
-│   ├── making-decision-artifacts
 │   ├── motion-continuity
 │   ├── oklch-color-space
 │   ├── orchestrating-a-multi-agent-run
@@ -71,22 +67,12 @@ thrill-skills
 │   ├── semver-design-tokens
 │   ├── session-heartbeat
 │   ├── skill-frontmatter-quality
-│   ├── skillforge
 │   ├── spacing-system
 │   ├── technical-writing
 │   ├── test-discipline
-│   ├── thrill-design
 │   ├── token-frugal-tooling
 │   ├── token-naming-conventions
 │   ├── type-scale
-│   ├── udts-component-sizing-ladders
-│   ├── udts-dtcg-extensions
-│   ├── udts-linter-rules
-│   ├── udts-naming-convention
-│   ├── udts-review
-│   ├── udts-semver-defaults
-│   ├── udts-spacing-defaults
-│   ├── udts-token-model
 │   ├── unattended-operation
 │   ├── usability-heuristics
 │   ├── visual-polish

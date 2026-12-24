@@ -23,6 +23,7 @@ the detector and asserting these tests go red.
 from __future__ import annotations
 
 import collections
+import json
 import subprocess
 from pathlib import Path
 
@@ -1517,8 +1518,7 @@ def _container_only_scopes(text: str) -> dict[str, str]:
 # The skills this catalog ships with a BLOCK-QUOTED worked example in them, and
 # therefore the only ones whose scope the container reading may move. Named
 # rather than counted, because the number is what went wrong: see below.
-# brand-voice-review left this set in #302, when it was retired to a pointer and
-# its quoted finding example went with the rest of its body.
+# A skill leaves this set when its quoted example goes: #302 took one out.
 QUOTED_EXAMPLES = {
     "api-contract-enforcement",
     "pii-and-compliance",
@@ -2231,6 +2231,10 @@ def test_every_shipped_ledger_row_is_well_formed():
     declaration, so pin the property that actually matters instead: the ledger
     parses, and every row in it names a real skill and a positive word count.
 
+    A row outlives its skill (the gate fails a change that takes one out), so a
+    real skill is one on disk or one the version index records as retired. A
+    misspelled name is in neither.
+
     A malformed row is the failure worth catching. It reads as a declaration to
     a human and as nothing to the parser, so the removal it was meant to declare
     goes back to being silent -- which is the whole defect this gate exists for.
@@ -2239,9 +2243,13 @@ def test_every_shipped_ledger_row_is_well_formed():
     ledger = repo_root / "docs" / "prose-removals.md"
     assert ledger.exists(), "the gate names a ledger that must exist to be usable"
     rows = cpr.parse_ledger(ledger.read_text(encoding="utf-8"))
+    index = json.loads(
+        (repo_root / "docs" / "skill-versions.json").read_text(encoding="utf-8")
+    )
+    retired = {s for s, entry in index["skills"].items() if entry.get("retired") is True}
     for (slug, words), count in rows.items():
-        assert (repo_root / "skills" / slug / "SKILL.md").exists(), (
-            f"ledger row declares {slug!r}, which is not a skill in this catalog"
+        assert (repo_root / "skills" / slug / "SKILL.md").exists() or slug in retired, (
+            f"ledger row declares {slug!r}, which was never a skill in this catalog"
         )
         assert isinstance(words, int) and words > 0, f"{slug}: bad word count {words!r}"
         assert count > 0

@@ -38,18 +38,16 @@ The table below is the same list in long form — it has no byte cap, so it can 
 | [`orchestrating-agent-delegation`](skills/orchestrating-agent-delegation/SKILL.md) | The CTO-as-orchestrator discipline for handing work to subagents — model tiering, the load-bearing agent-brief shape (with a copyable skeleton), trust-but-verify every "done" against the diff, one independent review of each finished piece (two on risky work), design→rule→build separation. The general delegation mechanics beneath [`orchestrating-elite-agent-qa`](skills/orchestrating-elite-agent-qa/SKILL.md)'s UI-quality pipeline. |
 | [`session-heartbeat`](skills/session-heartbeat/SKILL.md) | Keeping a session working across a stretch longer than one sitting — the per-beat order (standing before spend), the largest-dispatch threshold instead of a round percentage, the checkpoint's required slots, and resume-as-survivor after a limit or compaction. The temporal-continuity layer under [`orchestrating-agent-delegation`](skills/orchestrating-agent-delegation/SKILL.md)'s dispatch mechanics. |
 | [`unattended-operation`](skills/unattended-operation/SKILL.md) | Policy for a session a human explicitly handed over to run **unattended** (often called "night mode", but the trigger is the handover, never the clock) — the handover contract, the reversible-and-invisible boundary on action, "a scheduled wake is never consent", named hard stops, and the handback digest. Layers on [`session-heartbeat`](skills/session-heartbeat/SKILL.md). Not dark mode. |
-| [`making-decision-artifacts`](skills/making-decision-artifacts/SKILL.md) | The page an orchestrator publishes when a call is the owner's, not the law's — the triage first (a defect is ruled, never asked; a config question never blocks; a reference page is not a decision; a sketch is the idea, not the spec), then the call page (one decision per screen, rendered candidates at one scale, light beside dark per candidate, exact token names, the reply words), the moves page (pictures first, then a digest of at most twenty lines, then one ask), and building, publishing and recording the answer as a ruling. |
-| [`curating-a-skill-catalog`](skills/curating-a-skill-catalog/SKILL.md) | The skill-census rubric — lifecycle states, the five verdict kinds with evidence standards, the top-5-plus-digest noise budget, and the human-editor gate. Recursive (the rubric censuses itself). |
+| [`curating-a-skill-catalog`](skills/curating-a-skill-catalog/SKILL.md) | The rubric for judging whether a skill earns its place — lifecycle states, the six verdict kinds with evidence standards, the top-5-plus-digest noise budget, and the human-editor gate. Recursive (the rubric judges itself). |
 | [`token-frugal-tooling`](skills/token-frugal-tooling/SKILL.md) | Quick-reference for the org's token-frugal CLI conventions in repos running both logmind and clud-bug — the clud-bug quiet-mode env var, artifact defaults. Detail lives in the per-tool skills. |
-| [`skillforge`](skills/skillforge/SKILL.md) ✨ | **Superseded** ([#203](https://github.com/thrillmade/thrill-skills/issues/203)) — skill authoring is now split three ways: `skill-creator` owns measurement, `superpowers:writing-skills` owns wording form, and the `skill-smith` agent owns the authoring craft, with this catalog's house rules in [AGENTS.md](AGENTS.md#changing-a-skill-here). Kept unchanged during the migration window; new work should load the successors. **Vendored from [zakelfassi/skills-driven-development](https://github.com/zakelfassi/skills-driven-development) with attribution** — the canonical SkDD meta-skill. MIT, Zak El Fassi. |
 
 ## Writing skills — one per kind of copy
 
-One generic skill per kind of copy, each with its review built in. **A brand's voice guide sets tone; the generic clarity rules hold regardless** — that precedence is stated once, in `defining-a-voice`, and both writing skills link it. Voice is per brand: copy [`voice-template`](skills/voice-template/SKILL.md) and fill it in. A client uses the same writing skills with its own guide on top; Thrill's own guide is `thrill-design`'s `references/voice.md`. The rules are stated as the catalog's opinion; each skill's `references/sources.md` is the research trail behind them.
+One generic skill per kind of copy, each with its review built in. **A brand's voice guide sets tone; the generic clarity rules hold regardless** — that precedence is stated once, in `defining-a-voice`, and both writing skills link it. Voice is per brand: copy [`voice-template`](skills/voice-template/SKILL.md) and fill it in. A client uses the same writing skills with its own guide on top. The rules are stated as the catalog's opinion; each skill's `references/sources.md` is the research trail behind them.
 
 | Skill | Purpose |
 |---|---|
-| [`writing-interface-copy`](skills/writing-interface-copy/SKILL.md) | Interface wording — name it rather than narrate it, labels as bare nouns, statuses as state words, the user's situation over the system's category, say it once, active voice with a named actor, one name and one case style per thing, no filler or vague links, actions that say what they do, errors that give a cause and a next step without blame. Each rule ends in a test; a grep pass runs over a string set. Absorbed `brand-voice-review`'s wording rules (#301). |
+| [`writing-interface-copy`](skills/writing-interface-copy/SKILL.md) | Interface wording — name it rather than narrate it, labels as bare nouns, statuses as state words, the user's situation over the system's category, say it once, active voice with a named actor, one name and one case style per thing, no filler or vague links, actions that say what they do, errors that give a cause and a next step without blame. Each rule ends in a test; a grep pass runs over a string set. |
 | [`writing-marketing-copy`](skills/writing-marketing-copy/SKILL.md) | Marketing, brand and web copy — landing pages, case studies, headlines, decks, taglines, About pages. Specific over vague, proof over claims, one idea per line, the point first, a named actor, no filler or AI-slop patterns, headlines as short as the meaning allows, consistent names; each rule with a test and before/after examples, plus a quick pass. |
 | [`defining-a-voice`](skills/defining-a-voice/SKILL.md) | How to define a brand voice — "X, not Y" traits with examples, a tone map by situation, a tone baseline, humour off by default, person and pronouns, vocabulary, exceptions — where the guide lives in a repo, how a writer finds it, the voice checks (shouting, pronoun drift, register), and the precedence rule. |
 
@@ -59,7 +57,7 @@ The design catalog is organized in three layers (locked by the CDO; executed in 
 
 - **L0 — universal primitives.** Math, standards, and principles any design system can build on. No product opinions.
 - **L1 — purpose dispatchers.** Thin entry points that route an agent (or a human landing cold) to the right L0 primitives and L2 stances for a given mode of work. Start here.
-- **L2 — stances.** An opinionated instantiation of the L0 principles by one system or one studio: the `udts-*` system stances (incubating in [`thrillmade/udts`](https://github.com/thrillmade/udts); published here as stubs until stable) and the `thrill-design` house stance.
+- **L2 — stances.** An opinionated instantiation of the L0 principles by one system or one studio. A stance lives with the system or studio it belongs to; this catalog holds L0 and L1.
 
 ### L1 — start here
 
@@ -101,35 +99,6 @@ The design catalog is organized in three layers (locked by the CDO; executed in 
 | [`visual-polish`](skills/visual-polish/SKILL.md) | The "fine but not elite" lens — alignment, optical centering, spacing rhythm, state coverage, theme parity. |
 | [`orchestrating-elite-agent-qa`](skills/orchestrating-elite-agent-qa/SKILL.md) | The multi-agent QA pipeline that enforces the bar — one independent review of the commit, the browser-driving design-critic gate, fresh-case realistic QA. |
 | [`web-interface-guidelines-review`](skills/web-interface-guidelines-review/SKILL.md) | The code+markup review lens — WIG/Material/Radix rules plus token discipline, the APCA-primary contrast stance, focus contract, and the 24 px floor. Fires first in `reviewing-design-work`. |
-
-### L2 — stances
-
-One system's or one studio's lean on the L0 principles, applied on top of the bar rather than instead of it — `reviewing-design-work` runs the house stance as its last lens. `thrill-design` is `kind: design`, so it also runs in clud-bug's dedicated design review.
-
-| Skill | Purpose |
-|---|---|
-| [`thrill-design`](skills/thrill-design/SKILL.md) | Thrill's house taste, layered on `designing-elite-ui` for any surface Thrill designs — nine principles, each with a test: subtract until it breaks, reuse one source, the work is the hero, few and distinct words, continuity over cuts, measured not eyeballed, intent across screens, quiet delight, decide then ship. |
-
-The `udts-*` stubs below are incubating parity markers: each names a `udts-*` skill being authored in `thrillmade/udts` and PR'd here once the UDTS spec stabilizes. Don't load these as guidance yet.
-
-| Stub | Will hold |
-|---|---|
-| [`udts-token-model`](skills/udts-token-model/SKILL.md) | UDTS's token taxonomy and resolution model. |
-| [`udts-naming-convention`](skills/udts-naming-convention/SKILL.md) | UDTS's concrete naming convention (instantiates `token-naming-conventions`). |
-| [`udts-dtcg-extensions`](skills/udts-dtcg-extensions/SKILL.md) | UDTS's namespaced DTCG extension schema (extends `dtcg-format`). |
-| [`udts-spacing-defaults`](skills/udts-spacing-defaults/SKILL.md) | UDTS's density-mode unit choices (instantiates `spacing-system`). |
-| [`udts-component-sizing-ladders`](skills/udts-component-sizing-ladders/SKILL.md) | UDTS's per-density height + icon ladders (instantiates `component-sizing-principles`). |
-| [`udts-semver-defaults`](skills/udts-semver-defaults/SKILL.md) | UDTS's SemVer policy choices (instantiates `semver-design-tokens`). |
-| [`udts-review`](skills/udts-review/SKILL.md) | UDTS's system-specific review lens (composes with `reviewing-design-work`). |
-| [`udts-linter-rules`](skills/udts-linter-rules/SKILL.md) | UDTS's machine-enforceable linter rules. |
-
-### Deprecated (migration window)
-
-| Skill | Superseded by |
-|---|---|
-| [`design-token-naming`](skills/design-token-naming/SKILL.md) | `token-naming-conventions` (L0) + `udts-naming-convention` (L2). Kept unchanged until udts migrates. |
-| [`component-sizing`](skills/component-sizing/SKILL.md) | `component-sizing-principles` (L0) + `udts-component-sizing-ladders` (L2). Kept unchanged until udts migrates. |
-| [`brand-voice-review`](skills/brand-voice-review/SKILL.md) | `writing-interface-copy` (wording), `defining-a-voice` (voice and tone) and `writing-marketing-copy` (buzzwords, page copy). Unlike the two above it is reduced to a pointer, with its `applies_to` kept, because its rules now have one owner each; a pinned copy keeps working until udts adds the successors and updates. |
 
 ### Skill census
 
@@ -221,15 +190,6 @@ python .github/scripts/check_prose_retention.py
 ```
 
 **Deleting prose is allowed.** Skills get trimmed, superseded and merged. Declare it: add the row the failure prints to [`docs/prose-removals.md`](docs/prose-removals.md) in the same change. That file explains the rules that keep a row a declaration rather than a standing exemption.
-
-## Vendored skills (✨ in the table above)
-
-Skills marked with ✨ are **vendored verbatim from upstream authors** — kept here so they install alongside the thrillmade catalog and stay reachable from the same `npx skills add` command, but with original author + spec metadata preserved in the SKILL.md frontmatter.
-
-Current vendored skills:
-- `skillforge` — from Zak El Fassi's [skills-driven-development](https://github.com/zakelfassi/skills-driven-development) repo. The canonical SkDD meta-skill (the skill that creates skills). MIT licensed. Vendored at v2.0. **Superseded here** ([#203](https://github.com/thrillmade/thrill-skills/issues/203)) and filed under `deprecated` in the directory, so no listing routes work to it; the vendored copy stays for the migration window.
-
-**Why vendor:** the upstream skill is canonical for its methodology; reimplementing would fragment. Vendoring with attribution keeps users on the canonical artifact + makes it installable through the same channel as the rest of our catalog. Both source-of-truth (upstream) and local-copy (here) stay in sync via periodic refresh PRs.
 
 ## License
 
