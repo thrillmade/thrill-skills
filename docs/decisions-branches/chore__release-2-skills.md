@@ -9,7 +9,7 @@
 **Implications:**
 - A repo that still installs one of the 14 keeps its copy, and that copy gets no more updates
 - The ledger test accepts a row for a retired skill, because rows are permanent and skills are not
-- Every workflow step that downloads logmind passes a token, and a test fails when one does not: an anonymous download was refused twice in one evening
+- Every workflow step that looks up logmind's newest version passes a token, and a test fails when one does not: GitHub refused the anonymous step twice in one evening. The download after the lookup takes no token, so it can still be refused until setup-logmind changes
 
 ---
 

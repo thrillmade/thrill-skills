@@ -193,7 +193,10 @@ ancestry only (`git merge -s ours`), which **throws away, without a word, anythi
 
 5. Open the pull request into `main`. The owner merges it.
 6. Confirm `main` has the branch's files: `git fetch origin && git diff --exit-code origin/main promote/<date>`.
-7. Run `bin/thrill update`, then `bin/thrill status`.
+7. Run `bin/thrill update`, then `bin/thrill status`. If a skill or role is moving to or from another
+   source, wait until that source's release is on its `main` too, and merge the release that takes
+   the name out first. `thrill update` removes a copy that no source publishes, and stops when 2
+   sources publish the same name.
 
 **If any check in step 2 or 4 fails, stop.** Bring the fix to `dev` by pull request, then cut the
 branch again from step 2. `check_release.py` names each file and the `main` commits that touched it;

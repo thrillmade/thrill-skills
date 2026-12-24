@@ -1,6 +1,6 @@
 ---
-version: "1.0.3"
-digest: "0e34c6a466a2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.4"
+digest: "414f6ec8b2c2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: curating-a-skill-catalog
 description: |
@@ -82,7 +82,7 @@ consumer named.
 versa). Sufficient: an applies_to profile or placement-map row naming the
 repo. Insufficient: "seems useful there."
 
-**Gap** — the concrete recurring case. Sufficient: three quoted PRs each
+**Gap** — the concrete recurring case. Sufficient: three quoted PRs since the last pass, each
 hand-rolling the same missing pattern. Insufficient: "agents might want this
 eventually."
 

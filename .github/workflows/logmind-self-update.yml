@@ -152,9 +152,6 @@ jobs:
         if: steps.compare.outputs.skip == 'false'
         with:
           version: v${{ steps.compare.outputs.latest }}
-          # Without it the download is anonymous, and GitHub refuses it when
-          # the runner's address is over the limit (403, 429).
-          token: ${{ github.token }}
 
       - name: Run logmind init + open PR
         if: steps.compare.outputs.skip == 'false'

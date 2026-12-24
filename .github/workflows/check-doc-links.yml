@@ -65,8 +65,9 @@ jobs:
       # installed by `logmind init`).
       - uses: thrillmade/setup-logmind@v1.0.1
         with:
-          # Without it the download is anonymous, and GitHub refuses it when
-          # the runner's address is over the limit (403, 429).
+          # Looks up the newest version. Without a token GitHub refuses that
+          # when the runner's address is over the limit (403). The download
+          # after it is anonymous either way (setup-logmind#5).
           token: ${{ github.token }}
 
       - name: Check markdown link integrity
@@ -110,8 +111,9 @@ jobs:
 
       - uses: thrillmade/setup-logmind@v1.0.1
         with:
-          # Without it the download is anonymous, and GitHub refuses it when
-          # the runner's address is over the limit (403, 429).
+          # Looks up the newest version. Without a token GitHub refuses that
+          # when the runner's address is over the limit (403). The download
+          # after it is anonymous either way (setup-logmind#5).
           token: ${{ github.token }}
 
       # Mode A — ANTHROPIC_API_KEY is configured: invoke Claude to

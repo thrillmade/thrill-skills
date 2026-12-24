@@ -2246,7 +2246,12 @@ def test_every_shipped_ledger_row_is_well_formed():
     index = json.loads(
         (repo_root / "docs" / "skill-versions.json").read_text(encoding="utf-8")
     )
-    retired = {s for s, entry in index["skills"].items() if entry.get("retired") is True}
+    # With history: an entry typed in by hand to pass this has none, and
+    # `gen_skill_versions.py --check` refuses an invented row.
+    retired = {
+        s for s, entry in index["skills"].items()
+        if entry.get("retired") is True and entry.get("history")
+    }
     for (slug, words), count in rows.items():
         assert (repo_root / "skills" / slug / "SKILL.md").exists() or slug in retired, (
             f"ledger row declares {slug!r}, which was never a skill in this catalog"
