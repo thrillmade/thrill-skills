@@ -23,11 +23,13 @@ You get a list and pick the skills you want. If an AI agent runs the command, th
 This one is for the people who maintain this repo. It keeps every skill, and the [agent roles](.claude/agents), equal to `main` in `~/.claude`:
 
 ```bash
-git clone https://github.com/thrillmade/thrill-skills
-cd thrill-skills
+git clone https://github.com/thrillmade/thrill-skills ~/.local/share/thrill/thrill-skills
+cd ~/.local/share/thrill/thrill-skills
 bin/thrill update    # install, update, and remove what has been retired
 bin/thrill status    # show what differs, and install nothing
 ```
+
+Clone it to that folder and run it from there. `update` keeps that copy of the command up to date, and no other.
 
 It also reads a private source. Without access to that source, `update` still installs and updates everything public, but it never removes a retired skill, and every run ends with "Could not check or finish everything."
 

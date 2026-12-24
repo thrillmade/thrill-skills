@@ -25,7 +25,7 @@ It looks in both `.agents/skills` and `.claude/skills`, and counts a link and it
 
 | It says | It means |
 |---|---|
-| `current` | Your copy is what `main` publishes. |
+| `current` | Your `SKILL.md` is what `main` publishes. |
 | `STALE n` | Your copy is `n` published versions behind. |
 | `DIVERGED` | Your copy was never published here. Someone edited it, or it is newer than `main`. |
 | `unpublished` | Your copy came from a branch, so it isn't behind. |
@@ -33,13 +33,15 @@ It looks in both `.agents/skills` and `.claude/skills`, and counts a link and it
 | `retired` | The skill [has been removed](#when-a-skill-is-removed) from this catalog. |
 | `local-skill` | The skill isn't from this catalog. |
 
+It compares only `SKILL.md`. 4 skills also have a `references/` folder, and a change there doesn't show: `defining-a-voice`, `empirical-design-principles`, `writing-interface-copy`, and `writing-marketing-copy`.
+
 It exits `0` when nothing needs you, `1` when a copy is stale, diverged, or retired, and `2` when it couldn't check anything. Treat `2` as a failure in your own CI.
 
 To update a copy that is behind, run `npx skills update`, or the `npx skills add` line the check prints.
 
-### The 3 fields it reads
+### The 3 fields in every skill
 
-Every `SKILL.md` here opens with these:
+Every `SKILL.md` here opens with these. They are for you: the check works out the digest from the file itself, so editing a field changes nothing.
 
 ```yaml
 version: "1.4.2"
@@ -74,7 +76,7 @@ A skill may first be marked instead: its description opens with `SUPERSEDED` and
 
 A repo can leave the organization that set it up, for example when it is handed to a client. Nothing in it changes on that day. Its skills keep working, and it can still run `skills_current.py` and `npx skills update`, because this catalog is public.
 
-What stops is help from outside. Nobody in the old organization can open an update there, and nobody will tell the new owner that a skill was changed or removed. Keep `skills-lock.json`. It is the record of what the repo was given, and from which commit.
+What stops is help from outside. Nobody in the old organization can open an update there, and nobody will tell the new owner that a skill was changed or removed. Keep `skills-lock.json`. It is the record of what the repo was given. A recent `npx skills` also writes down the commit. Where there is none, the `version` in each `SKILL.md` says which revision it is.
 
 ## If your tool reads skills itself
 
