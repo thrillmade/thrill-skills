@@ -10,7 +10,7 @@ Every thrillmade repo where agents work integrates with this catalog. This guide
 |---|---|---|
 | **Subscribed** | Pulled from the catalog; updates flow in as PRs | `skills-lock.json` (hash-pinned, `npx skills add`) or clud-bug's pinned-ref fetch |
 | **Published** | Born in your repo, promoted to the catalog | Nomination PR to thrill-skills; the editor gate accepts or rejects |
-| **Local** | Repo-specific; never leaves | Lives in `.claude/skills/`, marked local-only in your census |
+| **Local** | Repo-specific; never leaves | Lives in `.claude/skills/`, marked local-only in your inventory |
 
 A fourth posture exists but isn't a choice a repo makes — it's what happens when a subscribed repo **leaves the org**:
 
@@ -21,7 +21,6 @@ A fourth posture exists but isn't a choice a repo makes — it's what happens wh
 A departed repo is not Subscribed, Published, or Local — it was Subscribed and became a frozen copy outside the org's reach. Nothing about the repo changes at the moment it leaves; what changes is that every mechanism above assumes a listener, and this repo no longer is one:
 
 - **No refresh PRs.** Fan-out (today's per-repo crons, and the steward's future org-wide watcher) only reaches repos the org can open PRs against.
-- **No census visibility.** The weekly census reads manifests from repos the steward App is installed on; a departed repo isn't among them, so it can't appear in `gap:` / `placement:` / `demotion-candidate:` issues, for better or worse.
 - **No migration window.** A deprecation's SUPERSEDED period exists so a *listening* repo has time to re-point before removal. A departed repo doesn't see the marker land and doesn't see the removal either — it just keeps whatever slug it had at handoff, forever.
 - **`skills-lock.json` still commits, but changes role.** "Manifests are repo content" still holds — don't delete or gitignore it. It stops meaning "what I'm subscribed to" and starts meaning "what I was given, and at what version": provenance a future paid-subscription product would attach to, not a live pointer this repo's automation still resolves.
 
@@ -34,16 +33,16 @@ curl -fsSLO https://raw.githubusercontent.com/thrillmade/thrill-skills/main/.git
 python3 skills_current.py            # from the repo root
 ```
 
-**Do not try this with `skills-lock.json`'s `computedHash`.** That hash is produced by the skills.sh CLI and its normalisation is not reproducible from the standard library: this catalog tried roughly forty candidate algorithms against real stored values and none matched, which is why `census_counters.py` leaves `CATALOG_HASH_ALGO` at `None` and reports every subscription `indeterminate` rather than claiming drift it cannot prove. `computedHash` is provenance you keep; it is not a check you can run.
+**Do not try this with `skills-lock.json`'s `computedHash`.** That hash is produced by the skills.sh CLI and its normalisation is not reproducible from the standard library: this catalog tried roughly forty candidate algorithms against real stored values and none matched, so nothing here claims drift from it. `computedHash` is provenance you keep; it is not a check you can run.
 
 It works from anywhere, on demand — it just never happens automatically, and nothing tells the repo when it is worth doing.
 
-What it **cannot** do: receive a refresh PR, get flagged by the census, or see a migration window. Those all require the org to still be able to read or write the repo, and a departed repo is, by definition, a repo the org no longer touches.
+What it **cannot** do: receive a refresh PR or see a migration window. Those all require the org to still be able to read or write the repo, and a departed repo is, by definition, a repo the org no longer touches.
 
 Two rules make the system trustworthy:
 
 1. **Nomination ≠ publication.** A promotion PR passes `validate-skills.yml`, the `skill-frontmatter-quality` review skill, strict-mode clud-bug review, and human approval. The editor can say no.
-2. **Manifests are repo content.** Commit `skills-lock.json` and `.claude/skills/.clud-bug.json`. An invisible subscription can't be censused, refreshed, or reasoned about.
+2. **Manifests are repo content.** Commit `skills-lock.json` and `.claude/skills/.clud-bug.json`. An invisible subscription can't be refreshed or reasoned about.
 
 ## New repo setup — today
 
@@ -84,26 +83,28 @@ npx skills add https://github.com/thrillmade/thrill-skills --skill writing-inter
 
 Then point agents at the system: `AGENTS.md` should name logmind (decision logging is REQUIRED for substantive commits) and clud-bug (see the `clud-bug-collaboration` skill), the same shape as this repo's own `AGENTS.md`.
 
-**Which skills should a repo subscribe to?** Start from purpose, not inventory: the three L1 dispatchers (`designing-a-design-system`, `reviewing-design-work`, `consuming-a-design-system`) route to everything design-shaped; the clud-bug baselines arrive automatically. When in doubt, subscribe to less — the weekly census recommends placements (see below).
+**Which skills should a repo subscribe to?** Start from purpose, not inventory: the three L1 dispatchers (`designing-a-design-system`, `reviewing-design-work`, `consuming-a-design-system`) route to everything design-shaped; the clud-bug baselines arrive automatically. When in doubt, subscribe to less.
 
 ## What's automatic today vs. what the steward adds
 
 **Automatic today:**
 
 - **Baseline review skills** — every `clud-bug init` installs them; `clud-bug update` refreshes them (single owner: never hand-edit a baseline).
-- **Weekly self-updates** — `clud-bug-self-update.yml` + `logmind-self-update.yml` (Monday cron) open version-refresh PRs in each repo.
-- **Catalog → clud-bug sync** — a baseline-skill edit on this repo's `main` opens a refresh PR on clud-bug (`notify-clud-bug.yml`), bumping its pinned fetch ref.
+- **Weekly self-updates** — `logmind-self-update.yml` (Monday cron) opens logmind version-refresh PRs.
 - **Release → catalog sync** — logmind's release workflow PRs its skill update here (the `repo-mirrored` authoring pattern).
 - **The review gate** — strict-mode clud-bug review + `validate-skills.yml` on every PR touching `skills/`.
+
+**By hand today:**
+
+- **Catalog → clud-bug** — clud-bug installs its four baseline skills (`critical-issues-only`, `evidence-based-review`, `respect-existing-conventions`, `clud-bug-collaboration`) from one pinned commit of this repo, and nothing moves that pin by itself. After an edit to one of them reaches `main` here, open a PR into clud-bug's `dev` that copies all four `skills/<name>/SKILL.md` files to `templates/skills/baseline/<name>.md` and sets `BASELINE_SKILLS_REF` in `src/cli/skills.ts` to that commit. The pin moves all four at once, so copying only the edited one leaves the others different from what the pin fetches.
 
 **Shipped:**
 
 - **The registration manifest** — any org registers its own `skdd-steward` App instance from [skdd/docs/skdd-steward-app.md](https://github.com/thrillmade/skdd/blob/main/docs/skdd-steward-app.md); there is no shared, hosted steward, every adopting org runs its own.
-- **The weekly editorial cycle** (skill census) runs today: [`skill-census.yml`](../.github/workflows/skill-census.yml) mints the steward App's installation token to read every subscribed repo's manifests + clud-bug's skill-usage data cross-org, an adversarial panel judges, and verdicts land as `gap:` / `placement:` / `promotion-candidate:` / `demotion-candidate:` / `revise:` issues here (top ~5 + digest, weekly). Humans decide; the steward merges nothing.
 
 **Steward roadmap** (post-Marketplace-launch, per the locked sequencing in [protocol#8](https://github.com/thrillmade/protocol/issues/8); contracts in [protocol#39](https://github.com/thrillmade/protocol/issues/39)):
 
-- **thrillmade's own App instance finishing its rename**: the manifest above targets the `skdd-steward` identity for new adopters, but this repo's own workflows still mint from the legacy `THRILLMADE_ORCHESTRATOR_APP_ID` / `THRILLMADE_ORCHESTRATOR_PRIVATE_KEY` secrets and post census issues under `github-actions[bot]` rather than the App's own identity (pending the App being granted Issues R/W) — the cutover for thrillmade's own instance isn't complete yet, even though the manifest and the weekly cycle both already work.
+- **thrillmade's own App instance finishing its rename**: the manifest above targets the `skdd-steward` identity for new adopters, but this repo's own workflows still use the legacy `THRILLMADE_ORCHESTRATOR_APP_ID` / `THRILLMADE_ORCHESTRATOR_PRIVATE_KEY` secrets — the cutover for thrillmade's own instance isn't complete yet.
 - **Auto-onboarding:** `skdd init` grows the full-magic bundle — toolchain + rulesets + subscriptions + guided App registration + an offer to scaffold an org-local skill reservoir.
 - **Skill fan-out:** a catalog change opens refresh PRs on every subscribed repo under the steward's identity, replacing per-repo crons with one org-wide watcher.
 - **Invokes, never bypasses:** steward changes are always PRs, always clud-bug-reviewed, always gated by reporulez rulesets, always logged per logmind conventions.
@@ -116,7 +117,7 @@ For a repo that predates this system (all current thrillmade repos):
 2. **Register untracked skills.** Anything in `.claude/skills/` absent from both manifests is invisible — add it or classify it local-only in your AGENTS.md.
 3. **Commit your lock.** If `skills-lock.json` is gitignored, un-ignore and commit it.
 4. **Classify what you authored:** `local-only` / `promotion-candidate` / `already-superseded`. Nominate the candidates via PR here.
-5. **Subscribe deliberately.** Check the open `placement:` issues on this repo — the census may already have recommendations for you.
+5. **Subscribe deliberately.** Take what the repo's work needs, not the whole catalog.
 6. **Protect your seams:** never hand-edit subscribed copies (updaters overwrite them); publishers must never let refresh automation write their shipped source (e.g. clud-bug's `templates/skills/**` — that's an npm release, not a cron); preserve symlink topology (`.claude/skills/` → `.agents/skills/`); automation commits use `[skip-logmind]` or file a decision entry (protocol SPEC §15).
 
 ## Am I current?
@@ -160,9 +161,9 @@ Verdicts are `current`, `STALE n`, `DIVERGED`, `unpublished` (a version this cat
 
 ### The placement map
 
-[`docs/placement-map.json`](placement-map.json) is the per-skill ground truth the census reads as **signal 1**. For every skill in `skills/`, it records `authoring_home` (`catalog` / `repo-mirrored:<repo>` / `undecided`), `distribution` (`default-on` / `opt-in` / `catalog-only`), and `subscribers` (the repos that actually pull it) — the verdicts a prior editorial round already reached, so each new census cycle starts from a baseline instead of re-litigating placement from zero.
+[`docs/placement-map.json`](placement-map.json) is the per-skill ground truth for placement. For every skill in `skills/`, it records `authoring_home` (`catalog` / `repo-mirrored:<repo>` / `undecided`), `distribution` (`default-on` / `opt-in` / `catalog-only`), and `subscribers` (the repos that actually pull it) — the verdicts a prior editorial round already reached, so placement isn't re-litigated from zero.
 
-Divergence from live state — a repo's `skills-lock.json` or `.clud-bug.json` subscribing to something the map marks `catalog-only`, or authoring a copy of something the map homes at `catalog` — isn't silently reconciled. It *files* a placement verdict: the census raises it as a `placement:` issue for a human to resolve, either by correcting the repo or by updating the map.
+Nothing compares the map with what a repo actually subscribes to or authors. A divergence isn't silently reconciled: a person resolves it, either by correcting the repo or by updating the map.
 
 It also carries the two editorial fields the catalog directory is generated from: `family` (which group the skill is listed under, an id declared in the map's top-level `families` array) and `owns` (a ≤32-byte fragment naming what that skill owns, as it appears in the directory line). Both are **required on every entry**, and that is deliberate: the map is already reconciled 1:1 against `skills/`, so requiring them here means a skill cannot be added without saying where it belongs and what it is for ([#229](https://github.com/thrillmade/thrill-skills/issues/229)).
 
@@ -196,7 +197,7 @@ Editing the map is a normal PR through the same gate as any other catalog change
 
 ## Deprecations and the migration window
 
-When the catalog supersedes a skill (e.g. `design-token-naming` → `token-naming-conventions` + `udts-naming-convention`), the old skill stays with a SUPERSEDED frontmatter marker until downstream migrations land, then gets removed in a major per the catalog's own deprecation discipline (`semver-design-tokens` teaches it — warn in a minor, remove in the next major). If your repo references a deprecated slug, re-point when you see the marker; the census flags stragglers.
+When the catalog supersedes a skill (e.g. `design-token-naming` → `token-naming-conventions` + `udts-naming-convention`), the old skill stays with a SUPERSEDED frontmatter marker until downstream migrations land, then gets removed in a major per the catalog's own deprecation discipline (`semver-design-tokens` teaches it — warn in a minor, remove in the next major). If your repo references a deprecated slug, re-point when you see the marker.
 
 ## Who enforces what
 
@@ -211,4 +212,4 @@ When the catalog supersedes a skill (e.g. `design-token-naming` → `token-namin
 
 ## Questions this guide will absorb answers to
 
-The authoring-home ruling for the promoted design lenses landed ([clud-bug#243](https://github.com/thrillmade/clud-bug/issues/243) Ruling 2: `catalog`, per [`docs/placement-map.json`](placement-map.json)). Still open: the steward service contract and census cadence details (protocol#39); the org-reservoir template for consumer orgs (skdd roadmap). When those land, this section shrinks further.
+The authoring-home ruling for the promoted design lenses landed ([clud-bug#243](https://github.com/thrillmade/clud-bug/issues/243) Ruling 2: `catalog`, per [`docs/placement-map.json`](placement-map.json)). Still open: the steward service contract details (protocol#39); the org-reservoir template for consumer orgs (skdd roadmap). When those land, this section shrinks further.

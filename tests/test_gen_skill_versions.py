@@ -863,3 +863,24 @@ def test_the_catalog_block_follows_the_list(
     repo.publish("main")
     monkeypatch.setattr(gen_skill_versions, "CATALOG_NAMES", ("o/old", "o/mid", "o/new"))
     assert build(repo)["catalog"] == {"repository": "o/new", "former_names": ["o/old", "o/mid"]}
+
+
+# --- the list of the catalog's names, against the real repository ------------
+
+
+def test_the_repositorys_own_name_is_listed() -> None:
+    """On the day of a rename, the first pull request fails here until the new
+    name is appended. Deliberately reads the environment -- that is the whole
+    check. Locally, with no GITHUB_REPOSITORY, the `origin:` URL stands in."""
+    current = os.environ.get("GITHUB_REPOSITORY", "").strip() or skill_version.ORIGIN.removeprefix(
+        "https://github.com/"
+    )
+    assert current in gen_skill_versions.CATALOG_NAMES, (
+        f"{current} is not in CATALOG_NAMES in .github/scripts/skill_version.py -- "
+        "append it, or the published index stops naming it after the next rename"
+    )
+
+
+def test_the_origin_url_names_the_newest_listed_name() -> None:
+    """The index publishes the last name as the current one."""
+    assert skill_version.ORIGIN == f"https://github.com/{gen_skill_versions.CATALOG_NAMES[-1]}"

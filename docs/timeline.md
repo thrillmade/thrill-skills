@@ -13,10 +13,10 @@ PR's CI run, so this file is always coherent with current `main`.
 ---
 
 
-## 2026-12 (4 decisions)
+## 2026-12 (5 decisions)
 
-- **2026-12-23** — Release 1 gates: declare the whole logmind cut since main, and run main's checks before the promotion opens *(fix/release-1-gates)* — [decisions-branches/fix__release-1-gates.md](decisions-branches/fix__release-1-gates.md)
-- *... 2 more decisions ...*
+- **2026-12-23** — Take out the weekly census and the 2 clud-bug workflows *(chore/release-2-census)* — [decisions-branches/chore__release-2-census.md](decisions-branches/chore__release-2-census.md)
+- *... 3 more decisions ...*
 - **2026-12-22** — Review each finished piece once, sized to its risk *(feat/right-sized-review)* — [decisions-branches/feat__right-sized-review.md](decisions-branches/feat__right-sized-review.md)
 
 ## 2026-11 (27 decisions)

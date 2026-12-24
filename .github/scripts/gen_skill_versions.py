@@ -74,7 +74,7 @@ from typing import NamedTuple
 import skill_version
 
 # The catalog's own list of its names has one owner, and it is not this file.
-from census_counters import CATALOG_NAMES
+from skill_version import CATALOG_NAMES
 
 # `--remotes=<pattern>` is matched RELATIVE to refs/remotes/, so this is
 # `refs/remotes/origin/*`. Spelling it out in full silently matches nothing:
