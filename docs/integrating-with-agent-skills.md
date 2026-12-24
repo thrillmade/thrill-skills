@@ -96,7 +96,7 @@ Then point agents at the system: `AGENTS.md` should name logmind (decision loggi
 
 **By hand today:**
 
-- **Catalog → clud-bug** — clud-bug installs its four baseline skills (`critical-issues-only`, `evidence-based-review`, `respect-existing-conventions`, `clud-bug-collaboration`) from one pinned commit of this repo, and nothing moves that pin by itself. After an edit to one of them reaches `main` here, open a PR on clud-bug that copies `skills/<name>/SKILL.md` to `templates/skills/baseline/<name>.md` and sets `BASELINE_SKILLS_REF` in `src/cli/skills.ts` to the new commit.
+- **Catalog → clud-bug** — clud-bug installs its four baseline skills (`critical-issues-only`, `evidence-based-review`, `respect-existing-conventions`, `clud-bug-collaboration`) from one pinned commit of this repo, and nothing moves that pin by itself. After an edit to one of them reaches `main` here, open a PR into clud-bug's `dev` that copies all four `skills/<name>/SKILL.md` files to `templates/skills/baseline/<name>.md` and sets `BASELINE_SKILLS_REF` in `src/cli/skills.ts` to that commit. The pin moves all four at once, so copying only the edited one leaves the others different from what the pin fetches.
 
 **Shipped:**
 
