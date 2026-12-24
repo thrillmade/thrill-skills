@@ -94,6 +94,10 @@ Then point agents at the system: `AGENTS.md` should name logmind (decision loggi
 - **Release → catalog sync** — logmind's release workflow PRs its skill update here (the `repo-mirrored` authoring pattern).
 - **The review gate** — strict-mode clud-bug review + `validate-skills.yml` on every PR touching `skills/`.
 
+**By hand today:**
+
+- **Catalog → clud-bug** — clud-bug installs its four baseline skills (`critical-issues-only`, `evidence-based-review`, `respect-existing-conventions`, `clud-bug-collaboration`) from one pinned commit of this repo, and nothing moves that pin by itself. After an edit to one of them reaches `main` here, open a PR on clud-bug that copies `skills/<name>/SKILL.md` to `templates/skills/baseline/<name>.md` and sets `BASELINE_SKILLS_REF` in `src/cli/skills.ts` to the new commit.
+
 **Shipped:**
 
 - **The registration manifest** — any org registers its own `skdd-steward` App instance from [skdd/docs/skdd-steward-app.md](https://github.com/thrillmade/skdd/blob/main/docs/skdd-steward-app.md); there is no shared, hosted steward, every adopting org runs its own.
