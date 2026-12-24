@@ -13,10 +13,12 @@ Layout mirrors the module: per-skill rules first, then the placement map.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 import validate_skills
-from conftest import SkillTree
+from conftest import REPO_ROOT, SkillTree
 
 # `alpha`'s annotation prefix -- every per-skill error is filed against the
 # SKILL.md path, relative to the cwd, so GitHub can anchor the annotation.
@@ -1189,3 +1191,26 @@ def test_a_mention_without_a_link_does_not_count(tree: SkillTree) -> None:
     tree.valid_skill("alpha")
     (tree.base / "README.md").write_text("# Catalog\n\nWe have alpha.\n", encoding="utf-8")
     assert "does not link" in only(tree.validate())
+
+
+def test_each_readme_group_command_installs_the_skills_its_table_names() -> None:
+    """`npx skills add` skips a name it does not know and says nothing, so a
+    command that drifts from its table leaves a reader short with no error.
+    A blank template is listed and never installed: Claude Code ignores
+    `applies_to` and would load it as a real guide.
+    """
+    text = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    groups = {}
+    for section in re.split(r"^(?=##+ )", text, flags=re.M):
+        for command in re.findall(r"^npx skills add \S+ --skill \\\n((?:.*\\\n)*.*)$", section, re.M):
+            named = re.findall(r"^\|.*\(skills/([a-z0-9-]+)/SKILL\.md\)", section, re.M)
+            groups[section.splitlines()[0]] = (command.replace("\\", " ").split(), named)
+    assert list(groups) == ["### Design", "### Review", "### Agents", "### Writing"]
+    blank = {
+        path.parent.name
+        for path in (REPO_ROOT / "skills").glob("*/SKILL.md")
+        if "\n  author: _REPLACE_ME_\n" in path.read_text(encoding="utf-8")
+    }
+    assert blank  # or a renamed placeholder would let a template in
+    for group, (installed, named) in groups.items():
+        assert sorted(installed) == sorted(set(named) - blank), group

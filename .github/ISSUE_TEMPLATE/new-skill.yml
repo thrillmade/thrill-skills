@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        ## Skills-Driven Development — new-skill approval gate
+        ## New-skill approval gate
 
-        Per the [thrillmade SkDD pragmatic-governance design](https://github.com/thrillmade/thrill-skills#part-of-the-thrillmade-skdd-toolchain):
+        This is step 2 of [proposing a skill](https://github.com/thrillmade/thrill-skills/blob/main/docs/integrating-with-agent-skills.md#propose-a-skill):
         every new skill in this catalog needs a **human-approved issue
         before a PR can land**. This gate exists because skill catalogs
         accumulate noise faster than they accumulate signal — a maintainer

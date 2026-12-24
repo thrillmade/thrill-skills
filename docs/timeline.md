@@ -13,10 +13,10 @@ PR's CI run, so this file is always coherent with current `main`.
 ---
 
 
-## 2026-12 (6 decisions)
+## 2026-12 (7 decisions)
 
-- **2026-12-23** — Take 14 skills out of the catalog *(chore/release-2-skills)* — [decisions-branches/chore__release-2-skills.md](decisions-branches/chore__release-2-skills.md)
-- *... 4 more decisions ...*
+- **2026-12-23** — Open the front page with what this is and how to install it, in 4 groups *(docs/front-page)* — [decisions-branches/docs__front-page.md](decisions-branches/docs__front-page.md)
+- *... 5 more decisions ...*
 - **2026-12-22** — Review each finished piece once, sized to its risk *(feat/right-sized-review)* — [decisions-branches/feat__right-sized-review.md](decisions-branches/feat__right-sized-review.md)
 
 ## 2026-11 (27 decisions)
