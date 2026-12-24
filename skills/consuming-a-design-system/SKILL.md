@@ -1,6 +1,6 @@
 ---
-version: "1.0.1"
-digest: "84dccb5e3159"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.2"
+digest: "27a090d8b9a9"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: consuming-a-design-system
 description: |
@@ -59,8 +59,6 @@ The bump severity tells you whether product code must change — see [semver-des
 - **Fork only when you own the whole lifecycle.** A fork means you now maintain contrast floors, SemVer discipline, and migrations yourself; that's a heavier commitment than most product-specific needs justify.
 - **Upstream recurring extensions.** If the same product-local alias keeps getting reinvented across teams, that's the signal to propose it to the system's maintainers — not to leave it as permanent private drift.
 
-One system's worked instantiation of a consumer-facing contract (incubating, not yet loadable): [udts-token-model](../udts-token-model/SKILL.md), [udts-linter-rules](../udts-linter-rules/SKILL.md).
-
 ## Cross-references
 
 **L0 primitives:**
@@ -68,10 +66,6 @@ One system's worked instantiation of a consumer-facing contract (incubating, not
 - [dtcg-format](../dtcg-format/SKILL.md) — the DTCG interchange format a system's snapshot is published in.
 - [semver-design-tokens](../semver-design-tokens/SKILL.md) — SemVer bump severity and deprecation-cycle discipline for token releases.
 - [writing-interface-copy](../writing-interface-copy/SKILL.md) — wording rules for user-facing strings; [defining-a-voice](../defining-a-voice/SKILL.md) — finding and obeying the system's voice guide.
-
-**L2 stances (incubating — parity markers, not yet loadable guidance):**
-- [udts-token-model](../udts-token-model/SKILL.md) — one system's worked token taxonomy as a consumer-facing contract.
-- [udts-linter-rules](../udts-linter-rules/SKILL.md) — one system's worked machine-enforceable consumer rules.
 
 **Sibling L1 dispatchers:**
 - [designing-a-design-system](../designing-a-design-system/SKILL.md) — building or extending a system (not consuming one).

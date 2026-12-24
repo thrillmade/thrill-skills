@@ -143,6 +143,18 @@ COMMENT = f"# is your copy current? {HOME}"
 # says so as a real field instead of leaving it implicit.
 ORIGIN = "https://github.com/thrillmade/thrill-skills"
 
+# Every name this catalog repo has had, oldest first, the present one last.
+# A subscriber's copy and lock name the catalog by whatever it was called when
+# they were written, and nobody rewrites them on a rename, so each of these
+# stays one of its names for good. `gen_skill_versions.catalog_block` publishes
+# this list. These are literals: a name is NOT recognised just because GitHub
+# redirects it.
+#
+# On the next rename, append the new name here in the same change.
+# tests/test_gen_skill_versions.py fails in CI while the repository's own name
+# is missing from this list, so the append cannot be forgotten.
+CATALOG_NAMES = ("thrillmade/agent-skills", "thrillmade/thrill-skills")
+
 
 def _lf(raw: bytes) -> bytes:
     return raw.replace(b"\r\n", b"\n")

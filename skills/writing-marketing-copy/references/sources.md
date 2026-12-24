@@ -71,6 +71,6 @@ Why [writing-marketing-copy](../SKILL.md) holds what it holds: the research trai
 - Dykes, [UX copy sizes](https://www.nngroup.com/articles/ux-copy-sizes/) (2025): long-form copy suits "Reports or case studies" and "About us pages".
 - Strunk (1918), rule 13, on concision as density: "that he make every word tell."
 
-## Moved here from brand-voice-review
+## Moved here from brand-voice-review, now retired
 
 §8 (jargon and feature-team in-talk) and its example, "Leverage our enterprise-grade authentication for frictionless onboarding" → "Sign in with Google or GitHub — no password to manage", now rule 7 and its before/after row.

@@ -1,6 +1,6 @@
 ---
-version: "1.1.3"
-digest: "14e5f0314e5e"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.1.4"
+digest: "404390c49aad"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: designing-elite-ui
 description: Visual review — hold the rendered UI to a concrete elite/Figma-grade bar (one-axis color, APCA-gated contrast, subtraction with a test, one source per primitive, on-grid and derived sizes, distinct and consistent copy, floating stable chrome, every theme verified) instead of a vague "looks fine." The STANDARD a design-critic measures against, for tools and content-led pages alike.
@@ -85,7 +85,7 @@ Scale it to the change: a look-and-feel tweak is checked by eye in what it touch
 ## Cross-references
 
 - **REQUIRED COMPANION:** [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md) — enforces this bar per slice, one designer lane per surface.
-- **Consumed by:** [visual-polish](../visual-polish/SKILL.md) (REQUIRED BACKGROUND there); [design-system-consistency](../design-system-consistency/SKILL.md) (principle 1); [thrill-design](../thrill-design/SKILL.md), one house's taste on this bar.
+- **Consumed by:** [visual-polish](../visual-polish/SKILL.md) (REQUIRED BACKGROUND there); [design-system-consistency](../design-system-consistency/SKILL.md) (principle 1).
 - **Built on:** [apca-contrast](../apca-contrast/SKILL.md), [oklch-color-space](../oklch-color-space/SKILL.md).
 
 ## Sources

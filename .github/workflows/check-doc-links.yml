@@ -64,6 +64,11 @@ jobs:
       # `github-actions` ecosystem block in `.github/dependabot.yml` (also
       # installed by `logmind init`).
       - uses: thrillmade/setup-logmind@v1.0.1
+        with:
+          # Looks up the newest version. Without a token GitHub refuses that
+          # when the runner's address is over the limit (403). The download
+          # after it is anonymous either way (setup-logmind#5).
+          token: ${{ github.token }}
 
       - name: Check markdown link integrity
         id: check
@@ -105,6 +110,11 @@ jobs:
           fetch-depth: 0
 
       - uses: thrillmade/setup-logmind@v1.0.1
+        with:
+          # Looks up the newest version. Without a token GitHub refuses that
+          # when the runner's address is over the limit (403). The download
+          # after it is anonymous either way (setup-logmind#5).
+          token: ${{ github.token }}
 
       # Mode A — ANTHROPIC_API_KEY is configured: invoke Claude to
       # propose minimal markdown link fixes, apply, commit, push back to

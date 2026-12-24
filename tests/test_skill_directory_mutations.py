@@ -40,11 +40,10 @@ VALIDATOR = REPO_ROOT / ".github" / "scripts" / "validate_skills.py"
 # reason -- which the control caught rather than the mutations.
 SKILL_VERSION = REPO_ROOT / ".github" / "scripts" / "skill_version.py"
 # conftest.py and the validator import these, so the scratch tree needs them:
-# gen_skill_versions for `catalog_block`, which reads the one list in
-# census_counters. Missing, the control is red on ModuleNotFoundError and every
-# mutation below is red for that and not for the mutation.
+# gen_skill_versions for `catalog_block`. Missing, the control is red on
+# ModuleNotFoundError and every mutation below is red for that and not for the
+# mutation.
 GEN_VERSIONS = REPO_ROOT / ".github" / "scripts" / "gen_skill_versions.py"
-CENSUS_COUNTERS = REPO_ROOT / ".github" / "scripts" / "census_counters.py"
 VERSIONS_INDEX = REPO_ROOT / "docs" / "skill-versions.json"
 CONFTEST = Path(__file__).parent / "conftest.py"
 SUITES = [
@@ -302,7 +301,7 @@ MUTATIONS = [
         # skill ("`superpowers:test-driven-development` owns that") then
         # reddens the WHOLE gate, filing the error against this directory on a
         # PR that never touched it -- including a foreign release-sync PR for
-        # one of the nine repo-mirrored skills.
+        # a repo-mirrored skill.
         "the_probe_scan_reads_whole_bodies",
         '    return f"{name}\\n{front}"',
         '    return f"{name}\\n{text}"',
@@ -348,7 +347,7 @@ MUTATIONS = [
         VALIDATOR,
         # A retired skill may be filed among the live ones. The directory then
         # routes agents INTO guidance its own author told them to stop
-        # following -- which shipped, as `skillforge`.
+        # following -- which shipped once.
         "a_retired_skill_may_be_filed_as_live",
         "                        if (\n                            slug in superseded",
         "                        if (\n                            False",
@@ -435,8 +434,8 @@ MUTATIONS = [
         # The opt-out itself: every exemption (SUPERSEDED, [L2 stub],
         # repo-mirrored, the exempt families, the named exceptions) stops
         # applying, so every legitimately-exempt skill in the real catalog --
-        # the udts-* stubs, the review-discipline family, logmind, the L1
-        # dispatchers, and more -- starts failing a rule it was never meant
+        # the review-discipline family, logmind, the L1 dispatchers, and
+        # more -- starts failing a rule it was never meant
         # to carry. Proves the opt-out is load-bearing, not decorative: this
         # file's own `test_an_exempt_family_is_not_required_to_conform` /
         # `test_a_named_exemption_is_not_required_to_conform` /
@@ -508,7 +507,7 @@ def _scratch(tmp_path: Path, script: Path, source: str) -> Path:
     """
     scripts = tmp_path / ".github" / "scripts"
     scripts.mkdir(parents=True)
-    for real in (GEN, VALIDATOR, SKILL_VERSION, GEN_VERSIONS, CENSUS_COUNTERS):
+    for real in (GEN, VALIDATOR, SKILL_VERSION, GEN_VERSIONS):
         shutil.copy(real, scripts / real.name)
     (scripts / script.name).write_text(source, encoding="utf-8")
 

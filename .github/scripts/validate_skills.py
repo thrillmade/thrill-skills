@@ -569,10 +569,9 @@ HOUSE_SECTIONS = (
 HOUSE_SECTION_HEADING_RE = re.compile(r"^## (.+)$", re.MULTILINE)
 
 # A skill with nothing to structure yet. Self-declaring, in the skill's OWN
-# frontmatter `description` -- every udts-* stub opens with this exact marker
-# (see docs/placement-map.json's `authoring_home: repo-mirrored:udts`
-# rows for the same 8 skills). Anchored by `.match()` for the same reason
-# SUPERSEDED_RE above is: with both `.match()` and a literal `^`, neither is
+# frontmatter `description`: a stub opens with this exact marker, so a skill
+# that names a place before its content exists can sit in the tree. Anchored
+# by `.match()` for the same reason SUPERSEDED_RE above is: with both `.match()` and a literal `^`, neither is
 # provably load-bearing, and a mutation can only prove the one actually
 # anchoring.
 L2_STUB_RE = re.compile(r"\[L2 stub\b")
@@ -636,9 +635,8 @@ def _house_structure_headings(body: str) -> list[str]:
 
     Fenced/indented/inline code is blanked first via `_strip_code` -- the
     same pass the link gate above runs -- so a heading shown as a
-    documentation EXAMPLE (`skillforge`'s own `## Steps` inside a fenced
-    walkthrough is the one instance in this catalog) is never misread as a
-    real section.
+    documentation EXAMPLE (a `## Steps` inside a fenced walkthrough) is never
+    misread as a real section.
     """
     scanned = _strip_code(body)
     return [h for h in HOUSE_SECTION_HEADING_RE.findall(scanned) if h in HOUSE_SECTIONS]
@@ -1267,7 +1265,7 @@ def run(root: Path) -> list[str]:
                         # the directory and the map agree with each other by
                         # construction, so a skill filed as live after it was
                         # retired is invisible to every gate above -- and it
-                        # shipped that way: `skillforge` sat under "The
+                        # shipped that way: a retired skill sat under "The
                         # catalog itself" reading "scaffolding a new skill"
                         # for the whole migration window, which routes an
                         # agent INTO the retired guidance. That is #229's
@@ -1415,7 +1413,7 @@ def run(root: Path) -> list[str]:
         )
     elif index is not None:
         # The `catalog` block is generated from CATALOG_NAMES (the one list of
-        # this catalog's own names, in census_counters.py); another repository's
+        # this catalog's own names, in skill_version.py); another repository's
         # tool reads it to recognise a copy that came from here, so a block that
         # has fallen behind the list silently stops recognising a name.
         want_block = catalog_block()

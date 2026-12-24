@@ -1,17 +1,15 @@
 {
   "version": 1,
-  "updated": "2026-09-15",
+  "updated": "2026-12-23",
   "families": [
     {"id": "review-discipline", "title": "Reviewing a pull request", "routes": "What a review flags, what it lets go, and what a claim has to cite."},
     {"id": "orchestration", "title": "Running agents", "routes": "Handing work out, gating what comes back, surviving a long session."},
-    {"id": "catalog-and-tooling", "title": "The catalog itself", "routes": "Finding, censusing and authoring skills; decision logging; CLI conventions."},
+    {"id": "catalog-and-tooling", "title": "The catalog itself", "routes": "Finding, judging and authoring skills; decision logging; CLI conventions."},
     {"id": "design-dispatchers", "title": "Design: start here (L1)", "routes": "Three entry points. Each routes to the primitives below in work order."},
     {"id": "design-primitives", "title": "Design primitives (L0)", "routes": "Math and standards any design system can build on. No product opinions."},
     {"id": "writing", "title": "Writing (L0)", "routes": "One skill per kind of copy. A brand's voice guide sets tone on top."},
     {"id": "web-platform", "title": "Web platform behaviour (L0)", "routes": "What a shipping engine does that its spec and an emulator do not show."},
     {"id": "design-critic-lenses", "title": "Design review lenses (L0)", "routes": "Judging the rendered surface -- and the standard it is judged against."},
-    {"id": "design-stances", "title": "Design stances (L2)", "routes": "One system's or one studio's lean on L0. The udts-* stubs are not guidance yet."},
-    {"id": "deprecated", "title": "Deprecated (migration window)", "routes": "Superseded. Each one names its successors; load those, not these."},
     {"id": "templates", "title": "Templates", "routes": "Copy-and-edit scaffolds. They fail the slug check until you customise."}
   ],
   "skills": {
@@ -52,14 +50,6 @@
       "subscribers": ["udts"],
       "notes": "release-sync: logmind's release workflow PRs its skill update here"
     },
-    "brand-voice-review": {
-      "family": "deprecated",
-      "owns": "use writing-*, defining-a-voice",
-      "authoring_home": "catalog",
-      "distribution": "opt-in",
-      "subscribers": ["udts"],
-      "notes": "SUPERSEDED (#302) -- split three ways, one owner per rule: wording to writing-interface-copy (#301), voice and tone to defining-a-voice, buzzwords and marketing copy to writing-marketing-copy. Reduced to a pointer that keeps its applies_to so a subscriber that loads it is routed on. udts still subscribes: it must add the three successors before running npx skills update on this one (follow-up to be filed in udts; not filed yet)."
-    },
     "designing-elite-ui": {
       "family": "design-critic-lenses",
       "owns": "the visual standard to build to",
@@ -84,21 +74,13 @@
       "subscribers": [],
       "notes": "authoring-home decided (clud-bug#243 Ruling 2): catalog is the edit point; clud-bug's templates/skills/design/ is a vendored mirror refreshed only by an explicit release PR, never by automation"
     },
-    "thrill-design": {
-      "family": "design-stances",
-      "owns": "Thrill's house design taste",
-      "authoring_home": "catalog",
-      "distribution": "opt-in",
-      "subscribers": [],
-      "notes": "House stance layered on designing-elite-ui: principles, not a token spec. Applies to any surface Thrill designs, on any project; carries no project nouns by rule. L2: a house stance, filed with the udts-* system stances; reviewing-design-work applies it as the last lens when the work is Thrill's. Ships references/voice.md: the house voice guide, voice-template filled in, linked from principle 4."
-    },
     "motion-continuity": {
       "family": "design-primitives",
       "owns": "motion between states",
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
-      "notes": "Framework-neutral motion primitive; consumed by designing-elite-ui (principle 6) and thrill-design (principle 5). Motion accessibility criteria stay with frontend-a11y"
+      "notes": "Framework-neutral motion primitive; consumed by designing-elite-ui (principle 6). Motion accessibility criteria stay with frontend-a11y"
     },
     "ios-safari-surfaces": {
       "family": "web-platform",
@@ -123,86 +105,6 @@
       "distribution": "opt-in",
       "subscribers": [],
       "notes": "udts flip from authored-here to subscribed is pending (nomination in flight); udts census says it would subscribe once accepted"
-    },
-    "udts-component-sizing-ladders": {
-      "family": "design-stances",
-      "owns": "per-density size ladders",
-      "authoring_home": "repo-mirrored:udts",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "incubating — deliberately unwritten; udts is holding K2 incubation until the Phase R tier-model rewrite (feat/udts-color-polarity) lands so it doesn't encode the old model"
-    },
-    "udts-dtcg-extensions": {
-      "family": "design-stances",
-      "owns": "namespaced DTCG extensions",
-      "authoring_home": "repo-mirrored:udts",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "incubating — deliberately unwritten; udts is holding K2 incubation until the Phase R tier-model rewrite (feat/udts-color-polarity) lands so it doesn't encode the old model"
-    },
-    "udts-linter-rules": {
-      "family": "design-stances",
-      "owns": "machine-enforceable lint rules",
-      "authoring_home": "repo-mirrored:udts",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "incubating — deliberately unwritten; udts is holding K2 incubation until the Phase R tier-model rewrite (feat/udts-color-polarity) lands so it doesn't encode the old model"
-    },
-    "udts-naming-convention": {
-      "family": "design-stances",
-      "owns": "the concrete naming convention",
-      "authoring_home": "repo-mirrored:udts",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "incubating — deliberately unwritten; udts is holding K2 incubation until the Phase R tier-model rewrite (feat/udts-color-polarity) lands so it doesn't encode the old model"
-    },
-    "udts-review": {
-      "family": "design-stances",
-      "owns": "the system-specific lens",
-      "authoring_home": "repo-mirrored:udts",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "incubating — deliberately unwritten; udts census names this a gap (clud-bug lens for UDTS R7-R10 rules), but holding K2 incubation until the Phase R tier-model rewrite lands"
-    },
-    "udts-semver-defaults": {
-      "family": "design-stances",
-      "owns": "SemVer policy choices",
-      "authoring_home": "repo-mirrored:udts",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "incubating — deliberately unwritten; udts is holding K2 incubation until the Phase R tier-model rewrite (feat/udts-color-polarity) lands so it doesn't encode the old model"
-    },
-    "udts-spacing-defaults": {
-      "family": "design-stances",
-      "owns": "density-mode spacing units",
-      "authoring_home": "repo-mirrored:udts",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "incubating — deliberately unwritten; udts is holding K2 incubation until the Phase R tier-model rewrite (feat/udts-color-polarity) lands so it doesn't encode the old model"
-    },
-    "udts-token-model": {
-      "family": "design-stances",
-      "owns": "taxonomy and resolution",
-      "authoring_home": "repo-mirrored:udts",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "incubating — deliberately unwritten; udts is holding K2 incubation until the Phase R tier-model rewrite (feat/udts-color-polarity) lands so it doesn't encode the old model"
-    },
-    "design-token-naming": {
-      "family": "deprecated",
-      "owns": "use token-naming-conventions",
-      "authoring_home": "catalog",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "deprecated — migration window; SUPERSEDED by token-naming-conventions (L0) + udts-naming-convention (L2, incubating); kept unchanged until downstream migrations land"
-    },
-    "component-sizing": {
-      "family": "deprecated",
-      "owns": "use component-sizing-principles",
-      "authoring_home": "catalog",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "deprecated — migration window; SUPERSEDED by component-sizing-principles (L0) + udts-component-sizing-ladders (L2, incubating); kept unchanged until downstream migrations land"
     },
     "consuming-a-design-system": {
       "family": "design-dispatchers",
@@ -234,15 +136,15 @@
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
-      "notes": "L1 entry point for MAKING a screen. Deliberately opt-in rather than the other L1 dispatchers' catalog-only, and that is a reasoned divergence rather than an oversight: those route to lenses a repo consumes directly, so the dispatcher itself need not travel. This one also CARRIES the principles nothing else in the catalog owns — hierarchy, proximity as a between-to-within ratio, measure, alignment axes, progressive disclosure, Jakob's and Fitts's — so catalog-only would make a subscribing repo raise a placement verdict for installing the only copy of that content. Not added to census_counters STRUCTURAL_L0: it is L1, so zero direct subscriptions is a real gap, not by design."
+      "notes": "L1 entry point for MAKING a screen. Deliberately opt-in rather than the other L1 dispatchers' catalog-only, and that is a reasoned divergence rather than an oversight: those route to lenses a repo consumes directly, so the dispatcher itself need not travel. This one also CARRIES the principles nothing else in the catalog owns — hierarchy, proximity as a between-to-within ratio, measure, alignment axes, progressive disclosure, Jakob's and Fitts's — so catalog-only would make a subscribing repo raise a placement verdict for installing the only copy of that content. It is L1, so zero direct subscriptions is a real gap, not by design."
     },
     "curating-a-skill-catalog": {
       "family": "catalog-and-tooling",
-      "owns": "the census rubric and verdicts",
+      "owns": "the judging rubric and verdicts",
       "authoring_home": "catalog",
       "distribution": "catalog-only",
       "subscribers": [],
-      "notes": "catalog-steward tooling for running/judging the census cycle itself, not a downstream repo's review discipline"
+      "notes": "catalog-steward tooling for judging this catalog's skills, not a downstream repo's review discipline"
     },
     "skill-frontmatter-quality": {
       "family": "review-discipline",
@@ -251,14 +153,6 @@
       "distribution": "catalog-only",
       "subscribers": [],
       "notes": "nomination-time gate scoped to skills/*/SKILL.md edits in this repo; not applicable to a downstream repo's product code"
-    },
-    "skillforge": {
-      "family": "deprecated",
-      "owns": "use skill-creator / skill-smith",
-      "authoring_home": "catalog",
-      "distribution": "catalog-only",
-      "subscribers": [],
-      "notes": "SUPERSEDED (#203) -- skill authoring split three ways: skill-creator owns measurement, superpowers:writing-skills owns wording form, the skill-smith agent owns the authoring craft, and this catalog's house rules live in AGENTS.md. Vendored, author: zakelfassi; kept unchanged during the migration window"
     },
     "spacing-system": {
       "family": "design-primitives",
@@ -290,7 +184,7 @@
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
-      "notes": "L0 primitive; successor to deprecated design-token-naming; a repo building or extending its own token system might subscribe directly"
+      "notes": "L0 primitive; a repo building or extending its own token system might subscribe directly"
     },
     "type-scale": {
       "family": "design-primitives",
@@ -354,7 +248,7 @@
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
-      "notes": "L0 primitive; successor to deprecated component-sizing; a repo building or extending its own token system might subscribe directly"
+      "notes": "L0 primitive; a repo building or extending its own token system might subscribe directly"
     },
     "conventions-template": {
       "family": "templates",
@@ -458,7 +352,7 @@
       "subscribers": ["clud-bug", "clud-bug-app", "logmind", "udts", "protocol", "reporulez", "rezgen", "skdd"],
       "family": "catalog-and-tooling",
       "owns": "this directory",
-      "notes": "the generated catalog directory (#229). Every repo holding ANY catalog skill should hold this one -- it is the only artifact that travels and names the rest -- so all eight census-visible consumers are declared here and none subscribes yet: the weekly placement cross-check will file `missing` until each runs `npx skills add ... --skill finding-a-catalog-skill`. Measured 2026-08-18: `npx skills update` refreshes but never ADDS, so that is one PR per repo and nothing in this catalog performs it; six of the eight carry no skills-lock at all and receive catalog skills only as vendored clud-bug baselines, so those rows clear by adopting the CLI rather than by regenerating anything here. A private consumer repo is deliberately NOT declared: it holds 23 catalog subscriptions but is absent from census_counters.CONSUMER_REPOS, so the census structurally cannot observe it and a declaration there would be a verdict that can never clear. Adding it to CONSUMER_REPOS is its own change"
+      "notes": "the generated catalog directory (#229). Every repo holding ANY catalog skill should hold this one -- it is the only artifact that travels and names the rest -- so eight consumers are declared here and none subscribes yet; each runs `npx skills add ... --skill finding-a-catalog-skill` to clear its row. Measured 2026-08-18: `npx skills update` refreshes but never ADDS, so that is one PR per repo and nothing in this catalog performs it; six of the eight carry no skills-lock at all and receive catalog skills only as vendored clud-bug baselines, so those rows clear by adopting the CLI rather than by regenerating anything here."
     },
     "empirical-design-principles": {
       "family": "design-primitives",
@@ -482,7 +376,7 @@
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
-      "notes": "L0; the wording rules for interface strings, stated as the catalog's opinion with the research trail in references/sources.md. kind: writing because it judges shipped prose. No applies_to: interface strings live in locale JSON, .ts, templates and .md alike, so a path or extension glob would gate out real triggers, and a skill with no filter applies everywhere. Absorbed brand-voice-review's wording sections (#301). Tone defers to the brand's voice guide (defining-a-voice)."
+      "notes": "L0; the wording rules for interface strings, stated as the catalog's opinion with the research trail in references/sources.md. kind: writing because it judges shipped prose. No applies_to: interface strings live in locale JSON, .ts, templates and .md alike, so a path or extension glob would gate out real triggers, and a skill with no filter applies everywhere. Tone defers to the brand's voice guide (defining-a-voice)."
     },
     "writing-marketing-copy": {
       "family": "writing",
@@ -498,7 +392,7 @@
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
-      "notes": "L0; what a brand voice guide contains, where it lives, how the writing skills find it, and the one statement of precedence (the brand's guide sets tone, the clarity rules hold regardless). kind: writing. The scaffold is voice-template; Thrill's filled guide is thrill-design/references/voice.md."
+      "notes": "L0; what a brand voice guide contains, where it lives, how the writing skills find it, and the one statement of precedence (the brand's guide sets tone, the clarity rules hold regardless). kind: writing. The scaffold is voice-template."
     },
     "proving-an-absence": {
       "family": "review-discipline",
@@ -523,14 +417,6 @@
       "distribution": "opt-in",
       "subscribers": [],
       "notes": "documentation-discipline skill; hunting the old value after a reversal. Pairs with semver-design-tokens for the versioned token case"
-    },
-    "making-decision-artifacts": {
-      "family": "orchestration",
-      "owns": "the owner's call and moves pages",
-      "authoring_home": "catalog",
-      "distribution": "opt-in",
-      "subscribers": [],
-      "notes": "House method, not a design primitive: the triage (defects and law ruled, never asked), the call page and the moves page, and how a designer lane builds, the orchestrator publishes and the answer becomes a ruling. Research trail in references/sources.md (house rulings and the orchestrator's incident record). orchestrating-a-multi-agent-run routes to it."
     },
     "agents/builder": {"authoring_home": "catalog", "distribution": "catalog-only", "subscribers": []},
     "agents/citation-verifier": {"authoring_home": "catalog", "distribution": "catalog-only", "subscribers": []},

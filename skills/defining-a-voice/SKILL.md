@@ -1,6 +1,6 @@
 ---
-version: "1.0.2"
-digest: "25e825b3cc5a"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.3"
+digest: "c5df2e01f3c4"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: defining-a-voice
 description: >-
@@ -96,7 +96,7 @@ Report a voice finding as [writing-interface-copy](../writing-interface-copy/SKI
 ## Cross-references
 
 - **Owns precedence for:** [writing-interface-copy](../writing-interface-copy/SKILL.md), [writing-marketing-copy](../writing-marketing-copy/SKILL.md).
-- **Scaffold:** [voice-template](../voice-template/SKILL.md). **One filled guide:** [thrill-design](../thrill-design/SKILL.md).
+- **Scaffold:** [voice-template](../voice-template/SKILL.md).
 - **Inside another system:** [consuming-a-design-system](../consuming-a-design-system/SKILL.md) — obey its guide.
 - **Review route:** [reviewing-design-work](../reviewing-design-work/SKILL.md) copy lens.
 
