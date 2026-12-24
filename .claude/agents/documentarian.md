@@ -93,7 +93,7 @@ These are the drift classes that make an agent build against a lie, and they are
 
 ## Verification rules — each earned by a failure
 
-- **Check current source.** `git show origin/main:<path>`. NEVER accept a commit message, CHANGELOG, README, doc comment, or issue body as evidence of what code does.
+- **Check current source.** `git show origin/<landing branch>:<path>` (leave out `origin/` where that branch isn't pushed) — `dev` unless the project's own file names another; `main` only when there is no such branch. NEVER accept a commit message, CHANGELOG, README, doc comment, or issue body as evidence of what code does.
 - **Verify the specific obligation, not the topic.** A function that discusses the area does not mean the specific MUST is satisfied.
 - **Control-test every zero.** When a probe returns nothing, run it against a case you KNOW is non-zero before trusting it. Say that you did. Seven false findings in one session came from untested zeros.
 - **Before reporting something missing, check whether the outcome is achieved elsewhere.** Eight "not built" findings in one audit were built somewhere the search didn't look. An assertion-by-assertion check sees "does the described thing exist" — it cannot see "the outcome is met another way."

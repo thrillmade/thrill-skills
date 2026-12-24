@@ -24,6 +24,10 @@ logmind log "summary" -r "why" -a "alternative" -i "implication"
 This project uses [logmind](https://logmind.dev). What counts as a decision, branch routing, `--stage scoped` for unrelated WIP, `logmind doctor`, and the required-reading list ([`docs/timeline.md`](docs/timeline.md), [`docs/decisions.md`](docs/decisions.md), [`docs/file-structure.md`](docs/file-structure.md), `docs/decisions-branches/<branch>.md`) all live in the **`logmind` agent skill** at https://github.com/thrillmade/thrill-skills/tree/main/skills/logmind.
 <!-- logmind-end -->
 
+Where the block above and the `logmind` skill disagree, the skill wins: use `logmind log --no-commit`,
+then commit the decision file and your own files by name. Plain `logmind log` commits every changed
+file, so in a shared folder another agent's unfinished work rides along.
+
 ## Project Overview
 
 <!-- Replace with a short description of what this project does. -->
@@ -40,7 +44,7 @@ python3 .github/scripts/check_prose_retention.py        # no undeclared prose re
 logmind check-links                                     # every markdown link resolves
 logmind check-decisions                                 # changed code needs a decision entry (the check prints its own rule)
 pytest tests/ -q                                        # the gates' own regression guard
-logmind log "…" -r "…" -a "…" -i "…"                    # the commit primitive (see above)
+logmind log --no-commit "…" -r "…" -a "…" -i "…"        # writes the decision; commits nothing (see above)
 ```
 
 The validator runs in about a second. The suite takes minutes: most of its wall clock is the
@@ -105,15 +109,20 @@ changing them is not a local decision.
 it by hand. Never push straight to `dev` — no workflow runs on a push there, so the commit is
 checked by nothing.
 
-**Into `dev`: an independent adversarial review.** A change may merge once a reviewer that did
-**not** write it has reviewed it and its findings are addressed — a refute-first panel, or
-clud-bug in local mode. **Independence means a different agent.** A fresh context window on the
-same agent is not a different agent, and neither is the same agent asked to look again. The
-review is a panel, not a GitHub approval; a PR into `dev` reports no review decision at all.
-This is the only rule applied per change rather than per batch, so it carries the weight.
+**Into `dev`: an independent review, once per finished piece.** A change may merge once an agent
+that did **not** build it has reviewed it, when the piece is finished rather than after every
+commit, and what it found has been dealt with. **One reviewer normally. Two where the work is
+risky or changes a check**: one looks for bugs, the other only at that risk. Fix in one pass, have
+a reviewer look once at only what the fix changed, then stop. If something that loses data,
+exposes something private, or breaks the product is still open, the change does not merge.
+A part that wasn't reviewed is still open: it gets reviewed before the change merges.
+**Independence means a different agent.** A fresh context window on the same agent is not a
+different agent, and neither is the same agent asked to look again. The review is not a GitHub
+approval; a PR into `dev` reports no review decision at all. This is the only rule applied per
+change rather than per batch, so it carries the weight.
 
-**Into `main`: a person.** An agent does not open or merge the `dev` → `main` promotion; it
-reports the batch ready and hands off.
+**Into `main`: a person merges.** An agent prepares the promotion, opens the pull request, and
+hands off. It never merges it.
 
 **A red check is fixed, not merged past.** Read the failing step first.
 
@@ -130,36 +139,78 @@ known quirk.)
 **Batching dilutes exactly one check.** `check-decisions` asks only whether *some* decision file
 is in the diff, so one entry clears a whole batch. Every change still logs its own regardless.
 
-**Nothing in the forge enforces any of the above.** No rule protects `dev`; `main`'s
-approving-review rule is bypassed in practice; nothing there tells an agent from a person. That
-a rule is not enforced is a property of the forge, not a permission.
+**The forge enforces little of the above.** On `dev` it requires a pull request and a passing
+`ci`, and no approving review
+(`gh api repos/thrillmade/thrill-skills/rules/branches/dev` shows what is live). `main`'s
+approving-review rule is bypassed in practice. Nothing there checks that an independent review
+happened, or tells an agent from a person. That a rule is not enforced is a property of the forge,
+not a permission.
 
 ## Promoting `dev` to `main`
 
 A person merges the promotion; an agent prepares the branch. The promotion is opened from a
 `promote/<date>` branch, never with `dev` as the head: squash-only merging keeps `dev` and `main`
-from sharing a recent merge base, so a `dev` head conflicts. Cut `promote/<date>` from `dev`'s tip,
-then take `main` in by ancestry only:
+from sharing a recent merge base, so a `dev` head conflicts. The branch takes `main` in by
+ancestry only (`git merge -s ours`), which **throws away, without a word, anything `main` has and
+`dev` does not**. Dependabot security updates go straight to `main`, so check first.
 
-```bash
-git fetch origin
-git checkout -b promote/<date> origin/dev
-git merge -s ours origin/main
-python3 .github/scripts/gen_skill_versions.py --write   # full clone, origin fetched
-git add docs/skill-versions.json && git commit -m "Regenerate the version index"
-```
+1. Finish the reviews first. A fix from one goes to `dev`, never onto the promotion branch. A
+   release holding work that skipped `dev`, or the first release under the review rule above, gets
+   2 reviewers.
+2. Freeze `dev` at a named commit and check its 2 derived docs. Use a clone in a folder named
+   `thrill-skills`, because `docs/file-structure.md` records the folder's name. A workflow pushes a
+   commit onto the promotion branch when either doc is out of date, and `check_release.py` then
+   refuses the branch (#356).
 
-The last two lines exist because a version gets its history row in
+   ```bash
+   git fetch origin && git rev-parse origin/dev               # the frozen commit
+   git checkout <frozen commit>
+   logmind timeline --write docs/timeline.md --check
+   logmind file-structure --write docs/file-structure.md --check
+   ```
+
+3. Cut the branch from that commit, take `main` in, and rebuild the version index:
+
+   ```bash
+   git checkout -b promote/<date> <frozen commit>
+   git merge -s ours origin/main
+   python3 .github/scripts/gen_skill_versions.py --write   # full clone, origin fetched
+   git add docs/skill-versions.json && git commit -m "Regenerate the version index"
+   ```
+
+4. Run the checks on that exact commit. They need `gh`, the network, and a full clone.
+
+   ```bash
+   python3 .github/scripts/check_release.py promote/<date>
+   python3 .github/scripts/check_prose_retention.py --base origin/main --head promote/<date>
+   python3 .github/scripts/validate_skills.py
+   python3 .github/scripts/validate_agents.py
+   python3 .github/scripts/gen_skill_versions.py --check
+   python3 .github/scripts/gen_skill_versions.py --lag
+   logmind check-links
+   pytest tests/ -q
+   ```
+
+5. Open the pull request into `main`. The owner merges it.
+6. Confirm `main` has the branch's files: `git fetch origin && git diff --exit-code origin/main promote/<date>`.
+7. Run `bin/thrill update`, then `bin/thrill status`.
+
+**If any check in step 2 or 4 fails, stop.** Bring the fix to `dev` by pull request, then cut the
+branch again from step 2. `check_release.py` names each file and the `main` commits that touched it;
+its header has the exact rule. If `dev` already has a change in another form, put a line
+`Takes main <full commit id>` for each of those commits in the message of a commit on `dev`: a squash
+makes the pull request's description that message, so write the lines there.
+
+The version index is rebuilt in step 3 because a version gets its history row in
 `docs/skill-versions.json` only after a squash lands it on `dev`, and nothing pushes to `dev`:
 `dev`'s copy of the index lags by the newest row of each skill changed since the last promotion.
 The tool subscribers run to check their copies reads `main`, so that lag is harmless until the
-promotion. The `validate-skills` workflow's `--lag` step runs only on pull requests whose base is `main` and fails
-while a row is still missing; its message repeats the repair. Once regenerated, the promotion
-branch differs from `dev` in `docs/skill-versions.json` only.
-A version committed on the promotion branch itself, or on a pull request into `main` that skips
-`dev`, cannot get a row yet, because a row may cite only a commit on `dev` or `main` (a squash
-leaves a pull request branch's commits unreachable): `--lag` warns by name and does not fail, and
-the next promotion's regeneration adds the row. So do not change a skill on the promotion branch.
+promotion. The `validate-skills` workflow's `--lag` step runs only on pull requests whose base is
+`main` and fails while a row is still missing; its message repeats the repair.
+A version committed on a pull request into `main` that skips `dev` cannot get a row yet, because a
+row may cite only a commit on `dev` or `main` (a squash leaves a pull request branch's commits
+unreachable): `--lag` warns by name and does not fail, and the next promotion's regeneration adds
+the row.
 
 <!-- clud-bug-start -->
 <!-- clud-bug-block-version: v2 -->
@@ -206,7 +257,7 @@ check on this repo has had five eras (the first four measured 2026-11-03, the fi
 So a `success` here is a real review of the head. A `neutral` means the head was not
 certified: a review may still be attached, but it can sit on an earlier commit (#324's
 does) or carry a coverage gap (#320's check says so). A missing check-run is no review at
-all. The per-change review gate above is carried by a local panel every time; a clud-bug
+all. The per-change review gate above is carried by an independent agent every time; a clud-bug
 review is extra evidence when it arrives, never the gate. Re-check before relying on it,
 and control-test an empty result against #274's head SHA (the cleanest known hit) before
 reading absence as fact:

@@ -35,7 +35,7 @@ The table below is the same list in long form — it has no byte cap, so it can 
 | [`guarding-a-regression`](skills/guarding-a-regression/SKILL.md) | A guard you have not watched fail is not a guard — mutate what it protects and grep the *running* artifact to prove the mutation landed, then pin the assertion at the layer the bug report named. Covers lint rules, schema checks, validating constructors and CI steps, whose commonest failure is that nothing routes through them. Narrower than [`test-discipline`](skills/test-discipline/SKILL.md): one guard, one regression. |
 | [`retiring-a-superseded-decision`](skills/retiring-a-superseded-decision/SKILL.md) | A reversal lands when every place still asserting the old value has been found and classified, not when the new value is in place — search the **old** value, treat the grep as candidates rather than a verdict, correct the item instead of striking it, and rebuild any generated copy. Also for a decision that happened in conversation and never reached the plan of record. |
 | [`orchestrating-a-multi-agent-run`](skills/orchestrating-a-multi-agent-run/SKILL.md) | **L1 dispatcher — start here for orchestration work.** Routes the run's four obligations: hand the work out, gate what comes back, record the decision and clear the automated reviewer, survive time. Carries the four axioms every station in the family assumes, so none of them restates it. |
-| [`orchestrating-agent-delegation`](skills/orchestrating-agent-delegation/SKILL.md) | The CTO-as-orchestrator discipline for handing work to subagents — model tiering, the load-bearing agent-brief shape (with a copyable skeleton), trust-but-verify every "done" against the diff, refute-first review panels, design→rule→build separation. The general delegation mechanics beneath [`orchestrating-elite-agent-qa`](skills/orchestrating-elite-agent-qa/SKILL.md)'s UI-quality pipeline. |
+| [`orchestrating-agent-delegation`](skills/orchestrating-agent-delegation/SKILL.md) | The CTO-as-orchestrator discipline for handing work to subagents — model tiering, the load-bearing agent-brief shape (with a copyable skeleton), trust-but-verify every "done" against the diff, one independent review of each finished piece (two on risky work), design→rule→build separation. The general delegation mechanics beneath [`orchestrating-elite-agent-qa`](skills/orchestrating-elite-agent-qa/SKILL.md)'s UI-quality pipeline. |
 | [`session-heartbeat`](skills/session-heartbeat/SKILL.md) | Keeping a session working across a stretch longer than one sitting — the per-beat order (standing before spend), the largest-dispatch threshold instead of a round percentage, the checkpoint's required slots, and resume-as-survivor after a limit or compaction. The temporal-continuity layer under [`orchestrating-agent-delegation`](skills/orchestrating-agent-delegation/SKILL.md)'s dispatch mechanics. |
 | [`unattended-operation`](skills/unattended-operation/SKILL.md) | Policy for a session a human explicitly handed over to run **unattended** (often called "night mode", but the trigger is the handover, never the clock) — the handover contract, the reversible-and-invisible boundary on action, "a scheduled wake is never consent", named hard stops, and the handback digest. Layers on [`session-heartbeat`](skills/session-heartbeat/SKILL.md). Not dark mode. |
 | [`making-decision-artifacts`](skills/making-decision-artifacts/SKILL.md) | The page an orchestrator publishes when a call is the owner's, not the law's — the triage first (a defect is ruled, never asked; a config question never blocks; a reference page is not a decision; a sketch is the idea, not the spec), then the call page (one decision per screen, rendered candidates at one scale, light beside dark per candidate, exact token names, the reply words), the moves page (pictures first, then a digest of at most twenty lines, then one ask), and building, publishing and recording the answer as a ruling. |
@@ -99,7 +99,7 @@ The design catalog is organized in three layers (locked by the CDO; executed in 
 | [`design-system-consistency`](skills/design-system-consistency/SKILL.md) | Flag rendered UI drifting from the system's tokens, scale, and color discipline — judges the screenshot, not just the code. |
 | [`frontend-a11y`](skills/frontend-a11y/SKILL.md) | Accessibility on the rendered surface — contrast ratios, focus visibility, tap targets, semantics, motion. |
 | [`visual-polish`](skills/visual-polish/SKILL.md) | The "fine but not elite" lens — alignment, optical centering, spacing rhythm, state coverage, theme parity. |
-| [`orchestrating-elite-agent-qa`](skills/orchestrating-elite-agent-qa/SKILL.md) | The multi-agent QA pipeline that enforces the bar — adversarial reviewer panels, the browser-driving design-critic gate, fresh-case realistic QA. |
+| [`orchestrating-elite-agent-qa`](skills/orchestrating-elite-agent-qa/SKILL.md) | The multi-agent QA pipeline that enforces the bar — one independent review of the commit, the browser-driving design-critic gate, fresh-case realistic QA. |
 | [`web-interface-guidelines-review`](skills/web-interface-guidelines-review/SKILL.md) | The code+markup review lens — WIG/Material/Radix rules plus token discipline, the APCA-primary contrast stance, focus contract, and the 24 px floor. Fires first in `reviewing-design-work`. |
 
 ### L2 — stances
@@ -171,13 +171,6 @@ npx skills add https://github.com/thrillmade/thrill-skills
 ```
 
 Browse on skills.sh: <https://github.com/thrillmade/thrill-skills>
-
-Or add it as an npm dependency and let Dependabot open the update PRs — see [docs/npm-package.md](docs/npm-package.md):
-
-```bash
-npm install --save-dev thrill-skills
-npx skills experimental_sync
-```
 
 ## Consumer patterns — using these skills from your tool
 

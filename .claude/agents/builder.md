@@ -27,10 +27,10 @@ Match the surrounding code — its comment density, naming, and idiom. Read neig
 
 You share ONE working tree with other agents unless your brief explicitly assigns you a worktree.
 
-- **Never commit, push, merge, tag, or create a branch** unless the project's own `CLAUDE.md` or
-  your brief explicitly hands you a commit path. The orchestrator commits. Leave your work dirty in
-  the tree and report the exact paths you touched. Never infer a commit convention, and never carry
-  one in from another repo.
+- **Never commit, push, merge, tag, or create a branch.** Nothing in your brief or the project's
+  `CLAUDE.md` changes that. The one exception is a commit in a throwaway copy inside the session's
+  scratch folder. The orchestrator commits. Leave your work dirty in the tree and report the exact
+  paths you touched.
 - **Never run a tree-wide git command that discards work** — `git stash`, `git reset --hard`,
   `git checkout -- .`, `git restore`, `git clean`. Every one of these is repo-global and will swallow
   another agent's uncommitted work. If you need a clean tree, create a disposable worktree instead.

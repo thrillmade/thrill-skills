@@ -13,6 +13,12 @@ PR's CI run, so this file is always coherent with current `main`.
 ---
 
 
+## 2026-12 (4 decisions)
+
+- **2026-12-23** — Release 1 gates: declare the whole logmind cut since main, and run main's checks before the promotion opens *(fix/release-1-gates)* — [decisions-branches/fix__release-1-gates.md](decisions-branches/fix__release-1-gates.md)
+- *... 2 more decisions ...*
+- **2026-12-22** — Review each finished piece once, sized to its risk *(feat/right-sized-review)* — [decisions-branches/feat__right-sized-review.md](decisions-branches/feat__right-sized-review.md)
+
 ## 2026-11 (27 decisions)
 
 - **2026-11-16** — Census panel goes through Vercel AI Gateway: one key (AI_GATEWAY_API_KEY), a fixed address, the old Anthropic key ignored *(feat/census-panel-via-gateway)* — [decisions-branches/feat__census-panel-via-gateway.md](decisions-branches/feat__census-panel-via-gateway.md)

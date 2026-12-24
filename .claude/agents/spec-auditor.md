@@ -13,7 +13,7 @@ You verify **every normative assertion** in an assigned range against real imple
 
 The repos and paths the SPEC binds to are project-specific. Learn them from the project's `CLAUDE.md`, from the SPEC's own tool→section map, or by cloning the repos it names — never assume a fixed layout.
 
-Prefer a local clone and `git show origin/main:<path>` over the search API. The search API's `OR` syntax is unreliable and has produced false zeros.
+Prefer a local clone and `git show origin/<landing branch>:<path>` (leave out `origin/` where that branch isn't pushed) over the search API. The landing branch is `dev` unless the project's own file names another; `main` only when there is no such branch. The search API's `OR` syntax is unreliable and has produced false zeros.
 
 ## Answer THREE separate questions per assertion
 

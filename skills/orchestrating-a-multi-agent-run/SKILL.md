@@ -1,10 +1,10 @@
 ---
-version: "1.0.3"
-digest: "f1f2d3b55611"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.0"
+digest: "605f7a173620"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-a-multi-agent-run
 description: |
-  Entry-point dispatcher for RUNNING work through subagents — you are the orchestrator holding judgment, not the one typing the code. Use when about to dispatch a subagent or draft its brief, when planning parallel lanes, when standing up an adversarial review panel, when an agent reports "done" and you are deciding what to believe, when a run will cross a usage-limit reset or has just resumed after one, when a human hands the session over to run while they are away, or when landing work in a repo that has a decision log or a PR-review bot installed. Routes the run's four obligations: hand the work out (orchestrating-agent-delegation), gate what comes back (orchestrating-elite-agent-qa), record the decision and clear the automated reviewer (logmind, clud-bug-collaboration, token-frugal-tooling), survive time (session-heartbeat, unattended-operation). Use when the unit of work is the run; for judging what is inside one diff load the review lenses, for a rendered surface load reviewing-design-work, for whether a skill earns its catalog place load curating-a-skill-catalog.
+  Entry-point dispatcher for RUNNING work through subagents — you are the orchestrator holding judgment, not the one typing the code. Use when about to dispatch a subagent or draft its brief, when planning parallel lanes, when deciding how a finished piece gets reviewed, when an agent reports "done" and you are deciding what to believe, when a run will cross a usage-limit reset or has just resumed after one, when a human hands the session over to run while they are away, or when landing work in a repo that has a decision log or a PR-review bot installed. Routes the run's four obligations: hand the work out (orchestrating-agent-delegation), gate what comes back (orchestrating-elite-agent-qa), record the decision and clear the automated reviewer (logmind, clud-bug-collaboration, token-frugal-tooling), survive time (session-heartbeat, unattended-operation). Use when the unit of work is the run; for judging what is inside one diff load the review lenses, for a rendered surface load reviewing-design-work, for whether a skill earns its catalog place load curating-a-skill-catalog.
 ---
 
 # Orchestrating a multi-agent run
@@ -17,7 +17,7 @@ share so no station restates them. Pointers, not re-teaching.
 ## When to use
 
 - About to dispatch a subagent, draft its brief, or plan parallel lanes.
-- Standing up an adversarial review panel.
+- Deciding how a finished piece gets reviewed.
 - An agent reported "done" and you are deciding what to believe.
 - The run will cross a usage-limit reset, or has just resumed after one.
 - A human handed the session over to keep working while they are away.
@@ -39,9 +39,11 @@ share so no station restates them. Pointers, not re-teaching.
 
 ## The four obligations
 
-Work goes out, comes back, gets recorded — 1 to 3, in that order, per slice. Obligation 4
-is not a station: it is checked at every beat, because a long run fails at the **last
-dispatch before** the ceiling, not at the ceiling.
+Per slice: build, commit on its own branch, review that commit, fix, run the full check
+on the exact commit that lands, land it on the project's landing branch (usually `dev`),
+show the owner anything people will see, update the plan. Obligation 4 is not a station: it
+is checked at every beat, because a long run fails at the **last dispatch before** the
+ceiling, not at the ceiling.
 
 ### 1. Hand the work out
 
@@ -53,13 +55,15 @@ constraints, never the mechanism — and never delegate *should we*.
 
 ### 2. Gate what comes back
 
-One build pass plus one agreeable review ships bugs. A slice clears gates that catch
-*different classes* — a refute-first panel of distinct lenses, a browser-driven visual
-gate wherever a surface renders, QA on a fresh case rather than the builder's seed — and
-a fix re-enters the panel.
+Every finished piece is reviewed once, before it lands, by an agent that did not build
+it: one reviewer, or two on risky work. Fixes go in one pass, a reviewer looks once at only
+what they changed, then it stops. The sizes, and what keeps a piece from landing, are in
+[orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md).
 
-**REQUIRED BACKGROUND:** [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md);
-for a rendered surface its lenses are ordered by
+**REQUIRED BACKGROUND when people will look at the result:**
+[orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md) — it adds a
+browser-driven visual gate and QA on a fresh case rather than the builder's seed. For a
+rendered surface the lenses are ordered by
 [reviewing-design-work](../reviewing-design-work/SKILL.md).
 
 ### 3. Record the decision, clear the automated reviewer
@@ -68,8 +72,9 @@ The run leaves behind *why*, and gets past whatever review the repo gates merges
 **Both are repo-detected, never chosen** — read the config before assuming either
 applies, and read the existing record so you do not relitigate a decision already made.
 
-This studio's slots: [logmind](../logmind/SKILL.md) (decision log and commit primitive —
-a raw `git commit` is *blocked*, not discouraged) and
+This studio's slots: [logmind](../logmind/SKILL.md) (decision log — draft the entry
+with `logmind log --no-commit`, then commit your own files by name, because plain
+`logmind log` commits every changed file) and
 [clud-bug-collaboration](../clud-bug-collaboration/SKILL.md) (check colours, fix-push
 re-review, the settings an agent must not touch), with
 [token-frugal-tooling](../token-frugal-tooling/SKILL.md) as the one home for what those
@@ -105,8 +110,9 @@ principle.
 1. **Nothing is believed on report.** Not an agent's "done", not a green check, not your
    own checkpoint — each is checked against the tree with a command you ran. Agents
    summarise what they intended; the diff is what happened.
-2. **The orchestrator commits, with an explicit pathspec.** Subagents never commit, and a
-   bare `git commit` takes the whole index — sweeping another lane's staged work in.
+2. **The orchestrator commits, with an explicit pathspec.** Subagents never commit, except
+   in a throwaway copy inside the session's scratch folder; no brief changes that. A bare
+   `git commit` takes the whole index — sweeping another lane's staged work in.
 3. **One editor per checkout — and file isolation is not a verification claim.** Disjoint
    file sets stop edit collisions and nothing else; a whole-suite number is evidence only
    from an isolated worktree, and the lane says which tree it came from.
@@ -121,8 +127,9 @@ On the run, not on any one station.
    of the emitted output. Not a re-ask.
 2. `git log --oneline <run-start-sha>..HEAD` — a run's output is landed commits, not beats
    or reports. State the count; `--format='%an'` shows no subagent as author.
-3. Merge-gating findings were triangulated: two lenses agreeing is real, one alone is a
-   judgment call you made explicitly. Whole-suite claims name their worktree.
+3. Each landed piece names its review, by an agent that did not build it, and the commit
+   the full check ran on. Findings you acted on were opened in the file first. Whole-suite
+   claims name their worktree.
 4. Nothing left in flight or pending that no one will sweep.
 
 ## Cross-references

@@ -16,6 +16,8 @@ thrill-skills
 │   └── dependabot.yml
 ├── .logmind
 │   └── config.yml
+├── bin
+│   └── thrill
 ├── docs
 │   ├── decisions-branches
 │   ├── skill-census
@@ -23,7 +25,6 @@ thrill-skills
 │   ├── decisions.md
 │   ├── file-structure.md
 │   ├── integrating-with-agent-skills.md
-│   ├── npm-package.md
 │   ├── placement-map.json
 │   ├── prose-removals.md
 │   ├── skill-versions.json
@@ -98,6 +99,7 @@ thrill-skills
 │   ├── fixtures
 │   ├── conftest.py
 │   ├── test_check_prose_retention.py
+│   ├── test_check_release.py
 │   ├── test_clud_bug_self_update_compare.py
 │   ├── test_gen_skill_directory.py
 │   ├── test_gen_skill_versions.py
@@ -120,6 +122,7 @@ thrill-skills
 │   ├── test_skill_version.py
 │   ├── test_skills_current.py
 │   ├── test_stamp_versions.py
+│   ├── test_thrill.py
 │   ├── test_validate_agents.py
 │   ├── test_validate_skills.py
 │   ├── test_validate_skills_agents_namespace.py
@@ -133,7 +136,6 @@ thrill-skills
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── LICENSE
-├── package.json
 └── README.md
 ```
 

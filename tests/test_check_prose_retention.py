@@ -2649,11 +2649,12 @@ def test_the_failure_never_reprints_a_row_the_author_already_wrote():
     """The property behind the test above, stated so it cannot regress into
     some other separator. If the gate prints a row to paste, pasting it must
     end the failure.
+
+    Read from a fixture, not the live ledger: there, any later row for this
+    skill big enough to cover the cut means no row is printed at all.
     """
     cases, name, net = a_real_deletion()
-    shipped = (Path(__file__).resolve().parents[1] / "docs" / "prose-removals.md").read_text(
-        encoding="utf-8"
-    )
+    shipped = (FIXTURES / "ledger.txt").read_text(encoding="utf-8")
     (error,) = cpr.run(cases, ledger_before=shipped, ledger_after=shipped)
     printed = error.split(cpr.ROW_INTRO)[1]
     filled = printed.replace(cpr.REASON_PLACEHOLDER, "Moved to unattended-operation.")

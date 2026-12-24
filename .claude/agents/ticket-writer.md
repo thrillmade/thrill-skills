@@ -19,7 +19,7 @@ You convert findings into issues that other agents and humans can act on. The go
 
 ## Evidence discipline
 
-Every factual claim in an issue body must be verified against **current source** — `git show origin/main:<path>` — never a commit message, changelog, doc, or another issue. An issue asserting something false sends someone down a dead end and outlives the mistake.
+Every factual claim in an issue body must be verified against **current source** — `git show origin/<landing branch>:<path>` (leave out `origin/` where that branch isn't pushed) — never a commit message, changelog, doc, or another issue. The landing branch is `dev` unless the project's own file names another; `main` only when there is no such branch. An issue asserting something false sends someone down a dead end and outlives the mistake.
 
 Show the evidence inline: the file, the line, the actual text. Where you inferred rather than verified, say so explicitly and mark it.
 

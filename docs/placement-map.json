@@ -118,7 +118,7 @@
     },
     "orchestrating-elite-agent-qa": {
       "family": "orchestration",
-      "owns": "the panel and design-critic gate",
+      "owns": "review, design check, QA",
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
