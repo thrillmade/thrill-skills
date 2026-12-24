@@ -1,6 +1,6 @@
 ---
-version: "2.0.0"
-digest: "7020f652acb8"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.1"
+digest: "37c954c38bb3"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-agent-delegation
 description: |
@@ -114,7 +114,7 @@ A dispatch names a **role** on disk at `.claude/agents/<name>.md`, carrying its 
 ## Cross-references
 
 - **REQUIRED COMPANION for UI work:** [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md) — *which gates a slice must clear* (the review, the browser-driving design-critic gate, fresh-case QA), where this skill covers *how to brief and verify*. Hold only this one elsewhere.
-- Authoring the skills your agents load: [skillforge](../skillforge/SKILL.md). Their trigger surface: [skill-frontmatter-quality](../skill-frontmatter-quality/SKILL.md).
+- Authoring the skills your agents load: the `skill-smith` agent. Their trigger surface: [skill-frontmatter-quality](../skill-frontmatter-quality/SKILL.md).
 
 ## Sources
 

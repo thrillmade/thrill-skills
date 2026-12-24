@@ -846,7 +846,7 @@ def test_an_oversized_directory_is_reported_by_the_gate(
 # The byte comparison above cannot see this class at all. `family` and `owns`
 # are editorial text, so the directory and the map agree with each other by
 # construction and a skill filed as live after it was retired passes every
-# rule. It shipped that way: `skillforge` sat under "The catalog itself"
+# rule. It shipped that way: a retired skill sat under "The catalog itself"
 # reading "scaffolding a new skill" for the whole migration window, routing
 # agents INTO guidance its own frontmatter told them to stop following.
 
@@ -1032,7 +1032,7 @@ def test_sections_present_but_out_of_order_are_reported(tree: SkillTree) -> None
 
 def test_a_heading_shown_as_a_code_example_does_not_count(tree: SkillTree) -> None:
     """`_strip_code` runs first -- a skill that shows the shape inside a
-    fenced walkthrough (as `skillforge` does with `## Steps`) is not thereby
+    fenced walkthrough is not thereby
     exempt from carrying it for real.
     """
     body = (

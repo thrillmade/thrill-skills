@@ -18,6 +18,7 @@ These tests fail if a filter is reintroduced, so the second instance has to be
 argued for rather than merely typed.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -154,3 +155,31 @@ def test_history_lag_gate_runs_only_on_pull_requests_into_main():
     ]
     assert len(steps) == 1, "expected exactly one --lag step"
     assert steps[0]["if"] == "github.event_name == 'pull_request' && github.base_ref == 'main'"
+
+
+# --- looking up logmind's newest version is never anonymous -------------------
+
+
+def test_every_logmind_version_lookup_passes_a_token():
+    """Without `token` the action asks GitHub for logmind's newest version
+    anonymously, and GitHub refuses once a runner's address is over its limit.
+    The refusal fails `check-links`, which `main` requires. A step that names
+    an exact version asks nothing. The download itself takes no token, so it
+    can still be refused (setup-logmind#5). Reads every workflow, so a new one
+    is covered the day it is added."""
+    steps = [
+        (path.name, step)
+        for path in sorted([*WORKFLOWS.glob("*.yml"), *WORKFLOWS.glob("*.yaml")])
+        for job in _load(path.name)[0]["jobs"].values()
+        for step in job.get("steps") or []
+        if str(step.get("uses", "")).startswith("thrillmade/setup-logmind@")
+        and not re.match(r"v(\d+\.\d+\.\d+|\$\{\{)", str((step.get("with") or {}).get("version")))
+    ]
+    assert steps, "found no version lookup, so this test checked nothing"
+    bare = [
+        name for name, step in steps
+        if (step.get("with") or {}).get("token") != "${{ github.token }}"
+    ]
+    assert not bare, (
+        f"setup-logmind without `token: ${{{{ github.token }}}}` under `with:` in {bare}"
+    )

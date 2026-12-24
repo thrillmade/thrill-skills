@@ -1,6 +1,6 @@
 ---
-version: "2.0.0"
-digest: "605f7a173620"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.1"
+digest: "157291b57f5b"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-a-multi-agent-run
 description: |
@@ -147,9 +147,8 @@ On the run, not on any one station.
 obligation 2's rendered-surface gate ·
 [curating-a-skill-catalog](../curating-a-skill-catalog/SKILL.md) — the catalog, not the
 run · [skill-frontmatter-quality](../skill-frontmatter-quality/SKILL.md) — the trigger
-surface of the skills your agents load ·
-[making-decision-artifacts](../making-decision-artifacts/SKILL.md) — a call that is the
-owner's, or moves they must see before a merge, put to them as a page.
+surface of the skills your agents load.
+
 ## Sources
 
 This dispatcher owns no threshold of its own — every number lives in the station that

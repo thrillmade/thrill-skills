@@ -558,10 +558,10 @@ class Container:
     Neither does the paragraph model, measured the same way and after the fact
     rather than assumed: split all 49 shipping SKILL.md files with it and
     without it and the two readings agree on every line of every one, the
-    ledger's 119 slots included. The catalog carries 9 headings with a non-blank
-    line under them -- 8 in skillforge, 1 in token-frugal-tooling -- and not one
-    of those lines is indented, so the class is present here and costs nothing
-    here. The four files whose split differs from the fence-only reading are
+    ledger's 119 slots included. The catalog carried 9 headings with a non-blank
+    line under them -- 8 in a skill since removed, 1 in token-frugal-tooling --
+    and not one of those lines was indented, so the class was present here and
+    cost nothing here. The four files whose split differs from the fence-only reading are
     still exactly the four block-quoted ones; that set did not have to grow.
     The container reading in `Code` does, in exactly 4 files, and that is the
     point of it -- do not read the sentence above as a claim about the split.

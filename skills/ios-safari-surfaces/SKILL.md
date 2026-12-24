@@ -1,6 +1,6 @@
 ---
-version: "1.0.1"
-digest: "d7c99a6a1d1d"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.2"
+digest: "1be99697d769"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: ios-safari-surfaces
 description: |
@@ -86,7 +86,6 @@ A real device remains the last word on feel; the Simulator is where you reproduc
 ## Cross-references
 
 - **Real engine, real device:** [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md).
-- **Consumed by:** [thrill-design](../thrill-design/SKILL.md) (principle 7).
 - **Motion on the phone:** [motion-continuity](../motion-continuity/SKILL.md).
 
 ## Sources

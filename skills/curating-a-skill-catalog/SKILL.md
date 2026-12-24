@@ -1,29 +1,30 @@
 ---
-version: "1.0.2"
-digest: "40a77e631003"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.4"
+digest: "414f6ec8b2c2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: curating-a-skill-catalog
 description: |
-  Use when judging whether a skill earns its place — running or reviewing a skill census cycle, triaging gap:/placement:/revise:/promotion-candidate:/demotion-candidate: issues, deciding to deprecate or promote a skill, or auditing a skill catalog's health. Names the lifecycle state machine (incubating → active → needs-revision → deprecated → retired), the six verdict kinds with their evidence standards (Keep is silent — no issue; Revise needs a fought-usage or stale-source quote; Demote needs zero citations across cycles AND no structural role, with L0-primitive grace; Promotion-candidate needs convergent evolution or a named consumer; Placement needs an applies_to profile or placement-map row naming the repo; Gap needs the concrete recurring case), the prosecutor/defender judgment frame, the top-5-plus-digest noise budget, and the human-editor gate (the census proposes; it never merges or demotes by itself). Cite when a census run files more than ~6 issues, when a demotion is proposed without usage evidence, or when a verdict issue lacks quoted grounds.
+  Use when judging whether a skill earns its place — after a finding, a correction or a change to it, when reviewing someone else's verdicts, triaging gap:/placement:/revise:/promotion-candidate:/demotion-candidate: issues, deciding to deprecate or promote a skill, or auditing a skill catalog's health. Names the lifecycle state machine (incubating → active → needs-revision → deprecated → retired), the six verdict kinds with their evidence standards (Keep is silent — no issue; Revise needs a fought-usage or stale-source quote; Demote needs zero citations across judging passes AND no structural role, with L0-primitive grace; Promotion-candidate needs convergent evolution or a named consumer; Placement needs an applies_to profile or placement-map row naming the repo; Gap needs the concrete recurring case), the prosecutor/defender judgment frame, the top-5-plus-digest noise budget, and the human-editor gate (a pass proposes; it never merges or demotes by itself). Cite when one pass files more than ~6 issues, when a demotion is proposed without usage evidence, or when a verdict issue lacks quoted grounds.
 ---
 
 # Curating a skill catalog
 
-A skill census judges whether each skill in a catalog still earns its place —
-not whether its prose is well-written (that's nomination-time content review),
-but whether the catalog as a *whole* is the right shape. Every verdict short
-of Keep must survive an attempt to refute it, on evidence you can quote.
+Judging a catalog asks whether each skill in it still earns its place — not
+whether its prose is well-written (that's nomination-time content review), but
+whether the catalog as a *whole* is the right shape. A skill is judged when
+something happens to it (a finding, a correction, a change), not on a timer;
+one round of judging is a **pass**. Every verdict short of Keep must survive an
+attempt to refute it, on evidence you can quote.
 
 ## When to use
 
-- Running a periodic census cycle over a skill catalog.
-- Reviewing someone else's census output before it reaches the human editor.
+- A finding, a correction or a change has landed on a skill in the catalog.
+- Reviewing someone else's verdicts before they reach the human editor.
 - Triaging `gap:`, `placement:`, `revise:`, `promotion-candidate:`, or
   `demotion-candidate:` issues.
 - Deciding whether a specific skill should be deprecated, promoted, split, or
   merged.
-- Auditing catalog health (drift, dead skills, missing coverage) outside a
-  formal cycle.
+- Auditing catalog health (drift, dead skills, missing coverage).
 
 ## When NOT to use
 
@@ -31,7 +32,7 @@ of Keep must survive an attempt to refute it, on evidence you can quote.
   discoverability, voice, missing fields. That's [skill-frontmatter-quality](../skill-frontmatter-quality/SKILL.md),
   gated by the human editor, not a catalog-lifecycle question.
 - One-off authoring of a single new skill with no catalog-fit question in
-  play. That's [skillforge](../skillforge/SKILL.md).
+  play. That's the `skill-smith` agent.
 
 ## Lifecycle state machine
 
@@ -64,11 +65,11 @@ review thread where an agent applied the skill's rule and got pushback, or a
 quoted dead link / superseded API in its Sources section. Insufficient: "this
 reads a bit dated" with nothing quoted.
 
-**Demote** — zero usage citations across multiple census cycles **and** no
+**Demote** — zero usage citations across multiple passes **and** no
 structural role (not named as `REQUIRED BACKGROUND` or a cross-reference
 target anywhere), with grace for `incubating` L0 primitives that are cited
 structurally rather than by usage. Sufficient: "zero citations across three
-consecutive cycles; not referenced by any other skill; not L0." Insufficient:
+consecutive passes; not referenced by any other skill; not L0." Insufficient:
 "this feels redundant with X" with no citation count quoted.
 
 **Promotion-candidate** — convergent evolution or a named consumer.
@@ -81,9 +82,9 @@ consumer named.
 versa). Sufficient: an applies_to profile or placement-map row naming the
 repo. Insufficient: "seems useful there."
 
-**Gap** — the concrete recurring case. Sufficient: three quoted PRs this cycle
-each hand-rolling the same missing pattern. Insufficient: "agents might want
-this eventually."
+**Gap** — the concrete recurring case. Sufficient: three quoted PRs since the last pass, each
+hand-rolling the same missing pattern. Insufficient: "agents might want this
+eventually."
 
 A gap's first question is never *what new skill?* — it is *which existing
 skill is the natural home?* Compare the case against the catalog's
@@ -106,7 +107,7 @@ the prosecutor missed, a structural role overlooked, an L0 exemption that
 applies?). A verdict survives only if the defender's refutation fails. **A
 verdict whose grounds you cannot quote is a Keep** — no exceptions. This
 frame is the same refute-first adversarial-review discipline as
-[orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md); the census panel is one instance of a
+[orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md); judging a skill is one instance of a
 delegated adversarial review, not a special case.
 
 ## Signals hierarchy
@@ -125,14 +126,14 @@ Rank evidence in this order; higher always outweighs lower:
 ## Noise budget
 
 File at most the **top ~5** strongest-evidence verdicts as individual issues
-per cycle; everything else folds into **one digest issue** for the cycle. If
-a cycle would need more than ~6 individual issues, that's itself a finding:
-the census process gets a `revise:` verdict against this skill — a rubric
+per pass; everything else folds into **one digest issue** for the pass. If
+a pass would need more than ~6 individual issues, that's itself a finding:
+file a `revise:` verdict against this skill — a rubric
 that keeps overflowing its own noise budget needs fixing, not the catalog.
 
 ## Recursion
 
-This skill is itself subject to census. Note that plainly whenever a cycle
+This skill is judged by its own rubric. Note that plainly whenever a pass
 runs over it — a rubric that only ever grades other skills and exempts
 itself is exactly the kind of unearned position this process exists to
 catch.
@@ -140,7 +141,7 @@ catch.
 ## The human editor gate
 
 Every verdict is a **proposal**, addressed to the human editor (the
-thrill-skills maintainer / CDO). A census cycle never merges a PR, deprecates
+thrill-skills maintainer / CDO). A pass never merges a PR, deprecates
 a skill, or promotes/demotes one by its own authority — it files the issue
 and stops. The editor decides.
 
@@ -148,7 +149,7 @@ and stops. The editor decides.
 
 1. Every non-Keep verdict quotes its grounds inline; ungrounded verdicts are
    downgraded to Keep.
-2. Every Demote shows a citation count over multiple cycles **and** an
+2. Every Demote shows a citation count over multiple passes **and** an
    explicit structural-role check (or a stated L0-primitive grace).
 3. At most ~5 individual issues filed; the rest sit in one digest; more than
    ~6 total triggers a `revise:` against this rubric itself.
@@ -164,14 +165,13 @@ and stops. The editor decides.
 
 - **For content quality at nomination:** [skill-frontmatter-quality](../skill-frontmatter-quality/SKILL.md) — judges
   a skill's prose and discoverability, not its catalog-lifecycle standing.
-- **For one-off skill authoring:** [skillforge](../skillforge/SKILL.md) — creating a single new skill
-  outside a census cycle.
+- **For one-off skill authoring:** the `skill-smith` agent.
 - **For the deprecation mechanics Demote follows:** [semver-design-tokens](../semver-design-tokens/SKILL.md) —
   warn-in-a-minor, remove-in-a-major, notify subscribers.
 - **For the adversarial review frame:** [orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md) —
-  refute-first reviewer prompts; the census panel is a delegated adversarial
+  refute-first reviewer prompts; judging a skill is a delegated adversarial
   review.
 
 ## Sources
 
-- This catalog's own runs: `skill-census.yml`, `docs/skill-census/`.
+- This catalog's own skill inventories: `docs/skill-census/`.

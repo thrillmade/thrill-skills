@@ -40,7 +40,7 @@ Seven guides, listed below, put clarity above personality, and none of the guide
 
 - **Shouting.** GitHub Primer, [Content](https://primer.style/foundations/content): "In most cases, exclamation marks are not appropriate — most things aren't *that* exciting." MailChimp, [Failure message, 2015 capture](https://web.archive.org/web/20150225004624/http://voiceandtone.com/failure-message/): "Don’t use exclamation points or alarming words". GOV.UK, [A to Z style guide](https://www.gov.uk/guidance/style-guide/a-to-z): "DO NOT USE BLOCK CAPITALS FOR LARGE AMOUNTS OF TEXT AS IT’S QUITE HARD TO READ."
 - **Register.** Apple (above): "Interjections like “oops!” or “uh-oh” are typically unnecessary and can sound insincere." Intuit, [Celebrations](https://contentdesign.intuit.com/content-patterns/celebrations/): "If we celebrate too often, and for minor accomplishments, celebrations could become annoying, or worse, condescending".
-- **Pronoun drift** and the review format came from brand-voice-review §7 and its "How to phrase findings", which carried them as catalog opinion.
+- **Pronoun drift** and the review format came from the retired brand-voice-review skill, §7 and its "How to phrase findings", which carried them as catalog opinion.
 
 ## Where to find the guide
 

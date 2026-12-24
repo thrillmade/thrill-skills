@@ -1,10 +1,10 @@
 ---
-version: "1.2.3"
-digest: "25c17cc88e7b"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.2.4"
+digest: "6e04ffd863a5"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: reviewing-design-work
 description: |
-  Entry-point dispatcher for REVIEWING or CRITIQUING design work — a PR that touches UI code, a rendered surface or screenshot, a Figma handoff, or a design spec. Routes the review through ordered lenses: code and markup rules first (web-interface-guidelines-review), then rendered-surface lenses (design-system-consistency, frontend-a11y, visual-polish), then the opinionated bar (designing-elite-ui), then the house stance (thrill-design) when the work is that house's, and the copy lens (writing-interface-copy, writing-marketing-copy and defining-a-voice, in the prose pass) — with routing rules for when the browser-driven design-critic pass fires (per orchestrating-elite-agent-qa). Use when the task is judging existing design output; for building a system load designing-a-design-system; for consuming one load consuming-a-design-system.
+  Entry-point dispatcher for REVIEWING or CRITIQUING design work — a PR that touches UI code, a rendered surface or screenshot, a Figma handoff, or a design spec. Routes the review through ordered lenses: code and markup rules first (web-interface-guidelines-review), then rendered-surface lenses (design-system-consistency, frontend-a11y, visual-polish), then the opinionated bar (designing-elite-ui), then the house stance when the work is that house's, and the copy lens (writing-interface-copy, writing-marketing-copy and defining-a-voice, in the prose pass) — with routing rules for when the browser-driven design-critic pass fires (per orchestrating-elite-agent-qa). Use when the task is judging existing design output; for building a system load designing-a-design-system; for consuming one load consuming-a-design-system.
 ---
 
 # Reviewing design work
@@ -58,9 +58,8 @@ sequences a reviewer's work and findings, not the passes.)
    (one-axis color, gated contrast, subtraction, on-grid sizes, every mode), after the
    objective lenses. **REQUIRED BACKGROUND:** [designing-elite-ui](../designing-elite-ui/SKILL.md).
 4. **House stance last — when the work is that house's.** Apply the L2 stance the
-   work belongs to — [thrill-design](../thrill-design/SKILL.md) for Thrill's; it leans
-   on the bar where the bar leaves room and never overrides an objective finding.
-   Skip for anyone else's work.
+   work belongs to; it leans on the bar where the bar leaves room and never overrides
+   an objective finding. Skip for anyone else's work.
 5. **Copy lens — [writing-interface-copy](../writing-interface-copy/SKILL.md) for interface strings, [writing-marketing-copy](../writing-marketing-copy/SKILL.md) for page copy, both under [defining-a-voice](../defining-a-voice/SKILL.md)**; never the design pass (table below).
 
 Each lens judges against the color / type / spacing math in Cross-references' L0 primitives, which it does not re-derive.
@@ -80,13 +79,12 @@ Shneiderman, where the gate is source and edition rather than prediction.
 | PR changes a visual surface (component, layout, styles, theme) | Code lens **and** rendered lenses, with [designing-elite-ui](../designing-elite-ui/SKILL.md), then any house stance, after the objective lenses; the rendered pass is browser-driven — screenshots in every mode, states exercised — per [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md) (**REQUIRED BACKGROUND** for orchestrating that gate). |
 | Design spec / Figma handoff, **no code yet** | [web-interface-guidelines-review](../web-interface-guidelines-review/SKILL.md) applies to the spec; [designing-elite-ui](../designing-elite-ui/SKILL.md) sets the bar the build must hit; the rendered lenses defer to post-build review. |
 | PR ships user-facing strings | The copy lens. In clud-bug all three are `kind: writing`, so they run in the **prose pass**, which always runs, and never in the design pass. |
-| clud-bug-installed repo | The 5 `kind: design` skills (four lenses and the house stance: [design-system-consistency](../design-system-consistency/SKILL.md), [frontend-a11y](../frontend-a11y/SKILL.md), [visual-polish](../visual-polish/SKILL.md), [designing-elite-ui](../designing-elite-ui/SKILL.md), [thrill-design](../thrill-design/SKILL.md)) run as the separate **design pass**, never inline with the code review, and **only when the repo opts in**: the design pass is listed in `review.passes` in `.clud-bug.json`, at least one design skill applies to the diff, and the trigger is a pull request. Installation alone never fires the pass, and design findings are advisory unless the repo marks that pass blocking. |
+| clud-bug-installed repo | The 4 `kind: design` lenses ([design-system-consistency](../design-system-consistency/SKILL.md), [frontend-a11y](../frontend-a11y/SKILL.md), [visual-polish](../visual-polish/SKILL.md), [designing-elite-ui](../designing-elite-ui/SKILL.md)) run as the separate **design pass**, never inline with the code review, and **only when the repo opts in**: the design pass is listed in `review.passes` in `.clud-bug.json`, at least one design skill applies to the diff, and the trigger is a pull request. Installation alone never fires the pass, and design findings are advisory unless the repo marks that pass blocking. |
 
 ## System-specific layers
 
-These lenses are generic; an L2 stance composes on top rather than replacing them.
-[thrill-design](../thrill-design/SKILL.md) is one house's (lens 4). [udts-review](../udts-review/SKILL.md) is one
-system's (incubating): a parity marker pointing at udts, not loadable guidance yet.
+These lenses are generic; an L2 stance (lens 4) composes on top rather than
+replacing them.
 
 ## Cross-references
 
@@ -98,4 +96,3 @@ system's (incubating): a parity marker pointing at udts, not loadable guidance y
   [frontend-a11y](../frontend-a11y/SKILL.md), [visual-polish](../visual-polish/SKILL.md), [designing-elite-ui](../designing-elite-ui/SKILL.md); and [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md)
   (rendered-pass gate).
 - **L1 siblings:** [designing-a-design-system](../designing-a-design-system/SKILL.md), [consuming-a-design-system](../consuming-a-design-system/SKILL.md).
-- **L2 stances:** [udts-review](../udts-review/SKILL.md) (incubating), [thrill-design](../thrill-design/SKILL.md).

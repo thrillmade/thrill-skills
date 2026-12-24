@@ -301,7 +301,7 @@ MUTATIONS = [
         # skill ("`superpowers:test-driven-development` owns that") then
         # reddens the WHOLE gate, filing the error against this directory on a
         # PR that never touched it -- including a foreign release-sync PR for
-        # one of the nine repo-mirrored skills.
+        # a repo-mirrored skill.
         "the_probe_scan_reads_whole_bodies",
         '    return f"{name}\\n{front}"',
         '    return f"{name}\\n{text}"',
@@ -347,7 +347,7 @@ MUTATIONS = [
         VALIDATOR,
         # A retired skill may be filed among the live ones. The directory then
         # routes agents INTO guidance its own author told them to stop
-        # following -- which shipped, as `skillforge`.
+        # following -- which shipped once.
         "a_retired_skill_may_be_filed_as_live",
         "                        if (\n                            slug in superseded",
         "                        if (\n                            False",
@@ -434,8 +434,8 @@ MUTATIONS = [
         # The opt-out itself: every exemption (SUPERSEDED, [L2 stub],
         # repo-mirrored, the exempt families, the named exceptions) stops
         # applying, so every legitimately-exempt skill in the real catalog --
-        # the udts-* stubs, the review-discipline family, logmind, the L1
-        # dispatchers, and more -- starts failing a rule it was never meant
+        # the review-discipline family, logmind, the L1 dispatchers, and
+        # more -- starts failing a rule it was never meant
         # to carry. Proves the opt-out is load-bearing, not decorative: this
         # file's own `test_an_exempt_family_is_not_required_to_conform` /
         # `test_a_named_exemption_is_not_required_to_conform` /

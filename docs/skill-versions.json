@@ -11,14 +11,14 @@
  "enumeration": {
   "refs": "refs/remotes/origin/*",
   "publishing_ref": "origin/main",
-  "commits": 157,
-  "blobs": 425
+  "commits": 200,
+  "blobs": 448
  },
- "versions_enumerated": 280,
+ "versions_enumerated": 281,
  "verification": {
   "current": "GATED. validate_skills.py recomputes every `current` from skills/<slug>/SKILL.md on every pull request. Needs no git history, so it holds at the depth-1 checkout CI uses.",
   "history": "NOT GATED. History content is derived from git and CI cannot recompute these rows; only that every row's `commit` is an ancestor of the checked revision is gated (`gen_skill_versions.py --check`). Regenerate them in a full clone with `.github/scripts/gen_skill_versions.py --write`.",
-  "history_rows_ungated": 216
+  "history_rows_ungated": 248
  },
  "skills": {
   "apca-contrast": {
@@ -78,9 +78,9 @@
    ]
   },
   "brand-voice-review": {
-   "current": "682367fb898d",
-   "version": "1.0.2",
-   "authoring_home": "catalog",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "f5aa9cddc162",
@@ -213,9 +213,9 @@
    ]
   },
   "component-sizing": {
-   "current": "262311c2310e",
-   "version": "1.0.2",
-   "authoring_home": "catalog",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "12a8485e668b",
@@ -256,8 +256,8 @@
    ]
   },
   "component-sizing-principles": {
-   "current": "9de5f0d2c424",
-   "version": "1.0.0",
+   "current": "fc35e1e9e20d",
+   "version": "1.0.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -312,8 +312,8 @@
    ]
   },
   "consuming-a-design-system": {
-   "current": "84dccb5e3159",
-   "version": "1.0.1",
+   "current": "27a090d8b9a9",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -387,8 +387,8 @@
    ]
   },
   "curating-a-skill-catalog": {
-   "current": "40a77e631003",
-   "version": "1.0.2",
+   "current": "414f6ec8b2c2",
+   "version": "1.0.4",
    "authoring_home": "catalog",
    "history": [
     {
@@ -424,8 +424,8 @@
    ]
   },
   "defining-a-voice": {
-   "current": "25e825b3cc5a",
-   "version": "1.0.2",
+   "current": "c5df2e01f3c4",
+   "version": "1.0.3",
    "authoring_home": "catalog",
    "history": [
     {
@@ -480,9 +480,9 @@
    ]
   },
   "design-token-naming": {
-   "current": "bfbad874a415",
-   "version": "1.0.3",
-   "authoring_home": "catalog",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "8fc66943193f",
@@ -529,8 +529,8 @@
    ]
   },
   "designing-a-design-system": {
-   "current": "545064d853e0",
-   "version": "1.0.0",
+   "current": "e2763cd949dd",
+   "version": "1.0.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -554,8 +554,8 @@
    ]
   },
   "designing-elite-ui": {
-   "current": "14e5f0314e5e",
-   "version": "1.1.3",
+   "current": "404390c49aad",
+   "version": "1.1.4",
    "authoring_home": "catalog",
    "history": [
     {
@@ -609,8 +609,8 @@
    ]
   },
   "dtcg-format": {
-   "current": "b864390c7e86",
-   "version": "1.0.1",
+   "current": "7c9e231b0e9e",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -678,8 +678,8 @@
    ]
   },
   "finding-a-catalog-skill": {
-   "current": "7925357292c3",
-   "version": "1.0.10",
+   "current": "39006ac42e75",
+   "version": "1.0.11",
    "authoring_home": "catalog",
    "history": [
     {
@@ -795,8 +795,8 @@
    ]
   },
   "ios-safari-surfaces": {
-   "current": "d7c99a6a1d1d",
-   "version": "1.0.1",
+   "current": "1be99697d769",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -962,13 +962,19 @@
      "version": "2.0.0",
      "commit": "9511f4c",
      "date": "2026-12-22"
+    },
+    {
+     "v": "f52043689bd8",
+     "version": "2.0.1",
+     "commit": "8962dd0",
+     "date": "2026-12-23"
     }
    ]
   },
   "making-decision-artifacts": {
-   "current": "696134bd49f7",
-   "version": "1.0.8",
-   "authoring_home": "catalog",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "df971df563bd",
@@ -997,8 +1003,8 @@
    ]
   },
   "motion-continuity": {
-   "current": "d1f117138319",
-   "version": "1.0.1",
+   "current": "ef47c9d99180",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1059,8 +1065,8 @@
    ]
   },
   "orchestrating-a-multi-agent-run": {
-   "current": "605f7a173620",
-   "version": "2.0.0",
+   "current": "157291b57f5b",
+   "version": "2.0.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1096,8 +1102,8 @@
    ]
   },
   "orchestrating-agent-delegation": {
-   "current": "7020f652acb8",
-   "version": "2.0.0",
+   "current": "37c954c38bb3",
+   "version": "2.0.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1301,8 +1307,8 @@
    ]
   },
   "reviewing-design-work": {
-   "current": "25c17cc88e7b",
-   "version": "1.2.3",
+   "current": "6e04ffd863a5",
+   "version": "1.2.4",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1362,8 +1368,8 @@
    ]
   },
   "semver-design-tokens": {
-   "current": "cf7d94058da8",
-   "version": "1.0.1",
+   "current": "67cb453622e1",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1461,9 +1467,9 @@
    ]
   },
   "skillforge": {
-   "current": "0f32372d52db",
-   "version": "1.0.1",
-   "authoring_home": "catalog",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "5a0dffb6a210",
@@ -1486,8 +1492,8 @@
    ]
   },
   "spacing-system": {
-   "current": "f3fa330446f6",
-   "version": "1.0.1",
+   "current": "ce5c4e6b61c0",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1579,9 +1585,9 @@
    ]
   },
   "thrill-design": {
-   "current": "63a69c5f3c46",
-   "version": "1.1.4",
-   "authoring_home": "catalog",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "5481a6863ea9",
@@ -1641,8 +1647,8 @@
    ]
   },
   "token-naming-conventions": {
-   "current": "acd03a0caa94",
-   "version": "1.0.0",
+   "current": "0dd9c84e0fb0",
+   "version": "1.0.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1715,9 +1721,9 @@
    ]
   },
   "udts-component-sizing-ladders": {
-   "current": "b5d795964cf2",
-   "version": "1.0.1",
-   "authoring_home": "repo-mirrored:udts",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "56c275935b2b",
@@ -1740,9 +1746,9 @@
    ]
   },
   "udts-dtcg-extensions": {
-   "current": "7aa3bf61ea7e",
-   "version": "1.0.1",
-   "authoring_home": "repo-mirrored:udts",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "9d3fb5186964",
@@ -1765,9 +1771,9 @@
    ]
   },
   "udts-linter-rules": {
-   "current": "37bd4447fb59",
-   "version": "1.0.1",
-   "authoring_home": "repo-mirrored:udts",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "e5fe1969e579",
@@ -1790,9 +1796,9 @@
    ]
   },
   "udts-naming-convention": {
-   "current": "dcad12aa1dac",
-   "version": "1.0.1",
-   "authoring_home": "repo-mirrored:udts",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "d87f64071563",
@@ -1815,9 +1821,9 @@
    ]
   },
   "udts-review": {
-   "current": "781f484d5efd",
-   "version": "1.0.1",
-   "authoring_home": "repo-mirrored:udts",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "1f1909ab2144",
@@ -1840,9 +1846,9 @@
    ]
   },
   "udts-semver-defaults": {
-   "current": "632a6efa7531",
-   "version": "1.0.1",
-   "authoring_home": "repo-mirrored:udts",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "679a493b441a",
@@ -1865,9 +1871,9 @@
    ]
   },
   "udts-spacing-defaults": {
-   "current": "afa889d5b8aa",
-   "version": "1.0.1",
-   "authoring_home": "repo-mirrored:udts",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "88dfe5aa7e80",
@@ -1890,9 +1896,9 @@
    ]
   },
   "udts-token-model": {
-   "current": "62c73dc244e3",
-   "version": "1.0.1",
-   "authoring_home": "repo-mirrored:udts",
+   "current": null,
+   "version": null,
+   "retired": true,
    "history": [
     {
      "v": "dc0ffe2c8667",
@@ -2058,8 +2064,8 @@
    ]
   },
   "web-interface-guidelines-review": {
-   "current": "e5f3424d3dc1",
-   "version": "1.0.5",
+   "current": "08302c9c0eeb",
+   "version": "1.0.6",
    "authoring_home": "catalog",
    "history": [
     {
@@ -2144,8 +2150,8 @@
    ]
   },
   "writing-marketing-copy": {
-   "current": "9211a67b1846",
-   "version": "1.0.1",
+   "current": "9044eea32edb",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {

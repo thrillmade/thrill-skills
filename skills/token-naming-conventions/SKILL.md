@@ -1,10 +1,10 @@
 ---
-version: "1.0.0"
-digest: "acd03a0caa94"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.1"
+digest: "0dd9c84e0fb0"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: token-naming-conventions
 description: |
-  Use when designing, auditing, or critiquing a design-token naming scheme for any design system. Names the universal principles: hyphen-separated kebab-case names; prefix-loaded naming where the first segment declares the token's class and kind, so a linter or agent can derive contrast obligations from the name alone; redundant class encoding in metadata so validators catch name/metadata mismatches; physical, non-semantic primitive names (hue angles, not accent-teal) with semantic labels reserved for the theme layer; resolution-chain naming (direct vs via-semantic component-token shapes); and the rule that theme and density are runtime axes that never appear in a token name. Cite when an agent proposes dot-separated paths, semantic primitive names, or names whose class isn't derivable from the prefix. For UDTS's concrete instantiation see udts-naming-convention.
+  Use when designing, auditing, or critiquing a design-token naming scheme for any design system. Names the universal principles: hyphen-separated kebab-case names; prefix-loaded naming where the first segment declares the token's class and kind, so a linter or agent can derive contrast obligations from the name alone; redundant class encoding in metadata so validators catch name/metadata mismatches; physical, non-semantic primitive names (hue angles, not accent-teal) with semantic labels reserved for the theme layer; resolution-chain naming (direct vs via-semantic component-token shapes); and the rule that theme and density are runtime axes that never appear in a token name. Cite when an agent proposes dot-separated paths, semantic primitive names, or names whose class isn't derivable from the prefix.
 ---
 
 # Token naming conventions
@@ -14,8 +14,7 @@ contrast obligation *from the name alone*. The universal shape that makes this
 possible is hyphen-separated, prefix-loaded, and redundantly encoded in token
 metadata so a validator can catch a name that disagrees with its own class.
 
-These are system-neutral principles. For one worked instantiation — concrete
-prefix families, spec fields, and worked chains — see [udts-naming-convention](../udts-naming-convention/SKILL.md).
+These are system-neutral principles.
 
 ## When to use
 
@@ -166,9 +165,6 @@ For each new or modified token:
   extension redundantly encodes what the prefix declares.
 - **For SemVer behavior on naming changes:** [semver-design-tokens](../semver-design-tokens/SKILL.md) — a rename
   is always a major change.
-- **For one worked instantiation:** [udts-naming-convention](../udts-naming-convention/SKILL.md) (an incubating L2
-  stub) applies these principles with concrete prefix families and metadata
-  fields.
 
 ## Sources
 

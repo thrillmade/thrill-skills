@@ -1,6 +1,6 @@
 ---
-version: "1.0.1"
-digest: "9211a67b1846"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.2"
+digest: "9044eea32edb"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: writing-marketing-copy
 description: >-
@@ -114,7 +114,7 @@ Report findings the way [writing-interface-copy](../writing-interface-copy/SKILL
 ## Cross-references
 
 - **Tone and precedence:** [defining-a-voice](../defining-a-voice/SKILL.md). **Interface strings:** [writing-interface-copy](../writing-interface-copy/SKILL.md).
-- **House calls:** [thrill-design](../thrill-design/SKILL.md) 4. **Review route:** [reviewing-design-work](../reviewing-design-work/SKILL.md) copy lens.
+- **Review route:** [reviewing-design-work](../reviewing-design-work/SKILL.md) copy lens.
 
 ## Sources
 
