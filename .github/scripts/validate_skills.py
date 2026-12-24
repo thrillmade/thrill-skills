@@ -1415,7 +1415,7 @@ def run(root: Path) -> list[str]:
         )
     elif index is not None:
         # The `catalog` block is generated from CATALOG_NAMES (the one list of
-        # this catalog's own names, in census_counters.py); another repository's
+        # this catalog's own names, in skill_version.py); another repository's
         # tool reads it to recognise a copy that came from here, so a block that
         # has fallen behind the list silently stops recognising a name.
         want_block = catalog_block()

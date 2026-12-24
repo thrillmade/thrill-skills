@@ -40,11 +40,10 @@ VALIDATOR = REPO_ROOT / ".github" / "scripts" / "validate_skills.py"
 # reason -- which the control caught rather than the mutations.
 SKILL_VERSION = REPO_ROOT / ".github" / "scripts" / "skill_version.py"
 # conftest.py and the validator import these, so the scratch tree needs them:
-# gen_skill_versions for `catalog_block`, which reads the one list in
-# census_counters. Missing, the control is red on ModuleNotFoundError and every
-# mutation below is red for that and not for the mutation.
+# gen_skill_versions for `catalog_block`. Missing, the control is red on
+# ModuleNotFoundError and every mutation below is red for that and not for the
+# mutation.
 GEN_VERSIONS = REPO_ROOT / ".github" / "scripts" / "gen_skill_versions.py"
-CENSUS_COUNTERS = REPO_ROOT / ".github" / "scripts" / "census_counters.py"
 VERSIONS_INDEX = REPO_ROOT / "docs" / "skill-versions.json"
 CONFTEST = Path(__file__).parent / "conftest.py"
 SUITES = [
@@ -508,7 +507,7 @@ def _scratch(tmp_path: Path, script: Path, source: str) -> Path:
     """
     scripts = tmp_path / ".github" / "scripts"
     scripts.mkdir(parents=True)
-    for real in (GEN, VALIDATOR, SKILL_VERSION, GEN_VERSIONS, CENSUS_COUNTERS):
+    for real in (GEN, VALIDATOR, SKILL_VERSION, GEN_VERSIONS):
         shutil.copy(real, scripts / real.name)
     (scripts / script.name).write_text(source, encoding="utf-8")
 
