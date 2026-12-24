@@ -173,7 +173,7 @@ def test_every_logmind_version_lookup_passes_a_token():
         for job in _load(path.name)[0]["jobs"].values()
         for step in job.get("steps") or []
         if str(step.get("uses", "")).startswith("thrillmade/setup-logmind@")
-        and re.fullmatch(r"latest|v\d+", str((step.get("with") or {}).get("version", "latest")))
+        and not re.match(r"v(\d+\.\d+\.\d+|\$\{\{)", str((step.get("with") or {}).get("version")))
     ]
     assert steps, "found no version lookup, so this test checked nothing"
     bare = [

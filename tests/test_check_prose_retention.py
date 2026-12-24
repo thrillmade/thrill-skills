@@ -2246,8 +2246,8 @@ def test_every_shipped_ledger_row_is_well_formed():
     index = json.loads(
         (repo_root / "docs" / "skill-versions.json").read_text(encoding="utf-8")
     )
-    # With history: an entry typed in by hand to pass this has none, and
-    # `gen_skill_versions.py --check` refuses an invented row.
+    # With history, so a bare entry typed in by hand does not count. Someone
+    # who also types in a history row that names a real commit gets past this.
     retired = {
         s for s, entry in index["skills"].items()
         if entry.get("retired") is True and entry.get("history")
