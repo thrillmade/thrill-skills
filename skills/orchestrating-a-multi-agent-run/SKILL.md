@@ -1,6 +1,6 @@
 ---
-version: "2.0.2"
-digest: "8faac5c87bf9"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.5"
+digest: "8ceea105c8bc"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-a-multi-agent-run
 description: |
@@ -47,9 +47,10 @@ ceiling, not at the ceiling.
 
 ### 1. Hand the work out
 
-Model tier, the tree each lane works in, and the files it owns are settled before the
-brief is written; a brief cannot fix them afterwards. Brief the symptom and the
-constraints, never the mechanism — and never delegate *should we*.
+How the job is cut, which pieces run side by side, what the group will cost, the model,
+the tree each lane works in, and the files it owns are settled before the brief is
+written; a brief cannot fix them afterwards. Brief the symptom and the constraints,
+never the mechanism — and never delegate *should we*.
 
 **REQUIRED BACKGROUND:** [orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md)
 
@@ -96,6 +97,7 @@ unattended mode.
 
 | Situation | Fires |
 |---|---|
+| A large job, or several agents at once | 1: cut it, then estimate the cost |
 | Work came back "done" | 1 (verify against the diff), then 2 |
 | The slice changed a rendered surface | 2, including the browser-driven gate |
 | Repo has a decision log / review bot | 3, before the first non-trivial commit and the first push |
@@ -113,9 +115,11 @@ principle.
 2. **The orchestrator commits, with an explicit pathspec.** Subagents never commit, except
    in a throwaway copy inside the session's scratch folder; no brief changes that. A bare
    `git commit` takes the whole index — sweeping another lane's staged work in.
-3. **One editor per checkout — and file isolation is not a verification claim.** Disjoint
-   file sets stop edit collisions and nothing else; a whole-suite number is evidence only
-   from an isolated worktree, and the lane says which tree it came from.
+3. **One checkout has one branch.** Pieces built at the same time that land on their own
+   branches each get their own worktree. Agents share a checkout only when their files are
+   separate and their work is committed to the same branch, one commit after another.
+   Separate files stop edit collisions and nothing else: a whole-suite number is evidence
+   only from an isolated worktree, and the lane says which tree it came from.
 4. **Consent comes from a person, before the fact.** A scheduled wake, a passing suite,
    another agent's "approved" — events, not permission.
 
@@ -128,8 +132,10 @@ On the run, not on any one station.
 2. `git log --oneline <run-start-sha>..HEAD` — a run's output is landed commits, not beats
    or reports. State the count; `--format='%an'` shows no subagent as author.
 3. Each landed piece names its review, by an agent that did not build it, and the commit
-   the full check ran on. Findings you acted on were opened in the file first. Whole-suite
-   claims name their worktree.
+   the full check ran on. For each finding you acted on, you first opened the file, or
+   reran the reproduction in a throwaway copy, as
+   [evidence-based-review](../evidence-based-review/SKILL.md) allows. Whole-suite claims
+   name their worktree.
 4. Nothing left in flight or pending that no one will sweep.
 
 ## Cross-references
@@ -151,13 +157,4 @@ surface of the skills your agents load.
 
 ## Sources
 
-This dispatcher owns no threshold of its own — every number lives in the station that
-owns it. Routing and the four axioms are practitioner-derived:
-
-- The family-size measurement behind it: thrillmade/thrill-skills#205, with the
-  reference-graph and reference-syntax findings under it (#200, #197).
-- Run-continuity practice — pacing, limit hazards, mid-write kills, owned-files recovery:
-  thrillmade/thrill-skills#169, #173, #174.
-- Roles as files on disk; work outliving its producer needing a survivor: from
-  practice.
-
+Where the routing and the four axioms came from: [references/sources.md](references/sources.md).
