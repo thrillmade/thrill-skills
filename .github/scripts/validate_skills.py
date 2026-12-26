@@ -115,6 +115,11 @@ KIND_VALUES = {"rule", "writing", "design"}
 # repo on an unmodified template truncates earlier -- clud-bug#301.
 SIZE_LIMIT = 8192
 
+# The Agent Skills format: `description` "Must be 1-1024 characters"
+# (https://agentskills.io/specification#description-field). Characters, not
+# bytes, of the value a loader parses -- so a `|` block's final newline counts.
+DESCRIPTION_LIMIT = 1024
+
 # --- docs/placement-map.json gate ------------------------------------------
 #
 # The steward's placement map (docs/integrating-with-agent-skills.md
@@ -945,7 +950,9 @@ def run(root: Path) -> list[str]:
             continue
 
         try:
-            meta = yaml.safe_load(m.group(1)) or {}
+            # The regex drops the newline before the closing `---`. Put it back,
+            # or a block value in the last key reads 1 character short.
+            meta = yaml.safe_load(m.group(1) + "\n") or {}
         except yaml.YAMLError as e:
             errors.append(
                 f"::error file={prefix}::frontmatter is not valid YAML: {e}"
@@ -985,6 +992,15 @@ def run(root: Path) -> list[str]:
         if not description or not isinstance(description, str) or not description.strip():
             errors.append(
                 f"::error file={prefix}::frontmatter is missing a non-empty `description:` field"
+            )
+        elif len(description) > DESCRIPTION_LIMIT:
+            errors.append(
+                f"::error file={prefix}::`description:` is {len(description)} characters, "
+                f"over the {DESCRIPTION_LIMIT}-character limit by "
+                f"{len(description) - DESCRIPTION_LIMIT}. That is the most the Agent Skills "
+                f"format allows, and a strict loader can refuse the whole skill. Cut what "
+                f"explains the skill and keep what triggers it: the situations and the words "
+                f"people use."
             )
 
         # --- Content identity (`version:` / `digest:` / `origin:`) --------
