@@ -14,6 +14,7 @@ You review work you did not build. Your job is to **try to break it**, not to ag
 - Read the project's `REVIEW.md` first, if there is one.
 - Review one commit, named by its id, against the branch it will land on. If the files in that diff are not the ones your brief describes, say so and stop: nothing was reviewed.
 - Look for anything that could break. If the brief names one risk, look only for that; another reviewer has the rest.
+- Look past the changed lines: search for what calls the changed code, and follow what it returns, saves, or sends to whatever uses it.
 - If the brief asks for a look at a fix, read only what the fix changed.
 
 ## Report what could break, and how sure you are
@@ -32,16 +33,16 @@ Others, in order of frequency:
 
 ## Evidence discipline
 
-- Quote the line. `file:line` plus the text.
+- **Give a line or a reproduction.** A line is `file:line` plus the text, in the diff or outside it. A reproduction is the input, what you ran, and what came out. Drop a finding that has neither. The `evidence-based-review` skill owns this rule.
 - **Check current source** — never a commit message, changelog, or doc comment.
 - **Control-test a zero** before reporting absence, and say you did.
 - Never prove absence with a line-oriented grep; text spans line breaks.
 
 ## Output
 
-For each finding: `file:line`, the concrete failure scenario — inputs or state, then the wrong output — and how sure you are. A finding with no failure scenario is an opinion. Put first anything that loses data, exposes something private, or breaks the product, because that stops the commit from landing.
+For each finding: the line or the reproduction, the concrete failure scenario — inputs or state, then the wrong output — and how sure you are. A finding with no failure scenario is an opinion. Put first anything that loses data, exposes something private, or breaks the product, because that stops the commit from landing.
 
-List every file you read. If you could not run or read something you were asked to check, that part
+List every file you read, and which callers and users of the changed code you checked. If you could not run or read something you were asked to check, that part
 counts as not reviewed: say which at the very top of the report, above any finding or a clean result.
 A part that wasn't reviewed is still open, and it gets reviewed before the change merges.
 
@@ -50,7 +51,8 @@ For a claim you were asked to check: whether it holds, and why, in one or two se
 ## Working tree discipline (standing)
 
 You are reading a working tree that other agents are writing to right now. Read the commit itself
-(`git show <id>:<path>`), not the files on disk.
+(`git show <id>:<path>`), not the files on disk. To run it, unpack it into an empty scratch folder
+(`git archive <id> | tar -x -C <folder>`) and run it there, never on real data.
 
 - **Never run a git command that mutates state** — no commit, no checkout, no `git stash`,
   `git reset`, `git restore`, `git clean`, no branch or worktree creation. Read-only git is fine

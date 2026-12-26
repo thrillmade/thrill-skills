@@ -102,7 +102,7 @@ npx skills add https://github.com/thrillmade/thrill-skills --skill \
 |---|---|
 | [`api-contract-enforcement`](skills/api-contract-enforcement/SKILL.md) | Flags a public API change that ships with no new version or migration notes. |
 | [`critical-issues-only`](skills/critical-issues-only/SKILL.md) | Keeps a review to bugs, security, performance, and missing tests. |
-| [`evidence-based-review`](skills/evidence-based-review/SKILL.md) | Makes every review comment quote the code and name what goes wrong. |
+| [`evidence-based-review`](skills/evidence-based-review/SKILL.md) | Makes every review comment quote the code or show how to reproduce the bug, and name what goes wrong. |
 | [`guarding-a-regression`](skills/guarding-a-regression/SKILL.md) | Makes sure a new test, lint rule, or CI check fails when the bug comes back. |
 | [`pii-and-compliance`](skills/pii-and-compliance/SKILL.md) | Catches personal data and secrets on their way into logs, analytics, and outside services. |
 | [`proving-an-absence`](skills/proving-an-absence/SKILL.md) | Tests your search before you report that something is missing. |
@@ -127,8 +127,8 @@ npx skills add https://github.com/thrillmade/thrill-skills --skill \
 | Skill | What it does |
 |---|---|
 | [`orchestrating-a-multi-agent-run`](skills/orchestrating-a-multi-agent-run/SKILL.md) | Points to the right skill for each part of a run: handing out work, checking it, recording it, and keeping it going. |
-| [`orchestrating-agent-delegation`](skills/orchestrating-agent-delegation/SKILL.md) | Covers how to brief a subagent, which model to use, and how to check what comes back. |
-| [`orchestrating-elite-agent-qa`](skills/orchestrating-elite-agent-qa/SKILL.md) | Sets the checks a page or screen built by agents must pass before it lands. |
+| [`orchestrating-agent-delegation`](skills/orchestrating-agent-delegation/SKILL.md) | Covers how to split a job, brief a subagent, choose its model, estimate the cost, and check what comes back. |
+| [`orchestrating-elite-agent-qa`](skills/orchestrating-elite-agent-qa/SKILL.md) | Sets the checks a page or screen built by agents must pass before it lands, and what an audit of a whole codebase covers. |
 | [`session-heartbeat`](skills/session-heartbeat/SKILL.md) | Keeps a long session going through usage limits, resumes, and pauses. |
 | [`unattended-operation`](skills/unattended-operation/SKILL.md) | Sets what an agent may do while you are away, and what it reports when you return. |
 | [`finding-a-catalog-skill`](skills/finding-a-catalog-skill/SKILL.md) | Lists every skill here, so your agent can look before it writes a rule of its own. |

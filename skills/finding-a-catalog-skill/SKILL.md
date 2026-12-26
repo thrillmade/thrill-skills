@@ -1,6 +1,6 @@
 ---
-version: "1.0.11"
-digest: "39006ac42e75"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.12"
+digest: "5f6aed653160"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: finding-a-catalog-skill
 description: >-
@@ -48,7 +48,7 @@ What a review flags, what it lets go, and what a claim has to cite.
 
 - `api-contract-enforcement` — public API shape changes
 - `critical-issues-only` — correctness, security, perf only
-- `evidence-based-review` — quote the code or cut the claim
+- `evidence-based-review` — quote or reproduce every finding
 - `guarding-a-regression` — trusting a regression test
 - `pii-and-compliance` — PII and secrets in logs
 - `proving-an-absence` — claiming a thing is missing
@@ -61,8 +61,8 @@ What a review flags, what it lets go, and what a claim has to cite.
 Handing work out, gating what comes back, surviving a long session.
 
 - `orchestrating-a-multi-agent-run` — start here: the four obligations
-- `orchestrating-agent-delegation` — the brief, model tiering, verify
-- `orchestrating-elite-agent-qa` — review, design check, QA
+- `orchestrating-agent-delegation` — split, brief, model, cost, check
+- `orchestrating-elite-agent-qa` — review, design check, QA, audits
 - `session-heartbeat` — beats, checkpoints, resuming
 - `unattended-operation` — what a handover permits
 

@@ -22,7 +22,7 @@
     },
     "evidence-based-review": {
       "family": "review-discipline",
-      "owns": "quote the code or cut the claim",
+      "owns": "quote or reproduce every finding",
       "authoring_home": "catalog",
       "distribution": "default-on",
       "subscribers": ["clud-bug", "clud-bug-app", "logmind", "udts", "protocol", "reporulez", "rezgen", "skdd"]
@@ -100,7 +100,7 @@
     },
     "orchestrating-elite-agent-qa": {
       "family": "orchestration",
-      "owns": "review, design check, QA",
+      "owns": "review, design check, QA, audits",
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
@@ -300,7 +300,7 @@
     },
     "orchestrating-agent-delegation": {
       "family": "orchestration",
-      "owns": "the brief, model tiering, verify",
+      "owns": "split, brief, model, cost, check",
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
