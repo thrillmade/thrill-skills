@@ -1,6 +1,6 @@
 ---
-version: "1.0.1"
-digest: "8d7cd75805ad"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.2"
+digest: "ada862b3f5ee"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: critical-issues-only
 description: PR review discipline - flag only correctness, security, and performance issues. Skip nits.
@@ -25,7 +25,7 @@ When reviewing a pull request, only surface issues that fall into one of these b
 ## How to phrase findings
 
 - One concrete issue per comment. No bundling unrelated nits.
-- Give a quoted line or a reproduction (the input, what you ran, and what came out).
+- Give a quoted line or a reproduction (the input, what you ran and on which commit, and what came out). Run one only as [evidence-based-review](../evidence-based-review/SKILL.md) allows.
 - Say what's wrong, then what to do about it. Skip the throat-clearing.
 
 If the diff has no issues in the four buckets above, post a single short comment confirming that — don't invent problems.

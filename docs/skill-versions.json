@@ -384,8 +384,8 @@
    ]
   },
   "critical-issues-only": {
-   "current": "8d7cd75805ad",
-   "version": "1.0.1",
+   "current": "ada862b3f5ee",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1141,8 +1141,8 @@
    ]
   },
   "orchestrating-a-multi-agent-run": {
-   "current": "c16c4596479c",
-   "version": "2.0.4",
+   "current": "8ceea105c8bc",
+   "version": "2.0.5",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1190,8 +1190,8 @@
    ]
   },
   "orchestrating-agent-delegation": {
-   "current": "3fd62f5302eb",
-   "version": "2.1.1",
+   "current": "150e70a6580b",
+   "version": "2.1.3",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1251,8 +1251,8 @@
    ]
   },
   "orchestrating-elite-agent-qa": {
-   "current": "4d3f06b2baee",
-   "version": "2.1.1",
+   "current": "5e556085c7e2",
+   "version": "2.1.3",
    "authoring_home": "catalog",
    "history": [
     {

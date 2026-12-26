@@ -1,6 +1,6 @@
 ---
-version: "2.1.1"
-digest: "3fd62f5302eb"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.1.3"
+digest: "150e70a6580b"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-agent-delegation
 description: |
@@ -91,7 +91,7 @@ A dispatch names a **role** file, `.claude/agents/<name>.md`, which carries its 
 
 **Which reviewer.** First, the review command your project or shared rules name; the `reviewer` role is second, or first where none is named.
 
-**Refute-first reviewers** try to break it and report anything that could break, with a quoted line or a reproduction ([evidence-based-review](../evidence-based-review/SKILL.md)) and how sure they are; no style. An empty report is allowed. Before you believe a finding, open the file or rerun the reproduction yourself.
+**Refute-first reviewers** try to break it and report anything that could break, with a quoted line or a reproduction ([evidence-based-review](../evidence-based-review/SKILL.md)) and how sure they are; no style. An empty report is allowed. Before you believe a finding, open the file, or rerun the reproduction yourself in a throwaway copy, as that skill allows.
 
 **Design, then rule, then build.** The design agent flags decisions, you rule, the build agent implements what was ruled. Only a UI surface has one agent for both.
 
@@ -99,7 +99,7 @@ A dispatch names a **role** file, `.claude/agents/<name>.md`, which carries its 
 
 **Land the exact commit that passed the full check**, on the landing branch: `dev` unless the project's own file names another. With no such branch, compare with `main`, review, run the full check, then stop and hand it to the owner: only the owner merges to `main`.
 
-**Never delegate "should we?"** Agents default to the safe/wrong answer.
+**Never delegate "should we?"**
 
 ## Failure modes
 
@@ -111,8 +111,8 @@ A dispatch names a **role** file, `.claude/agents/<name>.md`, which carries its 
 
 ## Verification
 
-1. Every "done" verified by a diff / test / grep, never by re-asking the agent.
-2. Every finding acted on was opened in the file, or its reproduction rerun, first; the review and the look at the fix each ran once.
+1. Every "done" has a diff, test, or grep behind it, never a re-ask.
+2. Every finding acted on was opened in the file, or its reproduction rerun as evidence-based-review allows, first; the review and the look at the fix each ran once.
 3. A group's estimate was written before it started, and nothing that finished ran twice.
 
 ## Cross-references
@@ -121,4 +121,4 @@ A dispatch names a **role** file, `.claude/agents/<name>.md`, which carries its 
 
 ## Sources
 
-Where each rule came from: [references/sources.md](references/sources.md).
+Rule by rule: [references/sources.md](references/sources.md).

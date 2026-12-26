@@ -1,6 +1,6 @@
 ---
-version: "2.1.1"
-digest: "4d3f06b2baee"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.1.3"
+digest: "5e556085c7e2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-elite-agent-qa
 description: Use when subagents build something people will look at or use by hand — a page, a screen, an interactive editor — and you must decide which checks it clears before it lands. Covers one independent review of the commit, a browser-driven design check, QA on a fresh case, one fix pass, then landing. Also use when the owner asks for an audit of a whole codebase. Cite when a panel of reviewers or a second full review is planned for one slice, or when a pass came from a headless engine, a responsive emulator or a narrowed desktop window rather than the shipping engine and device, or from a check never shown able to fail.
@@ -37,7 +37,7 @@ Run all three; each catches what the others miss, and repeating one replaces non
 2. **Design first (complex slices)** — a planning agent reads the *real code* and designs the logic + exact file/function seams before any build. Skip for trivial slices.
 3. **Build** — one agent implements on the branch. It must NOT commit. **For UI that one agent is a single `designer` lane on opus owning the whole surface (every state, every mode step 6 names); never split a surface across builders — the seams show.** The reviewer and the critic stay separate: they check, not shape.
 4. **Commit** — the orchestrator does, on the slice's branch, with an explicit pathspec. Steps 5–7 check that commit, named by its id.
-5. **Review, once** — one agent that did not build it. Two for money, sign-in, saved data, and the other risks [orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md) lists: the second hunts only that risk. Prompt it to **try to break it** and report anything that could break, with a quoted line or a reproduction and how sure it is, and no style. Give it the known issues, so it reports new ones. An empty report is allowed. Before you believe a finding, open the file or rerun the reproduction yourself.
+5. **Review, once** — one agent that did not build it. Two for money, sign-in, saved data, and the other risks [orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md) lists: the second hunts only that risk. Prompt it to **try to break it** and report anything that could break, with a quoted line or a reproduction and how sure it is, and no style. Give it the known issues, so it reports new ones. An empty report is allowed. Before you believe a finding, open the file, or rerun the reproduction yourself in a throwaway copy, as [evidence-based-review](../evidence-based-review/SKILL.md) allows.
 6. **Design-critic visual gate** — a dedicated agent drives the browser (cache-bust the JS, screenshot each of the bar's modes: light, dark, increased contrast, forced colors; open menus/states) and challenges the render against the elite bar.
 7. **QA on a FRESH + REALISTIC setup** — verify on a *fresh simple* case (2–3 named items), not only the complex seed, with realistic pointer sequences (pointer-capture, `pointermove` with `buttons:1`, dispatch at the *location*, not the exact `data-*` handle).
 8. **Fix in one pass, look once, stop** — one agent fixes what steps 5–7 found, and you commit it. A reviewer looks once at only what the fix changed, in the browser when the fix is visual. If something that loses data, exposes something private, or breaks the product is still open, the slice does not land: tell the owner. File the rest.
@@ -79,7 +79,7 @@ Outside the pipeline, only when the owner asks. They say how many agents; with n
 ## Cross-references
 
 - **For the two claims a review most often accepts unchecked:** [guarding-a-regression](../guarding-a-regression/SKILL.md) — a fix's regression test is evidence only once watched going red, and the review is where that gets asked; and [proving-an-absence](../proving-an-absence/SKILL.md) — "no test covers this", "I could not reproduce it" and any bare count are absence claims, and an uncontrolled probe is how a false one survives review.
-- **For a run that outlives one sitting:** [session-heartbeat](../session-heartbeat/SKILL.md) — pacing, the checkpoint, and re-firing a gate whose producer was killed.
+- **For a run that outlives one sitting:** [session-heartbeat](../session-heartbeat/SKILL.md) — pacing, the checkpoint, and re-firing a gate that died.
 
 ## Sources
 

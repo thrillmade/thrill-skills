@@ -1,6 +1,6 @@
 ---
-version: "2.0.4"
-digest: "c16c4596479c"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.5"
+digest: "8ceea105c8bc"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-a-multi-agent-run
 description: |
@@ -132,8 +132,10 @@ On the run, not on any one station.
 2. `git log --oneline <run-start-sha>..HEAD` — a run's output is landed commits, not beats
    or reports. State the count; `--format='%an'` shows no subagent as author.
 3. Each landed piece names its review, by an agent that did not build it, and the commit
-   the full check ran on. For each finding you acted on, you first opened the file or
-   reran the reproduction. Whole-suite claims name their worktree.
+   the full check ran on. For each finding you acted on, you first opened the file, or
+   reran the reproduction in a throwaway copy, as
+   [evidence-based-review](../evidence-based-review/SKILL.md) allows. Whole-suite claims
+   name their worktree.
 4. Nothing left in flight or pending that no one will sweep.
 
 ## Cross-references

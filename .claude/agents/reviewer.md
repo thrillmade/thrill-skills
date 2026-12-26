@@ -42,8 +42,9 @@ Others, in order of frequency:
 
 - **Never run code from someone outside the team.** Installing its packages, building it, and running its tests all run it. If you can't tell who wrote it, treat it as outside. Report from reading it, and say it wasn't run.
 - **Run code only in a throwaway copy,** with no secrets or logins in reach. Send, publish, and deploy nothing, and never use real data. If you can't set that up, don't run it.
-- For the copy, clone the local repository into an empty scratch folder: `git clone --no-hardlinks <repo> <folder>`, then `git -C <folder> checkout --detach <id>`. Never push from it.
-- Start each command with `env -i HOME=<empty folder> PATH="$PATH"`, so it can't see logins kept in your environment or home folder.
+- For the copy, clone the local repository into an empty scratch folder and turn off pushing to it: `git clone --no-hardlinks <repo> <folder>`, then `git -C <folder> remote set-url --push origin no-push`, then `git -C <folder> checkout --detach <id>`. Its branches stay readable, but `origin/dev` there is the local `dev`, which may be behind the real one. Say so when a check compares with it.
+- Start each command with `env -i HOME=<empty folder> PATH="$PATH" GIT_ALLOW_PROTOCOL=file GIT_TERMINAL_PROMPT=0`. It hides logins kept in environment variables and in files a tool finds through `HOME`, and git can't use ssh or https, or ask for a login. It doesn't hide ssh keys, because `ssh` ignores `HOME`, or the system keychain, or the rest of the disk.
+- Because those stay in reach, the copy counts as safe only with 2 more limits: read what you are about to run first, and run nothing that connects out or pushes to a path it names itself.
 - A check that fails there only because history or packages are missing is not a finding. Say it couldn't run.
 
 ## Output
