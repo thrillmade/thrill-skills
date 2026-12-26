@@ -13,10 +13,10 @@ PR's CI run, so this file is always coherent with current `main`.
 ---
 
 
-## 2026-12 (9 decisions)
+## 2026-12 (11 decisions)
 
-- **2026-12-25** — thrill updates past a rename in capitals only, and names the command that replaces a copy from dev *(fix/thrill-3-faults)* — [decisions-branches/fix__thrill-3-faults.md](decisions-branches/fix__thrill-3-faults.md)
-- *... 7 more decisions ...*
+- **2026-12-25** — A review runs code only in a safe copy, and pieces built at the same time each get a worktree *(skill/orchestration-gaps)* — [decisions-branches/skill__orchestration-gaps.md](decisions-branches/skill__orchestration-gaps.md)
+- *... 9 more decisions ...*
 - **2026-12-22** — Review each finished piece once, sized to its risk *(feat/right-sized-review)* — [decisions-branches/feat__right-sized-review.md](decisions-branches/feat__right-sized-review.md)
 
 ## 2026-11 (27 decisions)
