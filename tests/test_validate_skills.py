@@ -13,6 +13,8 @@ Layout mirrors the module: per-skill rules first, then the placement map.
 
 from __future__ import annotations
 
+import subprocess
+
 import pytest
 
 import validate_skills
@@ -1228,3 +1230,100 @@ def test_a_mention_without_a_link_does_not_count(tree: SkillTree) -> None:
     tree.valid_skill("alpha")
     (tree.base / "README.md").write_text("# Catalog\n\nWe have alpha.\n", encoding="utf-8")
     assert "does not link" in only(tree.validate())
+
+
+# --- One name on a Mac disk ------------------------------------------------
+
+
+def publish(tree: SkillTree, *paths: str) -> None:
+    """Make `tree` a repository and put `paths` in its index only: a Mac disk
+    cannot hold both halves of a colliding pair, so they are never written.
+    """
+
+    def git(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-c", "core.precomposeunicode=false", "-c", "core.ignorecase=false", *args],
+            cwd=tree.base,
+            input="",
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+    git("init", "-q")
+    blob = git("hash-object", "-w", "--stdin")
+    for path in paths:
+        git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}")
+
+
+def clash(first: str, second: str) -> str:
+    return (
+        f"::error file={second}::{ascii(first)} and {ascii(second)} are one name "
+        "on a Mac disk, which ignores capitals and how an accented letter is "
+        "written. A clone there cannot hold both and can stop updating. Rename "
+        "or remove one of them."
+    )
+
+
+@pytest.mark.parametrize(
+    ("paths", "first", "second"),
+    [
+        pytest.param(
+            ("skills/alpha/notes.md", "skills/alpha/Notes.md"),
+            "skills/alpha/Notes.md",
+            "skills/alpha/notes.md",
+            id="files",
+        ),
+        pytest.param(
+            ("skills/alpha/x/refs/a.md", "skills/alpha/x/Refs/b.md"),
+            "skills/alpha/x/Refs",
+            "skills/alpha/x/refs",
+            id="folders-at-depth",
+        ),
+        # Only the folders are named, not every file the 2 of them share.
+        pytest.param(
+            ("skills/beta/SKILL.md", "skills/Beta/SKILL.md"),
+            "skills/Beta",
+            "skills/beta",
+            id="skill-folders",
+        ),
+        pytest.param(
+            (".claude/agents/builder.md", ".claude/agents/Builder.md"),
+            ".claude/agents/Builder.md",
+            ".claude/agents/builder.md",
+            id="agent-roles",
+        ),
+        pytest.param(
+            ("skills/alpha/caf\u00e9.md", "skills/alpha/cafe\u0301.md"),
+            "skills/alpha/cafe\u0301.md",
+            "skills/alpha/caf\u00e9.md",
+            id="composed-and-decomposed",
+        ),
+        pytest.param(
+            ("skills/alpha/refs", "skills/alpha/Refs/a.md"),
+            "skills/alpha/Refs",
+            "skills/alpha/refs",
+            id="file-and-folder",
+        ),
+    ],
+)
+def test_two_published_paths_that_are_one_name_on_a_mac_disk(
+    tree: SkillTree, paths: tuple[str, str], first: str, second: str
+) -> None:
+    tree.valid_skill()
+    publish(tree, *paths)
+    assert only(tree.validate()) == clash(first, second)
+
+
+def test_one_folder_holding_several_files_is_not_a_clash(tree: SkillTree) -> None:
+    tree.valid_skill()
+    publish(tree, "skills/alpha/refs/a.md", "skills/alpha/refs/b.md")
+    assert tree.validate() == []
+
+
+def test_a_repository_git_cannot_list_is_an_error(tree: SkillTree) -> None:
+    tree.valid_skill()
+    (tree.base / ".git").write_text("gitdir: nowhere\n", encoding="utf-8")
+    assert only(tree.validate()).startswith(
+        "::error::git could not list the published paths"
+    )
