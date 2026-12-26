@@ -14,6 +14,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import shlex
 import shutil
 import stat
 import subprocess
@@ -543,6 +544,10 @@ def test_the_command_brings_its_own_clone_up_to_date(world: World) -> None:
     "https://github.com/someone/thrill-skills",
     "https://github.com/thrillmade/thrill-skills-copy",
     "https://example.com/https://github.com/thrillmade/thrill-skills",
+    "https://token@example.com/thrillmade/thrill-skills",
+    "https://github.com@example.com/thrillmade/thrill-skills",
+    "https://example.com?@github.com/thrillmade/thrill-skills",
+    "https://example.com#@github.com/thrillmade/thrill-skills",
 ])
 def test_a_clone_of_any_other_address_is_refused(world: World, address: str) -> None:
     world.ok("update")
@@ -913,7 +918,6 @@ def test_a_copy_from_another_branch_stays_when_main_moves_past_it(world: World) 
     p = world.thrill("update")
     assert p.returncode == 1 and "stays until main has it" in p.out, p.out
     assert "on dev" in world.installed().read_text()
-    assert "--at latest" not in p.out
 
 
 def drop_branch(world: World, name: str = "dev") -> None:
@@ -1169,17 +1173,6 @@ def test_the_address_git_really_uses_is_checked(world: World) -> None:
 TOKEN = "ghs_not_a_real_token"
 
 
-@pytest.mark.parametrize("command", ["status", "update"])
-def test_a_token_in_a_git_rule_is_never_printed(world: World, command: str) -> None:
-    world.ok("update")
-    config = world.home / ".gitconfig"
-    rules = config.read_text().replace('[url "git@github.com:thrillmade/"]\n insteadOf = https://github.com/thrillmade/\n', "")
-    config.write_text(rules + f'[url "https://x-access-token:{TOKEN}@github.com/"]\n insteadOf = https://github.com/\n')
-    p = world.thrill(command)
-    assert p.returncode == 2 and "https://github.com/thrillmade/thrill-skills, not at" in p.out, p.out
-    assert TOKEN not in p.out
-
-
 def test_a_token_in_an_error_from_git_is_never_printed(world: World) -> None:
     world.ok("update")
     (world.base / "ssh").write_text(
@@ -1210,3 +1203,185 @@ def test_an_edited_copy_is_told_mains_may_be_older(world: World) -> None:
     p = world.thrill("status")
     assert ("An edited one stays as it is. To take main's copy, which may be older, move yours aside "
             "and run thrill update.") in p.out, p.out
+
+
+# --- a rename that only changes capitals ------------------------------------
+
+
+def folds_capitals(folder: Path) -> bool:
+    """Is this a disk, like a Mac's, where Refs/ and refs/ are one folder?"""
+    write(folder / "probe", "")
+    return (folder / "PROBE").exists()
+
+
+def recapitalize(world: World, body: str) -> None:
+    """Publish alpha's Refs/a.md as refs/a.md."""
+    world.publish(PUBLIC, {"skills/alpha/Refs/a.md": None})
+    (world.work(PUBLIC) / "skills/alpha/Refs").rmdir()
+    world.publish(PUBLIC, {"skills/alpha/refs/a.md": body})
+
+
+def under(world: World, name: str = "alpha") -> dict:
+    """{path in the skill, as the disk spells it: text}."""
+    base = world.claude / "skills" / name
+    return {str(p.relative_to(base)): p.read_text() for p in base.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("body", ["a1\n", "a2\n"])
+def test_a_folder_renamed_only_by_capitals_updates_around_your_file(world: World, body: str) -> None:
+    world.publish(PUBLIC, {"skills/alpha/Refs/a.md": "a1\n"})
+    world.ok("update")
+    write(world.claude / "skills/alpha/Refs/mine.md", "mine\n")
+    recapitalize(world, body)
+    world.ok("update")
+    mine = "refs/mine.md" if folds_capitals(world.base) else "Refs/mine.md"
+    assert under(world) == {"SKILL.md": skill("alpha")["skills/alpha/SKILL.md"], "refs/a.md": body, mine: "mine\n"}
+    p = world.ok("update")
+    assert "Updated" not in p.out, p.out
+    world.publish(PUBLIC, {**skill("alpha", "v2"), "skills/alpha/refs/a.md": "a3\n"})
+    world.ok("update")
+    assert "v2" in world.installed().read_text()
+    assert under(world)["refs/a.md"] == "a3\n" and under(world)[mine] == "mine\n"
+
+
+def test_a_new_folder_that_is_yours_but_for_capitals_does_not_block_later_updates(world: World) -> None:
+    world.ok("update")
+    write(world.claude / "skills/alpha/Refs/mine.md", "mine\n")
+    world.publish(PUBLIC, {"skills/alpha/refs/a.md": "a1\n"})
+    world.ok("update")
+    world.publish(PUBLIC, {"skills/alpha/refs/a.md": "a2\n"})
+    world.ok("update")
+    assert under(world)["refs/a.md"] == "a2\n" and "mine\n" in under(world).values()
+
+
+def test_a_skill_already_stuck_on_old_capitals_is_updated(world: World) -> None:
+    if not folds_capitals(world.base):
+        pytest.skip("only a disk that folds capitals could get stuck")
+    world.publish(PUBLIC, {"skills/alpha/Refs/a.md": "a1\n"})
+    world.ok("update")
+    write(world.claude / "skills/alpha/Refs/mine.md", "mine\n")
+    recapitalize(world, "a2\n")
+    write(world.claude / "skills/alpha/Refs/a.md", "a2\n")  # what an earlier thrill left
+    world.publish(PUBLIC, {"skills/alpha/refs/a.md": "a3\n"})
+    world.ok("update")
+    assert under(world)["refs/a.md"] == "a3\n" and under(world)["refs/mine.md"] == "mine\n"
+
+
+def test_an_edited_file_in_a_recapitalized_folder_is_not_touched(world: World) -> None:
+    world.publish(PUBLIC, {"skills/alpha/Refs/a.md": "a1\n"})
+    world.ok("update")
+    write(world.claude / "skills/alpha/Refs/a.md", "my note\n")
+    before = world.snapshot(world.claude / "skills")
+    recapitalize(world, "a2\n")
+    p = world.thrill("update")
+    assert p.returncode == 1, p.out
+    if folds_capitals(world.base):
+        assert world.snapshot(world.claude / "skills") == before
+    else:
+        assert under(world)["Refs/a.md"] == "my note\n"
+
+
+def test_where_capitals_count_your_file_under_others_is_not_taken(world: World) -> None:
+    if folds_capitals(world.base):
+        pytest.skip("this disk folds capitals, so both names are one file")
+    world.publish(PUBLIC, {"skills/alpha/refs/a.md": "a1\n"})
+    world.ok("update")
+    mine = write(world.claude / "skills/alpha/Refs/a.md", "a1\n")
+    world.publish(PUBLIC, {"skills/alpha/refs/a.md": "a2\n"})
+    world.thrill("update")
+    assert mine.read_text() == "a1\n"
+
+
+# --- a login in a git setting -----------------------------------------------
+
+
+def over_https(world: World) -> str:
+    """Reach both sources over https with a login in front, served locally.
+    Returns the prelude that makes git use the stand-in for its https helper."""
+    helpers = world.base / "helpers"
+    helpers.mkdir()
+    helper = helpers / "git-remote-https"
+    helper.write_text("#!/bin/sh\nwhile read cmd rest; do case $cmd in\n"
+                      "capabilities) printf 'connect\\n\\n' ;;\n"
+                      f"connect) echo; name=${{2##*/}}; exec git upload-pack '{world.base}/remote/'\"$name.git\" ;;\n"
+                      "esac; done\n")
+    helper.chmod(0o755)
+    config = world.home / ".gitconfig"
+    rules = config.read_text().replace('[url "git@github.com:thrillmade/"]\n insteadOf = https://github.com/thrillmade/\n', "")
+    config.write_text(rules + f'[url "https://x-access-token:{TOKEN}@github.com/"]\n insteadOf = https://github.com/\n')
+    return f"os.environ['GIT_EXEC_PATH'] = {str(helpers)!r}"
+
+
+def test_a_login_in_front_of_github_is_accepted_and_never_shown(world: World) -> None:
+    prelude = over_https(world)
+    for args in (("update",), ("status",)):
+        p = world.thrill(*args, prelude=prelude)
+        assert p.returncode == 0, p.out
+        assert TOKEN not in p.out
+    world.publish(PUBLIC, skill("alpha", "v2"))
+    p = world.thrill("update", prelude=prelude)
+    assert p.returncode == 0 and "v2" in world.installed().read_text(), p.out
+    assert TOKEN not in p.out
+    assert not any(TOKEN.encode() in f.read_bytes() for f in world.claude.rglob("*") if f.is_file())
+
+
+# --- what is offered for a copy that is left --------------------------------
+
+
+@pytest.mark.parametrize("had", [True, False])
+def test_a_retired_in_between_copy_is_not_offered_mains(world: World, had: bool) -> None:
+    if had:
+        world.publish(PUBLIC, skill("beta"))
+    world.publish(PUBLIC, skill("beta", "in between"), branch="dev")
+    write(world.installed("beta"), skill("beta", "in between")["skills/beta/SKILL.md"])
+    world.publish(PUBLIC, skill("beta", "later"), branch="dev")
+    if had:
+        world.publish(PUBLIC, {"skills/beta/SKILL.md": None})
+    p = world.thrill("update")
+    assert p.returncode == 1, p.out
+    assert ("skill beta: SKILL.md is an in-between version that no branch has now, and main has no copy "
+            "to take. Delete yours if you no longer want it") in p.out, p.out
+    assert "main's copy" not in p.out
+    assert "in between" in world.installed("beta").read_text()
+
+
+@pytest.mark.parametrize("repo", [False, True])
+def test_a_copy_from_dev_is_told_how_to_take_mains(world: World, repo: bool) -> None:
+    project = world.base / "a project"
+    project.mkdir()
+    claude = project / ".claude" if repo else world.claude
+    where = ["--repo", str(project)] if repo else []
+    world.publish(PUBLIC, skill("alpha", "on dev"), branch="dev")
+    copy = write(claude / "skills/alpha/SKILL.md", skill("alpha", "on dev")["skills/alpha/SKILL.md"])
+    world.publish(PUBLIC, skill("alpha", "squashed, and more"))  # dev still has its own text
+    p = world.thrill("update", *where, *(["alpha"] if repo else []))
+    assert p.returncode == 1 and "on dev" in copy.read_text(), p.out
+    line = next(x for x in p.out.splitlines() if "is not on main yet" in x)
+    command = line.split("which may be older: ")[1]
+    world.ok(*shlex.split(command)[1:])
+    assert "squashed, and more" in copy.read_text()
+
+
+# --- "stopped before it finished" -------------------------------------------
+
+
+def test_a_finished_update_at_the_same_commits_is_not_called_stopped(world: World) -> None:
+    world.ok("update")
+    (world.claude / "agents/scout.md").unlink()
+    assert "Installed (1): role scout" in world.ok("update").out
+    p = world.thrill("status")
+    assert p.returncode == 0 and "stopped before it finished" not in p.out, p.out
+
+
+def test_an_update_that_could_not_finish_at_the_same_commits_is_called_stopped(world: World) -> None:
+    world.ok("update")
+    (world.claude / "agents/scout.md").unlink()
+    p = world.thrill("update", prelude=(
+        "real = os.replace\n"
+        "def full(a, b):\n"
+        "    if str(b).endswith('scout.md'): raise OSError('no space left')\n"
+        "    real(a, b)\n"
+        "os.replace = full"))
+    assert p.returncode == 2 and "Could not finish role scout" in p.out, p.out
+    p = world.thrill("status")
+    assert p.returncode == 1 and "stopped before it finished" in p.out, p.out

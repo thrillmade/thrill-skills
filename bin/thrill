@@ -45,8 +45,9 @@ from pathlib import Path
 
 PUBLIC, PRIVATE = "thrill-skills", "private-skills"
 URL = "https://github.com/thrillmade/{}"
-# The only addresses a source may have.
-ADDRESS = r"(https://github\.com/|git@github\.com:|ssh://git@github\.com/)thrillmade/{}(\.git)?/?"
+# The only addresses a source may have. A git setting may put a login in front
+# of github.com; nothing that would end the host name can be part of one.
+ADDRESS = r"(https://([^/@?#\\\s]*@)?github\.com/|git@github\.com:|ssh://git@github\.com/)thrillmade/{}(\.git)?/?"
 # `npx skills` records these as the origin of what it installed.
 NPX_SOURCES = {"thrillmade/" + n for n in (PUBLIC, "agent-skills", PRIVATE)}
 TMP = ".thrill-tmp-"
@@ -107,12 +108,17 @@ def junk(rel: str) -> bool:
     return parts[-1] == ".DS_Store" or ("__pycache__" in parts[:-1] and rel.endswith(".pyc"))
 
 
-def waiting(name: str, held: bool, current: bool) -> str:
-    """Why a published copy is being left as it is. `current`: a branch has it now."""
+def waiting(name: str, held: bool, current: bool, take: str) -> str:
+    """Why a published copy is being left as it is. `current`: a branch has it now.
+    `take`: the command that brings main's copy, or '' when main has none."""
     if held:
         return f"{name} is not part of the commit you are held at"
     if current:
-        return f"{name} is not on main yet, so it stays until main has it"
+        why = f"{name} is not on main yet, so it stays until main has it"
+        return why + (f". To take main's copy now, which may be older: {take}" if take else "")
+    if not take:
+        return (f"{name} is an in-between version that no branch has now, and main has no copy to take. "
+                "Delete yours if you no longer want it")
     return (f"{name} is an in-between version that no branch has now. When you want main's copy, "
             "move yours aside and run thrill update")
 
@@ -334,7 +340,7 @@ def read(path: str):
         return f.read(), bool(mode & 0o111)
 
 
-def examine(item: Item, files: dict, allowed: set, published: set, tips: set, held: bool) -> None:
+def examine(item: Item, files: dict, allowed: set, published: set, tips: set, held: bool, take: str) -> None:
     """Compare a published item with what is on disk."""
     here: list = []
     if item.key[0] == "skill" and os.path.isdir(item.real):
@@ -349,7 +355,13 @@ def examine(item: Item, files: dict, allowed: set, published: set, tips: set, he
         except OSError:
             now = None
         key = None if now is None else ((*item.key, rel), blob_id(now[0]))
-        if key in allowed:  # a published copy the source has since dropped
+        spelled = wanted.get(rel.casefold())
+        # On a disk where both spellings are one file, it may hold what was
+        # published under the other one.
+        twin = (key is not None and spelled is not None and os.path.exists(item.file(spelled))
+                and os.path.samefile(item.file(rel), item.file(spelled))
+                and ((*item.key, spelled), key[1]) in allowed)
+        if key in allowed or twin:  # a published copy the source has since dropped
             item.removes.append((item.file(rel), key[1]))
             removing.add(rel)
         elif rel.casefold() in wanted:
@@ -391,7 +403,7 @@ def examine(item: Item, files: dict, allowed: set, published: set, tips: set, he
         if have == sha or key in allowed:
             item.writes.append((path, sha, want_exec, have))
         elif key in published:
-            item.leave("newer", waiting(name, held, key in tips))
+            item.leave("newer", waiting(name, held, key in tips, take))
         else:
             item.leave("edited", f"{name} differs from anything published")
     if item.writes or item.removes:
@@ -428,7 +440,7 @@ def retire(item: Item, allowed: set, published: set, tips: set, held: bool) -> b
         item.removes = []
         item.state = "kept" if foreign else "newer"
         item.why = f"not published by the source: {', '.join(foreign)}" if foreign \
-            else waiting(", ".join(newer), held, current)
+            else waiting(", ".join(newer), held, current, "")
     elif item.key[0] == "skill" and os.path.islink(item.path):
         # Other tools may use the folder behind it, so only the link goes.
         item.removes, item.linked = [], True
@@ -462,6 +474,22 @@ def write_file(path: str, data: bytes, executable: bool) -> None:
         raise OSError(f"{path} did not read back as written")
 
 
+def recapitalize(root: str, path: str) -> None:
+    """Rename each folder between `root` and `path` that the disk has in other
+    capitals. A disk like a Mac's would write into the old spelling otherwise.
+    What is inside it stays."""
+    at = root
+    for part in os.path.relpath(path, root).split(os.sep)[:-1]:
+        parent, at = at, os.path.join(at, part)
+        if not os.path.isdir(at):
+            return
+        there = os.listdir(parent)
+        if part not in there:
+            for old in there:
+                if old.casefold() == part.casefold():
+                    os.rename(os.path.join(parent, old), at)
+
+
 def apply(item: Item, contents: dict) -> None:
     if item.linked:
         os.remove(item.path)
@@ -482,6 +510,7 @@ def apply(item: Item, contents: dict) -> None:
         now = read(path)
         if (None if now is None else blob_id(now[0])) != seen:
             raise OSError(f"{path} changed while this was running, so it was left")
+        recapitalize(item.real, path)
         write_file(path, contents[sha], executable)
     if item.state == "retired" and item.key[0] == "skill":
         for top, _, _ in os.walk(item.real, topdown=False):
@@ -580,12 +609,14 @@ class Run:
         self.args = args
         self.write = args.command == "update" and not args.dry_run
         self.project = None
+        self.command = "thrill update"  # as this place is updated
         claude = Path.home() / ".claude"
         if args.repo:
             folder = Path(args.repo).resolve()
             if not folder.is_dir() or folder == Path.home().resolve():
                 raise Stop(f"--repo needs a project folder, not {args.repo}")
             self.project, claude = str(folder), folder / ".claude"
+            self.command += f" --repo {shlex.quote(self.project)}"
             if not inside(os.path.realpath(claude), self.project):
                 raise Stop(f"{claude} leads outside the project.")
         self.claude = claude
@@ -632,10 +663,9 @@ class Run:
                 try:
                     commit = source.published(str(known.get("commit")))
                 except Stop:
-                    repo = f" --repo {shlex.quote(self.project)}" if self.project else ""
                     self.failed.append(f"{name} is held at {str(known.get('commit'))[:7]}, which is no longer on "
                                        f"GitHub, so it was not checked. To follow main again: "
-                                       f"thrill update{repo} --at {name}@latest")
+                                       f"{self.command} --at {name}@latest")
                     source.load(source.main)
                     self.cached.append(source)
                     continue
@@ -714,7 +744,8 @@ class Run:
                         item.leave("odd", f"`npx skills` installed it from {theirs[key]}")
                     elif item.locate_on_disk(self.project):
                         allowed = ok | every[source.name] if source.name in self.permit else ok
-                        examine(item, files, allowed, published, tips, self.entries[source.name]["held"])
+                        examine(item, files, allowed, published, tips, self.entries[source.name]["held"],
+                                f"{self.command} --at latest")
                 except OSError as e:
                     item.leave("unreadable", f"could not read it: {e}")
                 if item.state not in ("behind", "missing"):
@@ -825,7 +856,7 @@ class Run:
                 earlier = {}  # nothing is left over from them
             if self.project and not self.failed and not self.back:
                 record["skills"] = [n for n in self.names if not self.retired(n)]
-            if keeping() != self.record:
+            if changes or keeping() != self.record:  # changes: the mark above is on disk
                 save_record(self.record_path, keeping())
         return done
 
