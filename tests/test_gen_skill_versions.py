@@ -244,10 +244,95 @@ def test_the_index_records_which_refs_it_was_built_from(repo: Repo) -> None:
     repo.commit("v1")
     repo.publish("main")
     index = build(repo)
-    assert index["enumeration"]["refs"] == "refs/remotes/origin/*"
-    assert index["enumeration"]["publishing_ref"] == "origin/main"
-    assert index["enumeration"]["commits"] >= 1
+    # Exactly these two: a count of what was walked moves with the branches a
+    # clone happens to hold, so it goes to the log and never into the file.
+    assert index["enumeration"] == {
+        "refs": "refs/remotes/origin/*",
+        "publishing_ref": "origin/main",
+    }
     assert index["versions_enumerated"] >= 1
+
+
+# --- the same file from every clone (#328) ---------------------------------
+
+
+def written_by_a_clone(
+    repo: Repo, monkeypatch: pytest.MonkeyPatch, name: str, without: tuple[str, ...] = ()
+) -> bytes:
+    """What `--write` produces in a real clone of `repo` that has not
+    downloaded the branches in `without`."""
+    clone = repo.base.parent / f"{repo.base.name}-{name}"
+    subprocess.run(["git", "clone", "-q", str(repo.base), str(clone)], check=True)
+    for branch in without:
+        subprocess.run(
+            ["git", "update-ref", "-d", f"refs/remotes/origin/{branch}"], cwd=clone, check=True
+        )
+    (clone / "docs").mkdir(exist_ok=True)
+    monkeypatch.chdir(clone)
+    assert gen_skill_versions.main(["--write"]) == 0
+    monkeypatch.chdir(repo.base)
+    return (clone / gen_skill_versions.OUT).read_bytes()
+
+
+def test_clones_holding_different_branches_write_identical_bytes(
+    repo: Repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo.skill("alpha", body="v1")
+    repo.commit("v1", date="2026-01-01T10:00:00Z")
+    repo.git("checkout", "-q", "-b", "nomination")
+    repo.skill("alpha", body="v2")
+    repo.commit("v2, before the squash", date="2026-01-02T10:00:00Z")
+    repo.skill("alpha", body="v3")
+    repo.skill("beta")
+    repo.commit("never published", date="2026-01-03T10:00:00Z")
+    repo.git("checkout", "-q", "main")
+    repo.git("checkout", "-q", "-b", "dev")
+    repo.skill("alpha", body="v2")
+    repo.commit("v2, squashed", date="2026-01-04T10:00:00Z")
+    repo.git("checkout", "-q", "main")
+
+    every = written_by_a_clone(repo, monkeypatch, "every")
+    fewer = written_by_a_clone(repo, monkeypatch, "fewer", without=("nomination",))
+    assert len(json.loads(every)["skills"]["alpha"]["history"]) == 2  # control: v1 and v2
+    assert every == fewer
+
+
+def test_an_extra_branch_does_not_move_the_commit_a_row_cites(
+    repo: Repo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`git rev-list` walks by date, not ancestry, so when a commit is dated
+    before its parent, one more branch tip can swap the pair -- and "the oldest
+    carrier" is read off that order."""
+    repo.skill("alpha")
+    first = repo.commit("v1", date="2026-01-01T10:05:00Z")
+    repo.git("checkout", "-q", "-b", "nomination")
+    (repo.base / "n.txt").write_text("n")
+    repo.commit("branch work", date="2026-01-01T10:06:00Z")
+    repo.git("checkout", "-q", "main")
+    (repo.base / "m.txt").write_text("m")
+    repo.commit("dated before its parent", date="2026-01-01T10:00:00Z")
+    repo.git("branch", "dev")
+
+    every = written_by_a_clone(repo, monkeypatch, "every")
+    fewer = written_by_a_clone(repo, monkeypatch, "fewer", without=("nomination",))
+    rows = json.loads(fewer)["skills"]["alpha"]["history"]
+    assert [r["commit"] for r in rows] == [first[:7]]  # control: the oldest carrier
+    assert every == fewer
+
+
+@pytest.mark.parametrize("missing", ["dev", "main"])
+def test_write_refuses_without_every_publishing_ref(
+    repo: Repo, monkeypatch: pytest.MonkeyPatch, missing: str
+) -> None:
+    """A single-branch clone would drop the rows only the other branch carries,
+    and the shorter file looks just as finished."""
+    repo.skill("alpha")
+    repo.commit("v1")
+    repo.git("branch", "dev")
+    written_by_a_clone(repo, monkeypatch, "control")
+    with pytest.raises(SystemExit) as e:
+        written_by_a_clone(repo, monkeypatch, "short", without=(missing,))
+    assert f"origin/{missing}" in str(e.value)
 
 
 # --- the `version` (semver) field ------------------------------------------
@@ -374,6 +459,8 @@ FABRICATED = "deadbee"
 
 def write_index(repo: Repo) -> None:
     (repo.base / "docs").mkdir(exist_ok=True)
+    if gen_skill_versions.missing_publishing_refs() == ["origin/dev"]:
+        repo.publish("dev", "origin/main")  # --write needs both; these tests are about main
     assert gen_skill_versions.main(["--write"]) == 0
 
 

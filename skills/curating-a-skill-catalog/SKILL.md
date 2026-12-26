@@ -1,10 +1,10 @@
 ---
-version: "1.0.4"
-digest: "414f6ec8b2c2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.5"
+digest: "6dc2000fe1b9"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: curating-a-skill-catalog
 description: |
-  Use when judging whether a skill earns its place — after a finding, a correction or a change to it, when reviewing someone else's verdicts, triaging gap:/placement:/revise:/promotion-candidate:/demotion-candidate: issues, deciding to deprecate or promote a skill, or auditing a skill catalog's health. Names the lifecycle state machine (incubating → active → needs-revision → deprecated → retired), the six verdict kinds with their evidence standards (Keep is silent — no issue; Revise needs a fought-usage or stale-source quote; Demote needs zero citations across judging passes AND no structural role, with L0-primitive grace; Promotion-candidate needs convergent evolution or a named consumer; Placement needs an applies_to profile or placement-map row naming the repo; Gap needs the concrete recurring case), the prosecutor/defender judgment frame, the top-5-plus-digest noise budget, and the human-editor gate (a pass proposes; it never merges or demotes by itself). Cite when one pass files more than ~6 issues, when a demotion is proposed without usage evidence, or when a verdict issue lacks quoted grounds.
+  Use when judging whether a skill earns its place — after a finding, a correction or a change to it, when reviewing someone else's verdicts, triaging gap:/placement:/revise:/promotion-candidate:/demotion-candidate: issues, deciding to deprecate or promote a skill, or auditing a skill catalog's health. Names the lifecycle states (incubating → active → needs-revision → deprecated → retired), the evidence each of the six verdict kinds needs (Keep, Revise, Demote, Promotion-candidate, Placement, Gap), the prosecutor/defender judgment frame, the top-5-plus-digest noise budget, and the human-editor gate (a pass proposes; it never merges or demotes by itself). Cite when one pass files more than ~6 issues, when a demotion is proposed without usage evidence, or when a verdict issue lacks quoted grounds.
 ---
 
 # Curating a skill catalog

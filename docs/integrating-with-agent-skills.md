@@ -93,7 +93,7 @@ Changes to an existing skill skip steps 1, 2, and 4. A maintainer can say no at 
 
 ## The placement map
 
-[`docs/placement-map.json`](placement-map.json) has an entry for every skill:
+[`docs/placement-map.json`](placement-map.json) has an entry for every skill, and one for every agent role in `.claude/agents/`, named `agents/<name>`. An agent role's entry has no `family` or `owns`.
 
 | Field | What it says |
 |---|---|

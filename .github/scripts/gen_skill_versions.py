@@ -23,6 +23,11 @@ run `npx skills add ... night-mode`", an instruction that cannot succeed.
 `--remotes` unqualified is nearly as bad here: it picked up two `refs/remotes/pr/*`
 refs that only exist because of a local fetch refspec.
 
+EVERY CLONE WRITES THE SAME BYTES (#328), whatever other branches it holds.
+Rows are admitted, ordered and cited from origin/dev and origin/main alone, how
+much was walked goes to the log and not into the file, and `--write` refuses in
+a clone that is missing either ref.
+
 There is deliberately NO "never decreases" ratchet on the count. Branches on
 the remote are deleted and created; a monotonicity rule over a number that
 legitimately moves down is a rule nobody can satisfy and everyone learns to
@@ -128,6 +133,14 @@ def reachable_commits(rev: str = "HEAD") -> set[str]:
     return set(git("rev-list", rev, check=False).split())
 
 
+def missing_publishing_refs() -> list[str]:
+    """The publishing refs this clone has not downloaded."""
+    return [
+        ref for ref in PUBLISHING_REFS
+        if not git("rev-parse", "--verify", "-q", f"{ref}^{{commit}}", check=False).strip()
+    ]
+
+
 def published_reachable() -> tuple[set[str], bool]:
     """ADMISSION: the full shas whose carried versions may be a history row,
     and whether a publishing ref contributed.
@@ -205,6 +218,17 @@ def enumerate_history() -> tuple[dict[str, list[tuple[str, str, str]]], set[str]
             f"{PUBLISHING_REF} before regenerating."
         )
     on_main: set[str] = set()
+
+    # Publishing commits first, in the order a walk of those refs alone gives.
+    # rev-list goes by date, so where a commit is dated before its parent, one
+    # more branch tip can swap the two -- and "oldest carrier" is read off this
+    # order. `--date-order` keeps every child ahead of its parent, including when
+    # both landed in one second. Commits from other branches come after and never
+    # admit a row, so which of them a clone holds cannot change the file.
+    refs = [r for r in PUBLISHING_REFS if r not in missing_publishing_refs()]
+    walk = git("rev-list", "--date-order", *refs).split()
+    known = set(walk)
+    commits = walk + [c for c in commits if c not in known]
 
     # Commits that admit a row (see `published_reachable`). A squash merge
     # leaves the branch commits behind, so the oldest carrier of a blob may be
@@ -301,9 +325,13 @@ def enumerate_history() -> tuple[dict[str, list[tuple[str, str, str]]], set[str]
     provenance = {
         "refs": f"refs/remotes/{REFSPEC}",
         "publishing_ref": PUBLISHING_REF,
-        "commits": len(commits),
-        "blobs": len(blobs),
     }
+    # To the log, never into the file: both counts move with the branches this
+    # clone has downloaded.
+    print(
+        f"walked {len(commits)} commits and {len(blobs)} SKILL.md blobs in this clone",
+        file=sys.stderr,
+    )
     return out, on_main, provenance
 
 
@@ -714,6 +742,12 @@ def main(argv: list[str] | None = None) -> int:
         return check(root, args.head)
     if args.lag:
         return lag(root, args.head)
+    if args.write and (missing := missing_publishing_refs()):
+        raise SystemExit(
+            f"error: this clone has no {' or '.join(missing)}. Writing without it "
+            "would drop every history row only that branch carries. Fetch it "
+            "(`git fetch origin` in a full clone) and run --write again."
+        )
     pruned: list[tuple[str, str, str]] = []
     skipped: list[tuple[str, str, str]] = []
     index = build(root, pruned, skipped)
@@ -725,8 +759,6 @@ def main(argv: list[str] | None = None) -> int:
         print(f"pruned {len(pruned)} unpublished row(s)")
         if skipped:
             print(f"skipped {len(skipped)} branch-only never-published version(s)")
-        if not published_reachable()[1]:
-            print("note: neither origin/dev nor origin/main is present; admission used HEAD alone")
         print(
             f"wrote {OUT}: {len(index['skills'])} skills, "
             f"{index['versions_enumerated']} versions, {len(text)} bytes"

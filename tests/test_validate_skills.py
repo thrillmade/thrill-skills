@@ -164,6 +164,37 @@ def test_whitespace_only_description(tree: SkillTree) -> None:
     )
 
 
+def described(text: str) -> str:
+    return f"---\nname: alpha\ndescription: {text}\n---\n\n# Title\n"
+
+
+def test_description_at_the_limit_passes(tree: SkillTree) -> None:
+    tree.skill("alpha", described("d" * 1024))
+    assert tree.validate() == []
+
+
+def test_description_one_character_over_the_limit_fails(tree: SkillTree) -> None:
+    tree.skill("alpha", described("d" * 1025))
+    assert only(tree.validate()).startswith(
+        ALPHA + "`description:` is 1025 characters, over the 1024-character limit by 1. "
+    )
+
+
+def test_description_is_measured_in_characters_not_bytes(tree: SkillTree) -> None:
+    # 2048 bytes, 1024 characters: the format counts characters.
+    tree.skill("alpha", described("é" * 1024))
+    assert tree.validate() == []
+
+
+def test_description_is_measured_as_a_loader_reads_it(tree: SkillTree) -> None:
+    # A `|` block with a key after it keeps its final newline, and that counts.
+    tree.skill("alpha", described("|\n  " + "d" * 1024 + "\nkind: rule"))
+    assert "`description:` is 1025 characters" in only(tree.validate())
+    # A folded block's line breaks are spaces, and its indentation is not there.
+    tree.skill("alpha", described(">-\n  " + "d" * 511 + "\n  " + "d" * 512))
+    assert tree.validate() == []
+
+
 def test_missing_h1(tree: SkillTree) -> None:
     tree.frontmatter(body="\n## Only a subheading\n")
     assert only(tree.validate()) == ALPHA + "body has no top-level `# Title` heading"
