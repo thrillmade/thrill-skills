@@ -1,6 +1,6 @@
 ---
-version: "1.0.1"
-digest: "6c13727cf30d"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.2"
+digest: "d10ffb029348"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: technical-writing
 description: Flag a PR that ships a new env var, CLI flag, config key, exported function/type, or endpoint with no matching doc or changelog entry — working and undocumented, not broken. Apply to any addition, a new capability with no removal or behavior change to existing surface. Not for a reversed or superseded value (see retiring-a-superseded-decision) or a breaking API change (see api-contract-enforcement); pairs with the latter when a finding also touches behavior.
@@ -34,6 +34,8 @@ time, independently. Two occurrences is a pattern, not a one-off.
   owns this, and says why it doesn't cover the addition case: *"The decision
   is new and replaces nothing — no old value to hunt."* An addition has no old
   value by definition — that gap is this skill's case, not that one's.
+- **The docs exist and may have drifted.** Checking what a document already says
+  against the code is [documentation-audit](../documentation-audit/SKILL.md).
 - **The change breaks an existing surface.** `api-contract-enforcement` owns
   removed fields, renamed parameters, changed status codes, tightened
   validation — and disclaims itself only where *"the change is purely
@@ -88,6 +90,8 @@ states it; which mechanism enforces that is the repo's own choice.
 - [retiring-a-superseded-decision](../retiring-a-superseded-decision/SKILL.md)
   — the reversed-value case this skill excludes; search the old value, not
   the new one.
+- [documentation-audit](../documentation-audit/SKILL.md) — existing docs that
+  may be wrong, where this skill finds docs that were never written.
 - [api-contract-enforcement](../api-contract-enforcement/SKILL.md) — the
   breaking-change case this skill excludes; pair with it when a finding also
   touches behavior.
