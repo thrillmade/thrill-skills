@@ -1,6 +1,6 @@
 ---
-version: "2.0.5"
-digest: "8ceea105c8bc"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.6"
+digest: "ffe4d8d91f71"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-a-multi-agent-run
 description: |
@@ -151,8 +151,9 @@ On the run, not on any one station.
 
 **Routes out:** [reviewing-design-work](../reviewing-design-work/SKILL.md) — sibling L1,
 obligation 2's rendered-surface gate ·
-[curating-a-skill-catalog](../curating-a-skill-catalog/SKILL.md) — the catalog, not the
-run · [skill-frontmatter-quality](../skill-frontmatter-quality/SKILL.md) — the trigger
+[documentation-audit](../documentation-audit/SKILL.md) — a run that checks a whole document
+against the code · [curating-a-skill-catalog](../curating-a-skill-catalog/SKILL.md) — the
+catalog, not the run · [skill-frontmatter-quality](../skill-frontmatter-quality/SKILL.md) — the trigger
 surface of the skills your agents load.
 
 ## Sources

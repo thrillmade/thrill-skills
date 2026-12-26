@@ -44,6 +44,7 @@ thrill-skills
 │   ├── design-system-consistency
 │   ├── designing-a-design-system
 │   ├── designing-elite-ui
+│   ├── documentation-audit
 │   ├── dtcg-format
 │   ├── empirical-design-principles
 │   ├── evidence-based-review

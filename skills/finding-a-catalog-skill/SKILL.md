@@ -1,6 +1,6 @@
 ---
-version: "1.0.12"
-digest: "5f6aed653160"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.13"
+digest: "ab5efbe13b5a"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: finding-a-catalog-skill
 description: >-
@@ -48,6 +48,7 @@ What a review flags, what it lets go, and what a claim has to cite.
 
 - `api-contract-enforcement` — public API shape changes
 - `critical-issues-only` — correctness, security, perf only
+- `documentation-audit` — whole docs checked against code
 - `evidence-based-review` — quote or reproduce every finding
 - `guarding-a-regression` — trusting a regression test
 - `pii-and-compliance` — PII and secrets in logs

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "families": [
     {"id": "review-discipline", "title": "Reviewing a pull request", "routes": "What a review flags, what it lets go, and what a claim has to cite."},
     {"id": "orchestration", "title": "Running agents", "routes": "Handing work out, gating what comes back, surviving a long session."},
@@ -393,6 +393,14 @@
       "distribution": "opt-in",
       "subscribers": [],
       "notes": "L0; what a brand voice guide contains, where it lives, how the writing skills find it, and the one statement of precedence (the brand's guide sets tone, the clarity rules hold regardless). kind: writing. The scaffold is voice-template."
+    },
+    "documentation-audit": {
+      "family": "review-discipline",
+      "owns": "whole docs checked against code",
+      "authoring_home": "catalog",
+      "distribution": "opt-in",
+      "subscribers": [],
+      "notes": "documentation-discipline skill; every claim in a document against the code. proving-an-absence owns the search each verdict rests on, retiring-a-superseded-decision owns 1 old value everywhere, technical-writing owns docs an addition never got"
     },
     "proving-an-absence": {
       "family": "review-discipline",

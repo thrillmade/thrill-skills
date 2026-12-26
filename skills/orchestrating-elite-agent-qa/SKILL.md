@@ -1,6 +1,6 @@
 ---
-version: "2.1.3"
-digest: "5e556085c7e2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.1.4"
+digest: "c4072616f84f"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-elite-agent-qa
 description: Use when subagents build something people will look at or use by hand — a page, a screen, an interactive editor — and you must decide which checks it clears before it lands. Covers one independent review of the commit, a browser-driven design check, QA on a fresh case, one fix pass, then landing. Also use when the owner asks for an audit of a whole codebase. Cite when a panel of reviewers or a second full review is planned for one slice, or when a pass came from a headless engine, a responsive emulator or a narrowed desktop window rather than the shipping engine and device, or from a check never shown able to fail.
@@ -55,7 +55,7 @@ Run all three; each catches what the others miss, and repeating one replaces non
 
 ## Auditing a whole codebase
 
-Outside the pipeline, only when the owner asks. They say how many agents; with no number, one agent takes the areas in turn.
+Outside the pipeline, only when the owner asks. They say how many agents; with no number, one agent takes the areas in turn. For docs: [documentation-audit](../documentation-audit/SKILL.md).
 
 - **Cover 7 areas:** core correctness; what the spec or contract promises; security and untrusted input; the same output for the same input; error handling; tests that can't fail or that lock in a bug; concurrency and the command line. Findings meet step 5's bar; the report names any area not covered.
 - **Hand over the known issues and accepted trade-offs first,** so the report holds only what is new, or worse than listed.
@@ -78,8 +78,8 @@ Outside the pipeline, only when the owner asks. They say how many agents; with n
 
 ## Cross-references
 
-- **For the two claims a review most often accepts unchecked:** [guarding-a-regression](../guarding-a-regression/SKILL.md) — a fix's regression test is evidence only once watched going red, and the review is where that gets asked; and [proving-an-absence](../proving-an-absence/SKILL.md) — "no test covers this", "I could not reproduce it" and any bare count are absence claims, and an uncontrolled probe is how a false one survives review.
-- **For a run that outlives one sitting:** [session-heartbeat](../session-heartbeat/SKILL.md) — pacing, the checkpoint, and re-firing a gate that died.
+- **For two claims a review often accepts unchecked:** [guarding-a-regression](../guarding-a-regression/SKILL.md) — a fix's regression test is evidence only once watched going red; and [proving-an-absence](../proving-an-absence/SKILL.md) — "no test covers this", "I could not reproduce it" and any bare count are absence claims, and an uncontrolled probe is how a false one survives review.
+- **For a run that outlives one sitting:** [session-heartbeat](../session-heartbeat/SKILL.md) — pacing, checkpoints, and rerunning a dead gate.
 
 ## Sources
 

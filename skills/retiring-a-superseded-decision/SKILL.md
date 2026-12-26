@@ -1,6 +1,6 @@
 ---
-version: "1.0.0"
-digest: "5c55077b9a1f"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.1"
+digest: "3cce907627dd"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: retiring-a-superseded-decision
 description: Use when a decision reverses an earlier one — a typeface, colour, route, vendor, threshold, page type, API name or file location replaced — and a README, plan doc, ADR, spec, comment, fixture or generated page may still assert the old value. Also when an approval or review outcome landed in conversation and is not yet in the plan of record, or when an audit has just declared a document clean.
@@ -114,9 +114,8 @@ Corrective work is itself a change, made with attention on the change rather
 than on what it contradicts. Yin et al. sampled fixes for post-release bugs in
 large OS codebases: at least 14.8–24.4% were themselves incorrect, 27% of those
 by developers who had never touched the files. That is code, not prose — take
-the direction. A morning's cleanup does not protect a document from that
-afternoon's edits: one audit's same-day edits produced six of the eight found
-that evening.
+the direction. A cleanup protects no document from later edits: one
+audit's same-day edits produced six of the eight found that evening.
 
 So **run the old-value search on the edit, not on the document**; Google's
 docguide names the enforcement point — "change your documentation in the same CL
@@ -145,10 +144,11 @@ Before claiming it landed:
 
 ## Cross-references
 
-- [proving-an-absence](../proving-an-absence/SKILL.md) — control-testing a grep
-  that finds nothing.
+- [proving-an-absence](../proving-an-absence/SKILL.md) — testing a grep that
+  finds nothing.
+- [documentation-audit](../documentation-audit/SKILL.md) — a whole document.
 - [guarding-a-regression](../guarding-a-regression/SKILL.md) — making that search
-  a check that fails when the old value returns.
+  a check.
 - [semver-design-tokens](../semver-design-tokens/SKILL.md) — the versioned form
   for tokens: deprecate, keep resolvable, remove on major.
 

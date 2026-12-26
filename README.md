@@ -92,16 +92,17 @@ For reviewing code, tests, and docs, and for checking your own claims before you
 
 ```bash
 npx skills add https://github.com/thrillmade/thrill-skills --skill \
-  api-contract-enforcement critical-issues-only evidence-based-review \
-  guarding-a-regression pii-and-compliance proving-an-absence \
-  respect-existing-conventions retiring-a-superseded-decision \
-  technical-writing test-discipline
+  api-contract-enforcement critical-issues-only documentation-audit \
+  evidence-based-review guarding-a-regression pii-and-compliance \
+  proving-an-absence respect-existing-conventions \
+  retiring-a-superseded-decision technical-writing test-discipline
 ```
 
 | Skill | What it does |
 |---|---|
 | [`api-contract-enforcement`](skills/api-contract-enforcement/SKILL.md) | Flags a public API change that ships with no new version or migration notes. |
 | [`critical-issues-only`](skills/critical-issues-only/SKILL.md) | Keeps a review to bugs, security, performance, and missing tests. |
+| [`documentation-audit`](skills/documentation-audit/SKILL.md) | Checks every claim in a roadmap, spec, or set of docs against the code, then corrects only what was confirmed. |
 | [`evidence-based-review`](skills/evidence-based-review/SKILL.md) | Makes every review comment quote the code or show how to reproduce the bug, and name what goes wrong. |
 | [`guarding-a-regression`](skills/guarding-a-regression/SKILL.md) | Makes sure a new test, lint rule, or CI check fails when the bug comes back. |
 | [`pii-and-compliance`](skills/pii-and-compliance/SKILL.md) | Catches personal data and secrets on their way into logs, analytics, and outside services. |
