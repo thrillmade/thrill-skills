@@ -1,6 +1,6 @@
 ---
-version: "1.0.4"
-digest: "3e0f00ab09c4"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.5"
+digest: "facbca67d355"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: token-frugal-tooling
 description: |
@@ -71,7 +71,7 @@ read this line first to triage.
 Per-finding shape:
 
 ```
-🔴 [skill-name]: One-line claim anchored to file:line.
+🔴 [skill-name]: One-line claim, with a quoted line (file:line) or a reproduction.
 <details><summary>Reasoning</summary>
 
 …

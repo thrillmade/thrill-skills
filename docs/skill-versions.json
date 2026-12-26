@@ -16,7 +16,7 @@
  "verification": {
   "current": "GATED. validate_skills.py recomputes every `current` from skills/<slug>/SKILL.md on every pull request. Needs no git history, so it holds at the depth-1 checkout CI uses.",
   "history": "NOT GATED. History content is derived from git and CI cannot recompute these rows; only that every row's `commit` is an ancestor of the checked revision is gated (`gen_skill_versions.py --check`). Regenerate them in a full clone with `.github/scripts/gen_skill_versions.py --write`.",
-  "history_rows_ungated": 259
+  "history_rows_ungated": 262
  },
  "skills": {
   "apca-contrast": {
@@ -384,8 +384,8 @@
    ]
   },
   "critical-issues-only": {
-   "current": "0527da0fc07d",
-   "version": "1.0.0",
+   "current": "8d7cd75805ad",
+   "version": "1.0.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -717,8 +717,8 @@
    ]
   },
   "evidence-based-review": {
-   "current": "b8e58c5f57be",
-   "version": "1.1.0",
+   "current": "db17435bb6fa",
+   "version": "1.1.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1141,8 +1141,8 @@
    ]
   },
   "orchestrating-a-multi-agent-run": {
-   "current": "cc0ecb425376",
-   "version": "2.0.3",
+   "current": "c16c4596479c",
+   "version": "2.0.4",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1190,8 +1190,8 @@
    ]
   },
   "orchestrating-agent-delegation": {
-   "current": "d700c3253242",
-   "version": "2.1.0",
+   "current": "3fd62f5302eb",
+   "version": "2.1.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1251,8 +1251,8 @@
    ]
   },
   "orchestrating-elite-agent-qa": {
-   "current": "b3461bc76bef",
-   "version": "2.1.0",
+   "current": "4d3f06b2baee",
+   "version": "2.1.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1728,8 +1728,8 @@
    ]
   },
   "token-frugal-tooling": {
-   "current": "3e0f00ab09c4",
-   "version": "1.0.4",
+   "current": "facbca67d355",
+   "version": "1.0.5",
    "authoring_home": "catalog",
    "history": [
     {
@@ -2045,8 +2045,8 @@
    ]
   },
   "unattended-operation": {
-   "current": "eed659f38ba4",
-   "version": "1.0.2",
+   "current": "cd03a4bdfa5f",
+   "version": "1.0.3",
    "authoring_home": "catalog",
    "history": [
     {

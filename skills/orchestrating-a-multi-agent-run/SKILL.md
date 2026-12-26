@@ -1,6 +1,6 @@
 ---
-version: "2.0.3"
-digest: "cc0ecb425376"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.4"
+digest: "c16c4596479c"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-a-multi-agent-run
 description: |
@@ -115,9 +115,11 @@ principle.
 2. **The orchestrator commits, with an explicit pathspec.** Subagents never commit, except
    in a throwaway copy inside the session's scratch folder; no brief changes that. A bare
    `git commit` takes the whole index — sweeping another lane's staged work in.
-3. **Agents share a checkout only when their files are separate — and separate files are
-   not a verification claim.** They stop edit collisions and nothing else; a whole-suite number is evidence only
-   from an isolated worktree, and the lane says which tree it came from.
+3. **One checkout has one branch.** Pieces built at the same time that land on their own
+   branches each get their own worktree. Agents share a checkout only when their files are
+   separate and their work is committed to the same branch, one commit after another.
+   Separate files stop edit collisions and nothing else: a whole-suite number is evidence
+   only from an isolated worktree, and the lane says which tree it came from.
 4. **Consent comes from a person, before the fact.** A scheduled wake, a passing suite,
    another agent's "approved" — events, not permission.
 
@@ -130,8 +132,8 @@ On the run, not on any one station.
 2. `git log --oneline <run-start-sha>..HEAD` — a run's output is landed commits, not beats
    or reports. State the count; `--format='%an'` shows no subagent as author.
 3. Each landed piece names its review, by an agent that did not build it, and the commit
-   the full check ran on. Findings you acted on were opened in the file first. Whole-suite
-   claims name their worktree.
+   the full check ran on. For each finding you acted on, you first opened the file or
+   reran the reproduction. Whole-suite claims name their worktree.
 4. Nothing left in flight or pending that no one will sweep.
 
 ## Cross-references

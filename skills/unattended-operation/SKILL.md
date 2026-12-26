@@ -1,6 +1,6 @@
 ---
-version: "1.0.2"
-digest: "eed659f38ba4"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.3"
+digest: "cd03a4bdfa5f"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: unattended-operation
 description: |
@@ -110,7 +110,7 @@ A chronological narration of beats is the wrong output: it hands the reader the 
 ## Cross-references
 
 - **REQUIRED BACKGROUND:** [session-heartbeat](../session-heartbeat/SKILL.md) — the beat order, the largest-dispatch threshold, the checkpoint slots, resume-as-survivor. This skill adds policy on top and restates none of the mechanism.
-- **For dispatch discipline that must survive the window:** [orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md) — file isolation, one editor per checkout, verify every "done" against the diff.
+- **For dispatch discipline that must survive the window:** [orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md) — file isolation, a worktree for each piece built at the same time on its own branch, verify every "done" against the diff.
 - **For the gates a slice clears before landing, attended or not:** [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md) — including the human-in-the-loop ones, which are hard stops here.
 - **Not this skill:** [designing-elite-ui](../designing-elite-ui/SKILL.md) for dark mode and night themes.
 

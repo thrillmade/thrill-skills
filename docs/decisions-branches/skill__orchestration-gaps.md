@@ -12,3 +12,15 @@
 
 ---
 
+## 2026-12-25 21:52 - A review runs code only in a safe copy, and pieces built at the same time each get a worktree
+
+**Reasoning:** Letting a finding rest on a reproduction means reviewers run code, which can reach logins or live services. Two pieces on their own branches can't share a checkout, because a checkout has 1 branch.
+
+**Alternatives considered:** Run outside code in a sandbox: nothing here proves a sandbox holds, so it is read and not run, An unpacked archive for the copy: it has no history, so many checks fail there for the wrong reason
+
+**Implications:**
+- A look at a fix judges only the fix and what calls it
+- critical-issues-only and token-frugal-tooling accept a reproduction too
+
+---
+
