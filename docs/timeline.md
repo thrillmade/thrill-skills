@@ -13,10 +13,10 @@ PR's CI run, so this file is always coherent with current `main`.
 ---
 
 
-## 2026-12 (7 decisions)
+## 2026-12 (8 decisions)
 
-- **2026-12-23** — Open the front page with what this is and how to install it, in 4 groups *(docs/front-page)* — [decisions-branches/docs__front-page.md](decisions-branches/docs__front-page.md)
-- *... 5 more decisions ...*
+- **2026-12-25** — The skill check enforces the format's 1,024-character description limit, and the version index is the same from every clone *(fix/index-guide-descriptions)* — [decisions-branches/fix__index-guide-descriptions.md](decisions-branches/fix__index-guide-descriptions.md)
+- *... 6 more decisions ...*
 - **2026-12-22** — Review each finished piece once, sized to its risk *(feat/right-sized-review)* — [decisions-branches/feat__right-sized-review.md](decisions-branches/feat__right-sized-review.md)
 
 ## 2026-11 (27 decisions)
