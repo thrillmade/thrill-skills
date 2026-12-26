@@ -1357,7 +1357,7 @@ def test_a_copy_from_dev_is_told_how_to_take_mains(world: World, repo: bool) -> 
     p = world.thrill("update", *where, *(["alpha"] if repo else []))
     assert p.returncode == 1 and "on dev" in copy.read_text(), p.out
     line = next(x for x in p.out.splitlines() if "is not on main yet" in x)
-    command = line.split("which may be older: ")[1]
+    command = line.split("from a branch: ")[1]
     world.ok(*shlex.split(command)[1:])
     assert "squashed, and more" in copy.read_text()
 
@@ -1385,3 +1385,72 @@ def test_an_update_that_could_not_finish_at_the_same_commits_is_called_stopped(w
     assert p.returncode == 2 and "Could not finish role scout" in p.out, p.out
     p = world.thrill("status")
     assert p.returncode == 1 and "stopped before it finished" in p.out, p.out
+
+
+def test_the_hint_touches_only_the_source_the_copy_came_from(world: World) -> None:
+    world.publish(PRIVATE, skill("secret"))
+    held = world.git(world.work(PRIVATE), "rev-parse", "HEAD")
+    world.ok("update")
+    world.thrill("update", "--at", f"{PRIVATE}@{held}")
+    world.publish(PRIVATE, skill("secret", "main v2"))
+    world.publish(PUBLIC, skill("alpha", "on dev"), branch="dev")
+    write(world.installed(), skill("alpha", "on dev")["skills/alpha/SKILL.md"])
+    world.publish(PUBLIC, skill("alpha", "squashed, and more"))
+    p = world.thrill("update")
+    line = next(x for x in p.out.splitlines() if "is not on main yet" in x)
+    assert "replace or remove every other thrill-skills copy that came from a branch: " in line, line
+    world.thrill(*shlex.split(line.split("from a branch: ")[1])[1:])
+    assert "squashed, and more" in world.installed().read_text()
+    assert "v1" in world.installed("secret").read_text()
+    assert world.record()["sources"][PRIVATE] == {
+        "url": "https://github.com/thrillmade/private-skills", "commit": held, "held": True}
+
+
+# --- 1 folder published in 2 spellings --------------------------------------
+
+
+def publish_exactly(world: World, files: dict) -> None:
+    """Commit paths as spelled, even where the work folder cannot hold them."""
+    work = world.work(PUBLIC)
+    for path, content in files.items():
+        blob = write(world.base / "blob", content)
+        sha = world.git(work, "hash-object", "-w", str(blob))
+        world.git(work, "-c", "core.ignorecase=false", "update-index", "--add", "--cacheinfo", f"100644,{sha},{path}")
+    world.git(work, "commit", "-q", "-m", "2 spellings")
+    world.git(work, "push", "-q", "origin", "main")
+
+
+@pytest.mark.parametrize("name", ["alpha", "beta"])  # installed already, and new
+def test_2_spellings_of_1_folder_are_left_where_they_are_1_folder(world: World, name: str) -> None:
+    world.ok("update")
+    before = world.snapshot(world.claude / "skills")
+    publish_exactly(world, {f"skills/{name}/SKILL.md": f"---\nname: {name}\n---\nv2\n",
+                            f"skills/{name}/Refs/a.md": "a\n", f"skills/{name}/refs/b.md": "b\n"})
+    if not folds_capitals(world.base):
+        world.ok("update")
+        assert under(world, name)["Refs/a.md"] == "a\n" and under(world, name)["refs/b.md"] == "b\n"
+        world.ok("status")
+        return
+    for command in ("update", "update", "status"):
+        p = world.thrill(command)
+        assert p.returncode == 1, p.out
+        assert p.out.count(f"skill {name}: this disk cannot hold it: it is published with both Refs and refs") == 1
+        assert "Updated" not in p.out and "Out of date" not in p.out, p.out
+        assert world.snapshot(world.claude / "skills") == before
+
+
+# --- a refused address never shows its login ---------------------------------
+
+
+@pytest.mark.parametrize("login", [f"x-access-token:{TOKEN}", f"x:pa ss{TOKEN}", f'x:pa"ss{TOKEN}',
+                                   f"x:pa'ss{TOKEN}"])
+def test_a_refused_address_is_printed_without_its_login(world: World, login: str) -> None:
+    world.ok("update")
+    config = world.home / ".gitconfig"
+    rules = config.read_text().replace('[url "git@github.com:thrillmade/"]\n insteadOf = https://github.com/thrillmade/\n', "")
+    quoted = login.replace('"', '\\"')
+    config.write_text(rules + f'[url "https://{quoted}@example.com/"]\n insteadOf = https://github.com/\n')
+    p = world.thrill("update")
+    assert p.returncode == 2 and "https://example.com/thrillmade/thrill-skills, not at" in p.out, p.out
+    assert TOKEN not in p.out
+    assert TOKEN not in (world.claude / "thrill.json").read_text()

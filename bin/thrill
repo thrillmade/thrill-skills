@@ -108,14 +108,37 @@ def junk(rel: str) -> bool:
     return parts[-1] == ".DS_Store" or ("__pycache__" in parts[:-1] and rel.endswith(".pyc"))
 
 
+def folds_capitals(path: str) -> bool:
+    """Does the disk `path` is on, or would be on, take Refs and refs for one
+    name? Only a Mac is asked (11 is its _PC_CASE_SENSITIVE); nothing is written."""
+    if sys.platform != "darwin":
+        return False
+    while not os.path.isdir(path):
+        path = os.path.dirname(path)
+    return not os.pathconf(path, 11)
+
+
+def two_spellings(paths) -> tuple | None:
+    """2 names in these paths that differ only in capitals."""
+    seen: dict = {}
+    for path in sorted(paths):
+        parts = path.split("/")
+        for i in range(len(parts)):
+            name = "/".join(parts[: i + 1])
+            first = seen.setdefault(name.casefold(), name)
+            if first != name:
+                return first, name
+    return None
+
+
 def waiting(name: str, held: bool, current: bool, take: str) -> str:
     """Why a published copy is being left as it is. `current`: a branch has it now.
-    `take`: the command that brings main's copy, or '' when main has none."""
+    `take`: what else brings main's copy, and its command, or '' when main has none."""
     if held:
         return f"{name} is not part of the commit you are held at"
     if current:
         why = f"{name} is not on main yet, so it stays until main has it"
-        return why + (f". To take main's copy now, which may be older: {take}" if take else "")
+        return why + (f". To take main's copy now, which may be older, {take}" if take else "")
     if not take:
         return (f"{name} is an in-between version that no branch has now, and main has no copy to take. "
                 "Delete yours if you no longer want it")
@@ -170,7 +193,9 @@ class Source:
         for how in (("config", "--get", "remote.origin.url"), ("remote", "get-url", "origin")):
             address = text(self.dir, *how)
             if not re.fullmatch(ADDRESS.format(self.name), address):
-                raise Stop(f"{self.dir} points at {address}, not at thrillmade/{self.name}.")
+                # All up to the last @ of the host goes here: a password may hold what stops Clean.
+                shown = re.sub(r"^([\w+.-]+://)?[^/]*@", r"\1", address)
+                raise Stop(f"{self.dir} points at {shown}, not at thrillmade/{self.name}.")
         p = git(self.dir, "fetch", "--quiet", "--prune", "origin", check=False)
         if p.returncode:
             self.problem = reason(p)
@@ -342,6 +367,11 @@ def read(path: str):
 
 def examine(item: Item, files: dict, allowed: set, published: set, tips: set, held: bool, take: str) -> None:
     """Compare a published item with what is on disk."""
+    clash = two_spellings(files)
+    if clash and folds_capitals(item.real):
+        item.leave("odd", f"this disk cannot hold it: it is published with both {clash[0]} and {clash[1]}, "
+                          "which are one name here")
+        return
     here: list = []
     if item.key[0] == "skill" and os.path.isdir(item.real):
         here = scan(item.real)
@@ -745,7 +775,8 @@ class Run:
                     elif item.locate_on_disk(self.project):
                         allowed = ok | every[source.name] if source.name in self.permit else ok
                         examine(item, files, allowed, published, tips, self.entries[source.name]["held"],
-                                f"{self.command} --at latest")
+                                f"and replace or remove every other {source.name} copy that came "
+                                f"from a branch: {self.command} --at {source.name}@latest")
                 except OSError as e:
                     item.leave("unreadable", f"could not read it: {e}")
                 if item.state not in ("behind", "missing"):
