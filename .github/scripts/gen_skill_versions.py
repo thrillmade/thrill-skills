@@ -26,7 +26,7 @@ refs that only exist because of a local fetch refspec.
 EVERY CLONE WRITES THE SAME BYTES (#328), whatever other branches it holds.
 Rows are admitted, ordered and cited from origin/dev and origin/main alone, how
 much was walked goes to the log and not into the file, and `--write` refuses in
-a clone that is missing either ref.
+a shallow clone or one that is missing either ref.
 
 There is deliberately NO "never decreases" ratchet on the count. Branches on
 the remote are deleted and created; a monotonicity rule over a number that
@@ -742,6 +742,12 @@ def main(argv: list[str] | None = None) -> int:
         return check(root, args.head)
     if args.lag:
         return lag(root, args.head)
+    if args.write and git("rev-parse", "--is-shallow-repository").strip() == "true":
+        raise SystemExit(
+            "error: shallow clone. Writing without the full history would drop "
+            "every history row it cannot see; fetch with depth 0 before running "
+            "--write."
+        )
     if args.write and (missing := missing_publishing_refs()):
         raise SystemExit(
             f"error: this clone has no {' or '.join(missing)}. Writing without it "

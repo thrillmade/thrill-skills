@@ -751,6 +751,33 @@ def test_check_refuses_a_shallow_clone(
         gen_skill_versions.main(["--check"])
 
 
+def test_write_refuses_a_shallow_clone_that_has_both_refs(
+    repo: Repo, tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both refs are there, so only the missing history gives it away: written
+    here, the index would keep the newest version of each skill and drop the rest."""
+    repo.skill("alpha")
+    repo.commit("v1")
+    repo.skill("alpha", body="v2")
+    repo.commit("v2")
+    repo.publish("main")
+    write_index(repo)
+    repo.commit("index")
+    repo.git("branch", "dev")
+
+    shallow = tmp_path_factory.mktemp("shallow") / "clone"
+    subprocess.run(
+        ["git", "clone", "-q", "--depth", "1", "--no-single-branch", f"file://{repo.base}", str(shallow)],
+        check=True,
+    )
+    monkeypatch.chdir(shallow)
+    assert gen_skill_versions.missing_publishing_refs() == []  # control: not the other refusal
+    before = gen_skill_versions.OUT.read_bytes()
+    with pytest.raises(SystemExit, match="shallow clone"):
+        gen_skill_versions.main(["--write"])
+    assert gen_skill_versions.OUT.read_bytes() == before
+
+
 # --- the header count of rows CI cannot recompute --------------------------
 
 

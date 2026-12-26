@@ -1,10 +1,10 @@
 ---
-version: "1.0.1"
-digest: "b7fa660b6b16"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.2"
+digest: "65cd5c51dc64"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: composing-a-screen
 description: |
-  Use when MAKING a screen or page — deciding what is primary, what groups with what, what shares an edge, and what waits behind a click, before any token or component is picked. Use when asked which design principles apply, when a layout is composed from scratch, when ranking actions before picking button variants, when a user can't tell what to do next or whether an action worked, or when an interface shows more at once than the task needs. Cite when every element carries equal weight, every gap is the same step, a group's inner and outer spacing match, a paragraph runs full width, or every option is visible at once. Covers visual hierarchy, proximity, columns and measure, alignment, progressive disclosure, Jakob's Law, Fitts's Law, and the gulfs of execution and evaluation. Not the visual bar (designing-elite-ui), judging existing work (reviewing-design-work), scales (spacing-system, type-scale, component-sizing-principles), or contrast and accessibility (apca-contrast, wcag-contrast, frontend-a11y).
+  Use when MAKING a screen or page — deciding what is primary, what groups with what, what shares an edge, and what waits behind a click, before any token or component is picked. Use when asked which design principles apply, when a layout is composed from scratch, when ranking actions before picking button variants, when a user can't tell what to do next or whether an action worked, or when an interface shows more at once than the task needs. Cite when every element carries equal weight, every gap is the same step, a group's inner and outer spacing match, a paragraph runs full width, or every option is visible at once. Covers visual hierarchy, proximity, columns and measure, alignment, progressive disclosure, Jakob's Law, Fitts's Law, and Norman's gulfs of execution and evaluation. Not the visual bar (designing-elite-ui), judging existing work (reviewing-design-work), scales (spacing-system, type-scale, component-sizing-principles), or contrast and accessibility (apca-contrast, wcag-contrast, frontend-a11y).
 ---
 
 # Composing a screen

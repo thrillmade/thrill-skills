@@ -303,8 +303,8 @@
    ]
   },
   "composing-a-screen": {
-   "current": "b7fa660b6b16",
-   "version": "1.0.1",
+   "current": "65cd5c51dc64",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -397,8 +397,8 @@
    ]
   },
   "curating-a-skill-catalog": {
-   "current": "6dc2000fe1b9",
-   "version": "1.0.5",
+   "current": "dc98997e2ccf",
+   "version": "1.0.6",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1166,8 +1166,8 @@
    ]
   },
   "orchestrating-agent-delegation": {
-   "current": "2515ddd9027b",
-   "version": "2.0.2",
+   "current": "74a3cc9b7560",
+   "version": "2.0.3",
    "authoring_home": "catalog",
    "history": [
     {

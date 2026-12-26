@@ -1,10 +1,10 @@
 ---
-version: "1.0.5"
-digest: "6dc2000fe1b9"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.6"
+digest: "dc98997e2ccf"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: curating-a-skill-catalog
 description: |
-  Use when judging whether a skill earns its place — after a finding, a correction or a change to it, when reviewing someone else's verdicts, triaging gap:/placement:/revise:/promotion-candidate:/demotion-candidate: issues, deciding to deprecate or promote a skill, or auditing a skill catalog's health. Names the lifecycle states (incubating → active → needs-revision → deprecated → retired), the evidence each of the six verdict kinds needs (Keep, Revise, Demote, Promotion-candidate, Placement, Gap), the prosecutor/defender judgment frame, the top-5-plus-digest noise budget, and the human-editor gate (a pass proposes; it never merges or demotes by itself). Cite when one pass files more than ~6 issues, when a demotion is proposed without usage evidence, or when a verdict issue lacks quoted grounds.
+  Use when judging whether a skill earns its place — after a finding, a correction or a change to it, when reviewing someone else's verdicts, triaging gap:/placement:/revise:/promotion-candidate:/demotion-candidate: issues, deciding to deprecate or promote a skill, or auditing a skill catalog's health. Names the lifecycle states (incubating → active → needs-revision → deprecated → retired), the evidence each of the six verdict kinds needs (Keep, Revise, Demote, Promotion-candidate, Placement by applies_to profile or placement-map row, Gap), the prosecutor/defender judgment frame, the top-5-plus-digest noise budget, and the human-editor gate (a pass proposes; it never merges or demotes by itself). Cite when one pass files more than ~6 issues, when a demotion is proposed without usage evidence, or when a verdict issue lacks quoted grounds.
 ---
 
 # Curating a skill catalog

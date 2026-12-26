@@ -186,10 +186,18 @@ def test_description_is_measured_in_characters_not_bytes(tree: SkillTree) -> Non
     assert tree.validate() == []
 
 
-def test_description_is_measured_as_a_loader_reads_it(tree: SkillTree) -> None:
-    # A `|` block with a key after it keeps its final newline, and that counts.
-    tree.skill("alpha", described("|\n  " + "d" * 1024 + "\nkind: rule"))
+@pytest.mark.parametrize("after", ["", "\nkind: rule"], ids=["last key", "key after it"])
+@pytest.mark.parametrize("block", ["|", ">"])
+def test_a_blocks_final_newline_counts_wherever_the_key_sits(
+    tree: SkillTree, block: str, after: str
+) -> None:
+    tree.skill("alpha", described(f"{block}\n  " + "d" * 1024 + after))
     assert "`description:` is 1025 characters" in only(tree.validate())
+    tree.skill("alpha", described(f"{block}\n  " + "d" * 1023 + after))
+    assert tree.validate() == []
+
+
+def test_description_is_measured_as_a_loader_reads_it(tree: SkillTree) -> None:
     # A folded block's line breaks are spaces, and its indentation is not there.
     tree.skill("alpha", described(">-\n  " + "d" * 511 + "\n  " + "d" * 512))
     assert tree.validate() == []

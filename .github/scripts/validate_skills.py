@@ -950,7 +950,9 @@ def run(root: Path) -> list[str]:
             continue
 
         try:
-            meta = yaml.safe_load(m.group(1)) or {}
+            # The regex drops the newline before the closing `---`. Put it back,
+            # or a block value in the last key reads 1 character short.
+            meta = yaml.safe_load(m.group(1) + "\n") or {}
         except yaml.YAMLError as e:
             errors.append(
                 f"::error file={prefix}::frontmatter is not valid YAML: {e}"
