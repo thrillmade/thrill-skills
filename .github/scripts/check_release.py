@@ -31,7 +31,7 @@ Exits 0 only when that holds. Anything it cannot find out is a failure. Needs
 git, gh, and a full clone whose `origin` is this repository.
 
 Known limits. Each needs an unusual step, and the pull request's own list of
-changes still shows what it removes.
+changes still shows the difference.
 
 - A `Takes main <id>` line covers every file in that commit. It still counts
   after its commit is reverted on dev, or when it comes from a side branch merged

@@ -1,6 +1,6 @@
 ---
 version: "1.0.0"
-digest: "b657984a7296"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+digest: "aed568571d3c"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: documentation-audit
 description: Use when someone asks whether a whole document still matches the code, as in "are these docs still true", "check the roadmap against the code", or "clean up the plan", and before a bulk rewrite, prune, or archive of a roadmap, plan, backlog, spec, README, docs folder, or set of long-lived comments that may have drifted. Also use when several items listed as open turn out to be built already, or when a document states names, numbers, paths, or behavior nobody has checked in a while. Not for editing the wording of 1 document, not for checking the 1 item you are about to build (check that one against the code yourself), not for replacing 1 old value after a decision changes (retiring-a-superseded-decision), and not for a new feature that shipped with no docs (technical-writing).
@@ -40,13 +40,14 @@ worse than it was. A claim wrongly called built deletes work nobody has done, an
 |---|---|---|
 | Roadmap or plan | 1 item, with all its conditions | Built: take it out. Part built: keep the rest as the item |
 | Spec | 1 rule | Not built yet: leave it. Built differently: ask |
-| Docs or comments | 1 checkable statement. A TODO is a plan item | What the code is meant to do: ask. A plain description: correct it |
+| Docs or comments | 1 checkable statement. A TODO is a plan item | What the code is meant to do: ask. A plain description: correct it, or remove it if the thing is gone. Not built yet: say so |
 | Instruction file, such as `AGENTS.md` | 1 rule, command, or path | The repository breaks a rule: ask. A command or path moved: correct it |
 
 **The code can be the bug.** A comment says "retries 3 times" and the code never retries: correcting the
-comment hides the bug. So a statement of what the code is meant to do is a question when the code
-differs, unless a recorded decision changed it. Correct in place only a plain description that moved:
-a name, a path, or a number that just counts what is there. An audit never changes the code.
+comment hides the bug. So outside a plan, a statement of what the code is meant to do is a question
+when the code does something else, unless a recorded decision changed it. Correct in place only a plain
+description that moved: a name, a path, or a number that just counts what is there. An audit never
+changes the code.
 
 ## The 4 phases
 
@@ -86,7 +87,8 @@ the verdict toward less change. If it thinks more should go, it says so in the r
   refusal, a limit, or a reason.
 - **A refusal stays, with its reason.** Without it, the idea comes back as new.
 - **VALID, UNCHECKED, and open QUESTION claims don't change by a character.**
-- **Never edit a generated part by hand.** Change what makes it and rebuild, or say so in the report.
+- **Never edit a generated part by hand.** Change what makes it, or say so in the report. Rebuild any
+  page made from the document.
 - **A document with nothing left true** goes to the owner as a question: remove it, or mark it as no
   longer kept.
 - **Run the document's own checks,** such as its link check. If it has none, say so in the report.
