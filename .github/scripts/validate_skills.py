@@ -12,6 +12,9 @@ Also gates docs/placement-map.json (when present): valid JSON/shape, and its
 makes the placement-map guide's claim ("the map is kept in sync") actually
 true instead of aspirational.
 
+And no 2 published paths, anywhere in the repository, may be one name on a Mac
+disk (`same_name_errors`).
+
 Three listings of the catalog have to agree with the tree, and each is
 reconciled here (#229): the placement map 1:1 by key; the generated directory
 skill by byte-identical re-render, plus the cross-check that a SUPERSEDED
@@ -48,7 +51,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
+import unicodedata
 import urllib.parse
 from pathlib import Path
 
@@ -891,6 +896,49 @@ def identity_errors(prefix: str, raw: bytes) -> list[str]:
     return errors
 
 
+def same_name_errors(repo: Path) -> list[str]:
+    """No 2 published paths may be one name on an ordinary Mac disk, which
+    ignores capitals and takes a composed accented letter and its decomposed
+    form for the same one. A clone there holds 1 file for both and can then
+    stop updating.
+
+    Names come from git's index, never the disk: on a Mac the 2 cannot both
+    be there to be found. A tree with no `.git` publishes nothing.
+    """
+    if not (repo / ".git").exists():
+        return []
+    listed = subprocess.run(
+        ["git", "-C", str(repo), "ls-files", "-z"], capture_output=True
+    )
+    if listed.returncode != 0:
+        why = " ".join(os.fsdecode(listed.stderr).split())
+        return [f"::error::git could not list the published paths: {why}"]
+
+    # Every file and every folder above it.
+    names: set[str] = set()
+    for path in os.fsdecode(listed.stdout).split("\0"):
+        parts = path.split("/")
+        names.update("/".join(parts[:n]) for n in range(1, len(parts) + 1))
+
+    # Grouped under the parent AS WRITTEN, so 2 folders that clash are reported
+    # once, not again for everything they both hold.
+    groups: dict[tuple[str, str], list[str]] = {}
+    for name in sorted(names - {""}):
+        parent, _, leaf = name.rpartition("/")
+        key = unicodedata.normalize("NFD", unicodedata.normalize("NFD", leaf).casefold())
+        groups.setdefault((parent, key), []).append(name)
+
+    # ascii(): composed and decomposed names look identical when printed.
+    return [
+        f"::error file={same[-1]}::{' and '.join(map(ascii, same))} are one name "
+        "on a Mac disk, which ignores capitals and how an accented letter is "
+        "written. A clone there cannot hold both and can stop updating. Rename "
+        "or remove one of them."
+        for same in groups.values()
+        if len(same) > 1
+    ]
+
+
 def run(root: Path) -> list[str]:
     """Validate every skill under `root`, returning the `::error ...::` lines.
 
@@ -1392,6 +1440,7 @@ def run(root: Path) -> list[str]:
     errors.extend(directory_errors(root, placement_map_path))
     errors.extend(readme_errors(root, skill_dirs))
     errors.extend(link_errors(root))
+    errors.extend(same_name_errors(root.parent))
     # --- docs/skill-versions.json currency gate ------------------------
     #
     # The published index is what a subscriber reads to answer "am I
