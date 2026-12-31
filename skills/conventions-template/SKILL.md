@@ -1,6 +1,6 @@
 ---
 version: "1.0.2"
-digest: "cccdad82517d"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+digest: "961fa6fe32fd"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: conventions-template
 description: Template for a "review like me" skill - captures one maintainer's review conventions (formatting, what to flag, what to ignore). Copy it, fill it in, and rewrite this description before you install it. Never install it blank.
@@ -21,17 +21,17 @@ go through the org defaults without my personal preferences applied.
 2. **Rewrite `description:`** so it names your GitHub login: "Use when reviewing
    a pull request opened by <your-gh-login>." Set `name:` to match the
    directory, and delete the `applies_to:` and `author:` lines. Nothing reads
-   them: clud-bug stopped as of 2.0.0.
+   them as of clud-bug 2.0.0. Keep them where an older one still runs.
 3. **Fill in the sections below** with YOUR actual preferences
 4. **Commit it only when it is complete.** Nothing holds a blank copy back: an
    agent can load it as if it were your real preferences.
 
 clud-bug hands its reviewers no skills. For the reviews it asks for, put these
-preferences in your `reviewer` agent's own file too.
+preferences in your `reviewer` agent's own file too, and say there that they
+hold only for your pull requests.
 
-A reviewer still applies the org-wide review-discipline skills
-(`critical-issues-only`, `evidence-based-review`, etc.) on top — your
-conventions skill LAYERS on, not replaces.
+They add to the review rules that agent already follows, and don't replace
+them.
 
 ## What I always flag
 

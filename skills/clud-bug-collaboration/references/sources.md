@@ -8,16 +8,16 @@ When a new clud-bug is released, check the skill against these again: the progra
 
 `clud-bug --help` and the code of the published package. Each of these is what the program does, not advice.
 
-- **Switched on:** `check` stops with "this repository is not switched on" unless a branch's own settings name it and hold `since`. A file from an older version has no `since`.
+- **Switched on:** `check` stops with "this repository is not switched on" unless the landing branch's own settings hold `since`. A branch other than `dev` also has to name itself there, in `lands`. A file from an older version has no `since`.
 - **The brief has to be whole:** the hook compares the message with the saved brief, from the line with the review number to the end of the brief. It also refuses 2 briefs in 1 message, an agent that was already doing something else, and an agent that wrote in the repository.
 - **Answers:** saved as `<number>.answer.json` in the `clud-bug` folder of the repository's common git folder, which every worktree of a clone shares. `<number>.why.json` holds why the latest one was refused. The hook itself prints nothing.
-- **`land`:** judges the commit GitHub has, prints every reason with a `Next:` command, squashes unless told `--merge`, and prints what didn't block under `File these:`.
+- **`land`:** judges the commit GitHub has, prints every reason with a `Next:` command, lets every open blocking finding through when given `--owner`, squashes unless told `--merge`, and prints what didn't block under `File these:`.
 - **`main` and `master`:** `land` refuses both. The hook leaves out both when it looks for landing branches, so it lets a push to them through.
 
 ## From clud-bug's docs
 
-- [The review record](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md), at tag `v2.0.0`: who may review, what a second look covers, what amending and rebasing drop, what `--owner` lets through, a part nobody could read, moving the landing branch, and the hooks.
-- [The README](https://github.com/thrillmade/clud-bug#a-first-run), at the same tag: what the machine and the repository need.
+- [The review record](https://github.com/thrillmade/clud-bug/blob/v2.0.0/docs/review-record.md) of 2.0.0: who may review, what a second look covers, what amending and rebasing drop, what `--owner` lets through, a part nobody could read, moving the landing branch, and the hooks.
+- [The README](https://github.com/thrillmade/clud-bug/tree/v2.0.0#a-first-run) of 2.0.0: what the machine and the repository need.
 - [The changelog](https://github.com/thrillmade/clud-bug/blob/main/CHANGELOG.md#upgrading-from-an-older-version): what 2.0.0 took out, and the upgrade.
 
 ## House rulings
