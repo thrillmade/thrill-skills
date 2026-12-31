@@ -1,6 +1,6 @@
 ---
-version: "1.0.6"
-digest: "dc98997e2ccf"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.7"
+digest: "d2970d0adf83"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: curating-a-skill-catalog
 description: |
@@ -116,8 +116,8 @@ Rank evidence in this order; higher always outweighs lower:
 
 1. **Committed manifests** — a placement map or catalog index stating a
    skill's role directly.
-2. **Usage citations** — clud-bug review data, or logmind's skills-used log
-   once it ships.
+2. **Usage citations** — what reviews cite, or logmind's
+   skills-used log once it ships.
 3. **Convergent local evolution** — the same pattern independently built in
    two or more repos.
 4. **Reviewer intuition** — never sufficient alone; it can motivate looking

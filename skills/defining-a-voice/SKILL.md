@@ -1,6 +1,6 @@
 ---
-version: "1.0.3"
-digest: "c5df2e01f3c4"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.4"
+digest: "7915d6c65b12"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: defining-a-voice
 description: >-
@@ -63,7 +63,7 @@ Look in this order and use the first guide found:
 2. A voice skill copied from the template: `.claude/skills/voice-<brand>/SKILL.md` (or `.agents/skills/`).
 3. `VOICE.md` or `BRAND.md` at the repo root, or `docs/voice.md`.
 
-Prefer 2 in any repo reviewed in CI: it loads like any skill. **Found two?** Say so and ask; don't merge them. **Found none?** Write in a neutral register — plain, conversational, serious, no humour, no exclamation marks — and say in the change that no voice guide exists. Never invent a voice.
+Prefer 2: it loads like any skill. **Found two?** Say so and ask; don't merge them. **Found none?** Write in a neutral register — plain, conversational, serious, no humour, no exclamation marks — and say in the change that no voice guide exists. Never invent a voice.
 
 **Applying it:** read the traits and the tone-map row for this moment, write, pass the clarity skill's checks, then the checks below.
 
@@ -82,7 +82,7 @@ Report a voice finding as [writing-interface-copy](../writing-interface-copy/SKI
 
 ## Silent failures
 
-- **The guide the reviewer never reads.** A CI reviewer that reads only `SKILL.md` never sees a `VOICE.md` or a `references/` file: the review goes green and tone is never checked. Ship the guide as a skill, or state the rules a reviewer must hold in the stance's own `SKILL.md`.
+- **The guide the reviewer never reads.** A reviewer that loads a `SKILL.md` and stops there never sees a `VOICE.md` or a `references/` file: the review comes back clean and tone is never checked. Ship the guide as a skill, or state the rules a reviewer must hold in the stance's own `SKILL.md`.
 - **Voice everywhere.** Personality in an error or a legal notice reads as flippant, and costs trust. The serious rows of the map turn it down.
 - **The invented voice.** With no guide, an agent drifts to a generic "friendly, playful" voice. Use the neutral register and report the gap.
 

@@ -1,6 +1,6 @@
 ---
-version: "1.0.2"
-digest: "d10ffb029348"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.3"
+digest: "cffc32ffe1a6"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: technical-writing
 description: Flag a PR that ships a new env var, CLI flag, config key, exported function/type, or endpoint with no matching doc or changelog entry — working and undocumented, not broken. Apply to any addition, a new capability with no removal or behavior change to existing surface. Not for a reversed or superseded value (see retiring-a-superseded-decision) or a breaking API change (see api-contract-enforcement); pairs with the latter when a finding also touches behavior.
@@ -10,7 +10,7 @@ kind: writing
 # Technical writing
 
 A shipped addition and its documentation are two separate facts, and only one
-is checked by CI. `check-doc-links.yml` proves links resolve; `check-prose-
+is checked by CI. A link check proves links resolve; `check-prose-
 retention.yml` stops prose disappearing unannounced. Neither asks whether a
 *new* env var, flag or export has a matching line anywhere — both are built to
 catch loss, not silence, and an addition is not a loss. The clud-bug seed
@@ -107,5 +107,5 @@ states it; which mechanism enforces that is the repo's own choice.
 - Changesets, github.com/changesets/changesets `docs/automating-changesets.md`
   — `changeset status --since` as a merge-time gate.
 - towncrier, github.com/twisted/towncrier — one newsfragment file per PR.
-- `kind` routes a skill to a review pass, and a `kind: writing` skill is
+- `kind` says what a skill may be cited for, and a `kind: writing` skill is
   never the sole citation for a finding about code behavior: from practice.

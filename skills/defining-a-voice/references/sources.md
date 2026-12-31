@@ -44,7 +44,7 @@ Seven guides, listed below, put clarity above personality, and none of the guide
 
 ## Where to find the guide
 
-The discovery order and the neutral fallback are the catalog's own rulings. The CI-reader failure is measured: clud-bug's prompt builder reads `SKILL.md` alone, truncated at `MAX_SKILL_BYTES` (see `.github/scripts/validate_skills.py`, `SIZE_LIMIT`). The `voice-<login>` naming follows [conventions-template](../../conventions-template/SKILL.md), which already routes tone to a `voice-<your-gh-login>` skill.
+The discovery order and the neutral fallback are the catalog's own rulings. The CI-reader failure was measured on clud-bug before 2.0.0: its prompt builder read `SKILL.md` alone and cut it at a byte limit. clud-bug 2.0.0 reads no skills. The rule stays because an agent can still load a `SKILL.md` and never open what it links to. The `voice-<login>` naming follows [conventions-template](../../conventions-template/SKILL.md), which already routes tone to a `voice-<your-gh-login>` skill.
 
 ## Left out on purpose
 
