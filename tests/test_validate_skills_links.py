@@ -1,13 +1,12 @@
 """Characterization + regression tests for the markdown link gate (#234).
 
-`check-links` (the logmind-installed workflow) never reads `skills/` -- the
-catalog IS `skills/`, so a required merge gate was reporting green over the
-one directory it exists to protect. This pins the REPLACEMENT gate, built
-directly into `validate_skills.py` rather than routed through
-`check-doc-links.yml` (see that decision recorded in AGENTS.md / the #234
-issue body: the Go linkchecker's roots are hardcoded and its self-heal job
-can push commits that delete the very link line the gate exists to
-protect).
+`check-links` (a logmind-installed workflow, since removed) never read
+`skills/` -- the catalog IS `skills/`, so a required merge gate was reporting
+green over the one directory it exists to protect. This pins the REPLACEMENT
+gate, built directly into `validate_skills.py` rather than routed through that
+workflow (see the #234 issue body: the Go linkchecker's roots were hardcoded
+and its self-heal job could push commits that delete the very link line the
+gate exists to protect).
 
 Layout mirrors `test_validate_skills.py`: `tree` fixture, `only()` helper.
 """
@@ -31,7 +30,7 @@ def only(errors: list[str]) -> str:
 def test_broken_relative_link_in_a_skill_body_is_caught(tree: SkillTree) -> None:
     # This is the control from the issue body itself: a relative link to a
     # skill directory that does not exist, inside a skill BODY (not a doc).
-    # The old `check-links` gate reported this clean because it never reads
+    # The old `check-links` gate reported this clean because it never read
     # skills/ at all.
     tree.skill(
         "alpha",

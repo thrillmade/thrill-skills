@@ -9,9 +9,9 @@ name: check-prose-retention
 # two lines establishing session-heartbeat as the mechanism and
 # unattended-operation as the policy. Every check went green, because deleting
 # content is *how* they went green. The size gate cannot catch it: shrinking is
-# what it asks for. check-doc-links cannot: it only proves links resolve -- and
-# one of the three deletions was justified in its own commit by the claim that
-# check-doc-links "enforces it mechanically", which it does not.
+# what it asks for. The link check of the time could not either: it only proved
+# links resolve -- and one of the three deletions was justified in its own commit
+# by the claim that it "enforces it mechanically", which it did not.
 #
 # Every rule lives in .github/scripts/check_prose_retention.py, characterized
 # by tests/test_check_prose_retention.py against the three real deletions
@@ -60,8 +60,9 @@ name: check-prose-retention
 # `.../rules/branches/dev` -- the branch this repository's PRs actually
 # target -- requires exactly one, `ci` (the org "CI must pass" ruleset; the
 # aggregator job lives in test.yml). So this gate blocks a promotion into
-# main and reports without blocking on PRs into dev. Making anything more
-# required is an org-ruleset change, out of this file's scope. test.yml
+# main and reports without blocking on PRs into dev. No workflow reports
+# `check-links` any more, so the owner has to take it off main's list. Making
+# anything more required is an org-ruleset change, out of this file's scope. test.yml
 # carries the same measurement; if this paragraph goes stale, re-measure
 # both files in the same pass.
 on:

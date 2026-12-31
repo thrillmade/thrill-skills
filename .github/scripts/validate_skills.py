@@ -107,17 +107,11 @@ KIND_VALUES = {"rule", "writing", "design"}
 # leaving the large one open relocates the escape rather than
 # shutting it.
 #
-# There is no exception path because there is nothing to except.
-# Past this size a consuming reviewer truncates the body when
-# building its prompt, so the tail never reaches the model while the
-# author sees a complete file and a green build. An oversized skill
-# is already broken for its reader; blessing it does not make it
-# work, it only makes the breakage approved.
-#
-# 8192 is clud-bug's own DEFAULT_MAX_SKILL_BYTES
-# (src/core/prompt-builder.ts), whose comment ties it to SPEC 1.10.
-# Its shipped workflow templates override this DOWN to 4000, so a
-# repo on an unmodified template truncates earlier -- clud-bug#301.
+# The number comes from clud-bug before 2.0.0, which cut a skill off
+# there when it built its review prompt (DEFAULT_MAX_SKILL_BYTES).
+# 2.0.0 doesn't read skills. The limit stays, with no exceptions: an
+# agent loads the whole body every time, so each skill pays for its
+# length in every session that uses it.
 SIZE_LIMIT = 8192
 
 # The Agent Skills format: `description` "Must be 1-1024 characters"
@@ -162,19 +156,19 @@ README_SKILL_LINK_RE = re.compile(r"\(skills/([a-z0-9-]+)/SKILL\.md\)")
 
 # --- markdown link integrity gate (skills/) ---------------------------------
 #
-# #234: `check-links` (the logmind-installed required status check) is blind
-# to skills/ -- it walks docs/ only, so a merge gate reports green over the
-# one directory the catalog exists to protect, and that green is
+# #234: `check-links` (the logmind-installed required status check) was blind
+# to skills/ -- it walked docs/ only, so a merge gate reported green over the
+# one directory the catalog exists to protect, and that green was
 # indistinguishable from a real all-clear. Reproduced with a control in the
 # issue: an identical broken link in a skill body passes; the same break in
 # README.md is caught.
 #
-# Built HERE rather than routed through `.github/workflows/check-doc-links.yml`
+# Built HERE rather than routed through that check's workflow (since removed)
 # for two measured reasons (issue #234):
-#   1. That workflow's Go linkchecker install hardcodes its roots, and its own
-#      source defers config support -- setting `linkcheck.roots` is a silent
-#      no-op, so it cannot be pointed at skills/ by configuration.
-#   2. Its self-heal job can push commits to a PR branch with the instruction
+#   1. That workflow's Go linkchecker install hardcoded its roots, and its own
+#      source deferred config support -- setting `linkcheck.roots` was a silent
+#      no-op, so it could not be pointed at skills/ by configuration.
+#   2. Its self-heal job could push commits to a PR branch with the instruction
 #      "either remove the link line or fix the target path", aimed at a
 #      `## Cross-references` block -- which silently deletes the content this
 #      gate exists to protect, on the branch it is supposed to be protecting.
@@ -1070,21 +1064,21 @@ def run(root: Path) -> list[str]:
 
         # --- Body size (see SIZE_LIMIT above) ---
         # The error carries the REASON deliberately. A maintainer who
-        # hits a bare limit files a bypass PR; one who is told the tail
-        # silently never reaches the reader fixes the skill instead.
+        # hits a bare limit files a bypass PR; one who is told what the
+        # length costs fixes the skill instead.
         body_bytes = len(body.encode("utf-8"))
         if body_bytes > SIZE_LIMIT:
             errors.append(
                 f"::error file={prefix}::body is {body_bytes} bytes, over the "
-                f"{SIZE_LIMIT}-byte limit by {body_bytes - SIZE_LIMIT}. Past this, a "
-                f"consuming reviewer truncates the body when building its prompt -- your "
-                f"reader silently does not receive the rest, and nothing reports it. "
+                f"{SIZE_LIMIT}-byte limit by {body_bytes - SIZE_LIMIT}. An "
+                f"agent loads the whole body every time it uses the skill, so the length "
+                f"is paid for in every session. "
                 f"Fixes, in order: cut narration and duplication; replace anything a "
                 f"neighbouring skill already owns with a relative markdown link to it; "
                 f"split ONLY if this is genuinely two topics, never to hit the number. "
                 f"Do NOT move instruction prose into references/ to buy bytes -- "
-                f"that consumer reads SKILL.md and nothing else, so the move deletes "
-                f"it for the reader it was written for. Shipping source material "
+                f"an agent opens those files only when it is told to, so a rule moved "
+                f"there can go unread. Shipping source material "
                 f"there is fine and unaffected; the rule is about relocating what "
                 f"the reader needs. There is no exception list for the limit."
             )

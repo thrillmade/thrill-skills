@@ -11,9 +11,11 @@ name: test
 # main (`gh api repos/thrillmade/thrill-skills/rules/branches/dev` lists it,
 # and nothing else), and `.../rules/branches/main` additionally requires
 # `validate skills`, `test`, `check-links` and `check prose retention` by
-# name. The `ci` job below carries the required name by relaying `test`'s
-# result. check-prose-retention.yml carries the same measurement; if this
-# paragraph goes stale, re-measure both files in the same pass.
+# name. No workflow reports `check-links` any more, so the owner has to take
+# that one off before a pull request into main can merge. The `ci` job below
+# carries the required name by relaying `test`'s result.
+# check-prose-retention.yml carries the same measurement; if this paragraph
+# goes stale, re-measure both files in the same pass.
 #
 # NO `paths:` filter, deliberately, and being unrequired is not a reason to add
 # one: a filter-skipped check reports as expected-but-never-reported and blocks
@@ -49,8 +51,8 @@ jobs:
         # Pinned deliberately. This suite is what proves every skill gate in
         # this repo actually fires, so an unpinned upgrade can turn it red —
         # or, worse, quietly change what a test asserts — with no commit to
-        # point at. Every other tool here is pinned (setup-logmind@v1.0.1,
-        # checkout@v7); this is the same rule. Dependabot bumps it.
+        # point at. Every other tool here is pinned (checkout@v7,
+        # setup-python@v7); this is the same rule. Dependabot bumps it.
         run: pip install pytest==8.3.4 pyyaml==6.0.2
 
       - name: Run tests

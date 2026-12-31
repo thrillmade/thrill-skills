@@ -237,7 +237,7 @@ def test_body_one_byte_over_the_size_limit_fails(tree: SkillTree) -> None:
     )
     # The remedy text is the point of the message -- a bare limit invites a
     # bypass PR, so the reason ships with the number.
-    assert "truncates the body when building its prompt" in error
+    assert "agent loads the whole body every time it uses the skill" in error
     assert "There is no exception list for the limit." in error
     # The prohibition is on relocating INSTRUCTIONS to duck the count, which is
     # a different act from shipping source material in references/. A skill in
@@ -861,10 +861,8 @@ def test_an_oversized_directory_is_reported_by_the_gate(
 ) -> None:
     """The gate carries the size refusal too, not only the generator.
 
-    Without it the only thing between the catalog and a truncated directory is
-    somebody remembering to run the generator by hand -- and the failure the
-    truncation causes is skills that look like they do not exist, which is the
-    failure this skill exists to prevent.
+    Without it the only thing between the catalog and an oversized directory
+    is somebody remembering to run the generator by hand.
     """
     tree.valid_skill()
     tree.control_skill()
