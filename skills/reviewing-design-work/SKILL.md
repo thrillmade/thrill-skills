@@ -1,10 +1,10 @@
 ---
-version: "1.2.4"
-digest: "6e04ffd863a5"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.2.5"
+digest: "6b002b773fab"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: reviewing-design-work
 description: |
-  Entry-point dispatcher for REVIEWING or CRITIQUING design work — a PR that touches UI code, a rendered surface or screenshot, a Figma handoff, or a design spec. Routes the review through ordered lenses: code and markup rules first (web-interface-guidelines-review), then rendered-surface lenses (design-system-consistency, frontend-a11y, visual-polish), then the opinionated bar (designing-elite-ui), then the house stance when the work is that house's, and the copy lens (writing-interface-copy, writing-marketing-copy and defining-a-voice, in the prose pass) — with routing rules for when the browser-driven design-critic pass fires (per orchestrating-elite-agent-qa). Use when the task is judging existing design output; for building a system load designing-a-design-system; for consuming one load consuming-a-design-system.
+  Entry-point dispatcher for REVIEWING or CRITIQUING design work — a PR that touches UI code, a rendered surface or screenshot, a Figma handoff, or a design spec. Routes the review through ordered lenses: code and markup rules first (web-interface-guidelines-review), then rendered-surface lenses (design-system-consistency, frontend-a11y, visual-polish), then the opinionated bar (designing-elite-ui), then the house stance when the work is that house's, and the copy lens (writing-interface-copy, writing-marketing-copy and defining-a-voice) — with routing rules for when the browser-driven design-critic pass fires (per orchestrating-elite-agent-qa). Use when the task is judging existing design output; for building a system load designing-a-design-system; for consuming one load consuming-a-design-system.
 ---
 
 # Reviewing design work
@@ -34,9 +34,7 @@ the station's own skill to actually run it.
 
 ## Lens order
 
-Run the lenses in this order **within a review session**. (In clud-bug's pipeline the
-code and design lenses are *independently gated passes*, so this order
-sequences a reviewer's work and findings, not the passes.)
+Run the lenses in this order **within a review session**.
 
 1. **Code + markup lens — [web-interface-guidelines-review](../web-interface-guidelines-review/SKILL.md).** The opinionated rule set
    (WIG, Material 3, Radix) plus token-driven contrast/typography/spacing rules: APCA-preferred
@@ -60,7 +58,7 @@ sequences a reviewer's work and findings, not the passes.)
 4. **House stance last — when the work is that house's.** Apply the L2 stance the
    work belongs to; it leans on the bar where the bar leaves room and never overrides
    an objective finding. Skip for anyone else's work.
-5. **Copy lens — [writing-interface-copy](../writing-interface-copy/SKILL.md) for interface strings, [writing-marketing-copy](../writing-marketing-copy/SKILL.md) for page copy, both under [defining-a-voice](../defining-a-voice/SKILL.md)**; never the design pass (table below).
+5. **Copy lens — [writing-interface-copy](../writing-interface-copy/SKILL.md) for interface strings, [writing-marketing-copy](../writing-marketing-copy/SKILL.md) for page copy, both under [defining-a-voice](../defining-a-voice/SKILL.md)**, kept apart from the design lenses.
 
 Each lens judges against the color / type / spacing math in Cross-references' L0 primitives, which it does not re-derive.
 
@@ -78,8 +76,8 @@ Shneiderman, where the gate is source and edition rather than prediction.
 | PR touches UI code, **no** visual surface change (routing, state wiring, refactor) | Code lens only; the rendered lenses stay silent. |
 | PR changes a visual surface (component, layout, styles, theme) | Code lens **and** rendered lenses, with [designing-elite-ui](../designing-elite-ui/SKILL.md), then any house stance, after the objective lenses; the rendered pass is browser-driven — screenshots in every mode, states exercised — per [orchestrating-elite-agent-qa](../orchestrating-elite-agent-qa/SKILL.md) (**REQUIRED BACKGROUND** for orchestrating that gate). |
 | Design spec / Figma handoff, **no code yet** | [web-interface-guidelines-review](../web-interface-guidelines-review/SKILL.md) applies to the spec; [designing-elite-ui](../designing-elite-ui/SKILL.md) sets the bar the build must hit; the rendered lenses defer to post-build review. |
-| PR ships user-facing strings | The copy lens. In clud-bug all three are `kind: writing`, so they run in the **prose pass**, which always runs, and never in the design pass. |
-| clud-bug-installed repo | The 4 `kind: design` lenses ([design-system-consistency](../design-system-consistency/SKILL.md), [frontend-a11y](../frontend-a11y/SKILL.md), [visual-polish](../visual-polish/SKILL.md), [designing-elite-ui](../designing-elite-ui/SKILL.md)) run as the separate **design pass**, never inline with the code review, and **only when the repo opts in**: the design pass is listed in `review.passes` in `.clud-bug.json`, at least one design skill applies to the diff, and the trigger is a pull request. Installation alone never fires the pass, and design findings are advisory unless the repo marks that pass blocking. |
+| PR ships user-facing strings | The copy lens. |
+| clud-bug is switched on in the repo | Its briefs ask what could break, not how a surface looks. Run these lenses yourself, as well as [the review that lands the work](../clud-bug-collaboration/SKILL.md). |
 
 ## System-specific layers
 

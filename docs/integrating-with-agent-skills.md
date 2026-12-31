@@ -32,7 +32,7 @@ It looks in both `.agents/skills` and `.claude/skills`, and counts a link and it
 | `retired` | The skill [has been removed](#when-a-skill-is-removed) from this catalog. |
 | `local-skill` | The skill isn't from this catalog. |
 
-It compares only `SKILL.md`. 4 skills also have a `references/` folder, and a change there doesn't show: `defining-a-voice`, `empirical-design-principles`, `writing-interface-copy`, and `writing-marketing-copy`.
+It compares only `SKILL.md`. Some skills also have a `references/` folder, and a change there doesn't show.
 
 It exits `0` when nothing needs you, `1` when a copy is stale, diverged, or retired, and `2` when it couldn't check anything. Treat `2` as a failure in your own CI.
 

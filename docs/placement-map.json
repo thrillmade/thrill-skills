@@ -36,7 +36,7 @@
     },
     "clud-bug-collaboration": {
       "family": "catalog-and-tooling",
-      "owns": "living with the review bot",
+      "owns": "getting work reviewed and landed",
       "authoring_home": "catalog",
       "distribution": "default-on",
       "subscribers": ["clud-bug", "clud-bug-app", "logmind", "udts", "protocol", "reporulez", "rezgen", "skdd"],
@@ -172,11 +172,11 @@
     },
     "token-frugal-tooling": {
       "family": "catalog-and-tooling",
-      "owns": "quiet flags for the org's CLIs",
+      "owns": "why logmind's files look short",
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
-      "notes": "quick-reference for repos running both logmind and clud-bug; a repo with both installed might subscribe"
+      "notes": "quick-reference for repos running logmind; a repo with it installed might subscribe"
     },
     "token-naming-conventions": {
       "family": "design-primitives",

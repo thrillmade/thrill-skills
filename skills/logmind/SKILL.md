@@ -1,6 +1,6 @@
 ---
-version: "2.0.1"
-digest: "f52043689bd8"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.2"
+digest: "6c5f9fc0456b"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: logmind
 description: |
@@ -141,8 +141,7 @@ typical / verbose / over-budget); `audit` reports each local SKILL.md's
 bytes, decision-mentions and staleness, flagging **ghost** (loaded every
 context, author never iterates) and **aging** (untouched 90+ days) skills;
 `suggest --since 30d` drafts a candidate-skill issue from tokens repeated
-across decisions. Pair with `clud-bug usage --health` (loads vs. citations
-on real PRs).
+across decisions.
 
 Local and read-only against remotes **except `push`: without
 `--dry-run` it clones the catalog, pushes a branch, and opens a real pull
@@ -161,8 +160,9 @@ logmind doctor # confirm clean install
 ```
 
 `logmind init --with-skdd` accepts the flag but currently **defers** — it
-prints a note to run `npx clud-bug@latest init` yourself. Run them
-separately.
+prints a note to run `npx clud-bug@latest init` yourself. Ignore the note: as
+of clud-bug 2.0.0, that command installs no skills. It only writes clud-bug's
+own settings file.
 
 `logmind doctor` flags stale workflow templates, stale hooks, merge-driver
 drift and an outdated `AGENTS.md` block-version, exiting non-zero on drift
@@ -180,4 +180,4 @@ is not reliable in v1.2.0 — don't read it as "up to date".
 ## Cross-references
 
 - [token-frugal-tooling](../token-frugal-tooling/SKILL.md) — token-frugal defaults for agent sessions.
-- [clud-bug-collaboration](../clud-bug-collaboration/SKILL.md) — the review half.
+- [clud-bug-collaboration](../clud-bug-collaboration/SKILL.md) — getting the work reviewed and landed.

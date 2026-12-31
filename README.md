@@ -158,13 +158,13 @@ Copy `conventions-template` or `voice-template` and fill it in. Don't install it
 
 ### Only with a tool
 
-These 3 help only if you already use the tool. Each tool has its own repo, and both are being rebuilt.
+These 3 help only if you already use the tool. Each tool has its own repo, and logmind is being rebuilt.
 
 | Skill | What it does |
 |---|---|
 | [`logmind`](skills/logmind/SKILL.md) | Tells agents when and how to record a decision with [logmind](https://github.com/thrillmade/logmind). |
-| [`clud-bug-collaboration`](skills/clud-bug-collaboration/SKILL.md) | Tells agents how to work with [clud-bug](https://github.com/thrillmade/clud-bug), which reviews pull requests. |
-| [`token-frugal-tooling`](skills/token-frugal-tooling/SKILL.md) | Lists the short-output settings for a repo that uses both. |
+| [`clud-bug-collaboration`](skills/clud-bug-collaboration/SKILL.md) | Tells agents how to get work reviewed and landed with [clud-bug](https://github.com/thrillmade/clud-bug) 2.0.0 or later. |
+| [`token-frugal-tooling`](skills/token-frugal-tooling/SKILL.md) | Says why logmind's generated files look cut short, and how to see all of them. |
 
 ## More
 

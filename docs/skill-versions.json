@@ -12,11 +12,11 @@
   "refs": "refs/remotes/origin/*",
   "publishing_ref": "origin/main"
  },
- "versions_enumerated": 313,
+ "versions_enumerated": 320,
  "verification": {
   "current": "GATED. validate_skills.py recomputes every `current` from skills/<slug>/SKILL.md on every pull request. Needs no git history, so it holds at the depth-1 checkout CI uses.",
   "history": "NOT GATED. History content is derived from git and CI cannot recompute these rows; only that every row's `commit` is an ancestor of the checked revision is gated (`gen_skill_versions.py --check`). Regenerate them in a full clone with `.github/scripts/gen_skill_versions.py --write`.",
-  "history_rows_ungated": 268
+  "history_rows_ungated": 280
  },
  "skills": {
   "apca-contrast": {
@@ -144,8 +144,8 @@
    ]
   },
   "clud-bug-collaboration": {
-   "current": "d7d6a17419a4",
-   "version": "1.0.4",
+   "current": "97da0c122b17",
+   "version": "2.0.0",
    "authoring_home": "catalog",
    "history": [
     {
@@ -359,8 +359,8 @@
    ]
   },
   "conventions-template": {
-   "current": "ce439283491f",
-   "version": "1.0.1",
+   "current": "cccdad82517d",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -409,8 +409,8 @@
    ]
   },
   "curating-a-skill-catalog": {
-   "current": "dc98997e2ccf",
-   "version": "1.0.6",
+   "current": "d2970d0adf83",
+   "version": "1.0.7",
    "authoring_home": "catalog",
    "history": [
     {
@@ -458,8 +458,8 @@
    ]
   },
   "defining-a-voice": {
-   "current": "c5df2e01f3c4",
-   "version": "1.0.3",
+   "current": "7915d6c65b12",
+   "version": "1.0.4",
    "authoring_home": "catalog",
    "history": [
     {
@@ -664,7 +664,14 @@
    "current": "aed568571d3c",
    "version": "1.0.0",
    "authoring_home": "catalog",
-   "history": []
+   "history": [
+    {
+     "v": "aed568571d3c",
+     "version": "1.0.0",
+     "commit": "c1d487d",
+     "date": "2026-12-25"
+    }
+   ]
   },
   "dtcg-format": {
    "current": "7c9e231b0e9e",
@@ -754,8 +761,8 @@
    ]
   },
   "finding-a-catalog-skill": {
-   "current": "ab5efbe13b5a",
-   "version": "1.0.13",
+   "current": "89984de324cc",
+   "version": "1.0.14",
    "authoring_home": "catalog",
    "history": [
     {
@@ -816,6 +823,12 @@
      "v": "5f6aed653160",
      "version": "1.0.12",
      "commit": "4b487df",
+     "date": "2026-12-25"
+    },
+    {
+     "v": "ab5efbe13b5a",
+     "version": "1.0.13",
+     "commit": "c1d487d",
      "date": "2026-12-25"
     }
    ]
@@ -945,8 +958,8 @@
    ]
   },
   "logmind": {
-   "current": "f52043689bd8",
-   "version": "2.0.1",
+   "current": "6c5f9fc0456b",
+   "version": "2.0.2",
    "authoring_home": "repo-mirrored:logmind",
    "history": [
     {
@@ -1165,8 +1178,8 @@
    ]
   },
   "orchestrating-a-multi-agent-run": {
-   "current": "ffe4d8d91f71",
-   "version": "2.0.6",
+   "current": "2e433238edd6",
+   "version": "2.0.7",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1215,6 +1228,12 @@
      "v": "8ceea105c8bc",
      "version": "2.0.5",
      "commit": "4b487df",
+     "date": "2026-12-25"
+    },
+    {
+     "v": "ffe4d8d91f71",
+     "version": "2.0.6",
+     "commit": "c1d487d",
      "date": "2026-12-25"
     }
    ]
@@ -1356,6 +1375,12 @@
      "version": "2.1.3",
      "commit": "4b487df",
      "date": "2026-12-25"
+    },
+    {
+     "v": "c4072616f84f",
+     "version": "2.1.4",
+     "commit": "c1d487d",
+     "date": "2026-12-25"
     }
    ]
   },
@@ -1413,6 +1438,12 @@
      "version": null,
      "commit": "1bec314",
      "date": "2026-08-18"
+    },
+    {
+     "v": "67473b77a932",
+     "version": "1.0.1",
+     "commit": "c1d487d",
+     "date": "2026-12-25"
     }
    ]
   },
@@ -1445,12 +1476,18 @@
      "version": null,
      "commit": "1bec314",
      "date": "2026-08-18"
+    },
+    {
+     "v": "3cce907627dd",
+     "version": "1.0.1",
+     "commit": "c1d487d",
+     "date": "2026-12-25"
     }
    ]
   },
   "reviewing-design-work": {
-   "current": "6e04ffd863a5",
-   "version": "1.2.4",
+   "current": "6b002b773fab",
+   "version": "1.2.5",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1590,8 +1627,8 @@
    ]
   },
   "skill-frontmatter-quality": {
-   "current": "a411e589f386",
-   "version": "1.0.1",
+   "current": "0609d04d76ab",
+   "version": "1.0.2",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1701,8 +1738,8 @@
    ]
   },
   "technical-writing": {
-   "current": "d10ffb029348",
-   "version": "1.0.2",
+   "current": "cffc32ffe1a6",
+   "version": "1.0.3",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1716,6 +1753,12 @@
      "version": "1.0.1",
      "commit": "3730f46",
      "date": "2026-11-12"
+    },
+    {
+     "v": "d10ffb029348",
+     "version": "1.0.2",
+     "commit": "c1d487d",
+     "date": "2026-12-25"
     }
    ]
   },
@@ -1770,8 +1813,8 @@
    ]
   },
   "token-frugal-tooling": {
-   "current": "facbca67d355",
-   "version": "1.0.5",
+   "current": "9e414a23f499",
+   "version": "2.0.0",
    "authoring_home": "catalog",
    "history": [
     {
@@ -2192,8 +2235,8 @@
    ]
   },
   "voice-template": {
-   "current": "61e0306e7f65",
-   "version": "1.0.2",
+   "current": "70c43de81bc7",
+   "version": "1.0.3",
    "authoring_home": "catalog",
    "history": [
     {

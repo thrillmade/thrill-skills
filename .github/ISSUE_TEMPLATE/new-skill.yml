@@ -51,7 +51,7 @@ body:
     attributes:
       label: Evidence — 3+ real examples of the pattern
       description: |
-        Link real PRs, paste clud-bug finding excerpts, or describe
+        Link real PRs, paste review findings, or describe
         specific commits where this skill would have caught (or
         produced) a finding. Agent proposers: this is non-negotiable
         — you must cite real instances, not speculative scenarios.
@@ -76,19 +76,6 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: review_mode
-    attributes:
-      label: Review mode (per clud-bug skill routing)
-      description: |
-        - **shared** (default): findings land in the standard Critical / Minor sections
-        - **dedicated**: findings get a dedicated H3 section in the PR review (use for domain-specific concerns like brand voice, compliance, API contracts)
-      options:
-        - shared
-        - dedicated
-      default: 0
-    validations:
-      required: true
-  - type: dropdown
     id: scope
     attributes:
       label: Scope
@@ -103,10 +90,10 @@ body:
     attributes:
       label: applies_to filter (optional)
       description: |
-        If this skill should ONLY load on PRs that touch specific
-        paths or file extensions, declare them here. Leaves the
-        skill unloaded on irrelevant PRs (saves tokens, reduces
-        noise). Format follows the v0.6.21 spec (paths + extensions).
+        If this skill is only for certain paths or file extensions,
+        list them here. They go in the skill's `applies_to` field,
+        which limits it only in a tool that reads that field.
+        clud-bug doesn't, as of 2.0.0.
       placeholder: |
         paths:
           - src/api/**

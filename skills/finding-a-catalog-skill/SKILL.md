@@ -1,6 +1,6 @@
 ---
-version: "1.0.13"
-digest: "ab5efbe13b5a"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.14"
+digest: "89984de324cc"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: finding-a-catalog-skill
 description: >-
@@ -70,12 +70,12 @@ Handing work out, gating what comes back, surviving a long session.
 ## The catalog itself
 Finding, judging and authoring skills; decision logging; CLI conventions.
 
-- `clud-bug-collaboration` — living with the review bot
+- `clud-bug-collaboration` — getting work reviewed and landed
 - `curating-a-skill-catalog` — the judging rubric and verdicts
 - `finding-a-catalog-skill` — this directory
 - `logmind` — when and how to log a decision
 - `retiring-a-superseded-decision` — retiring a stale ruling
-- `token-frugal-tooling` — quiet flags for the org's CLIs
+- `token-frugal-tooling` — why logmind's files look short
 
 ## Design: start here (L1)
 Three entry points. Each routes to the primitives below in work order.

@@ -1,10 +1,10 @@
 ---
-version: "2.0.6"
-digest: "ffe4d8d91f71"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.7"
+digest: "2e433238edd6"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: orchestrating-a-multi-agent-run
 description: |
-  Entry-point dispatcher for RUNNING work through subagents — you are the orchestrator, not the one typing the code. Use when about to dispatch a subagent or draft its brief, when planning parallel lanes, when deciding how a finished piece gets reviewed, when an agent reports "done" and you are deciding what to believe, when a run will cross a usage-limit reset or has just resumed after one, when a human hands the session over to run while they are away, or when landing work in a repo that has a decision log or a PR-review bot installed. Routes to the skill that owns each part: orchestrating-agent-delegation, orchestrating-elite-agent-qa, logmind, clud-bug-collaboration, token-frugal-tooling, session-heartbeat, unattended-operation. Use when the unit of work is the run; for judging what is inside one diff load the review lenses, for a rendered surface load reviewing-design-work, for whether a skill earns its catalog place load curating-a-skill-catalog.
+  Entry-point dispatcher for RUNNING work through subagents — you are the orchestrator, not the one typing the code. Use when about to dispatch a subagent or draft its brief, when planning parallel lanes, when deciding how a finished piece gets reviewed, when an agent reports "done" and you are deciding what to believe, when a run will cross a usage-limit reset or has just resumed after one, when a human hands the session over to run while they are away, or when landing work in a repo that has a decision log, or where clud-bug is switched on. Routes to the skill that owns each part: orchestrating-agent-delegation, orchestrating-elite-agent-qa, logmind, clud-bug-collaboration, token-frugal-tooling, session-heartbeat, unattended-operation. Use when the unit of work is the run; for judging what is inside one diff load the review lenses, for a rendered surface load reviewing-design-work, for whether a skill earns its catalog place load curating-a-skill-catalog.
 ---
 
 # Orchestrating a multi-agent run
@@ -21,7 +21,7 @@ share so no station restates them. Pointers, not re-teaching.
 - An agent reported "done" and you are deciding what to believe.
 - The run will cross a usage-limit reset, or has just resumed after one.
 - A human handed the session over to keep working while they are away.
-- Landing work in a repo with a decision log or a PR-review bot installed.
+- Landing work in a repo that has a decision log, or where clud-bug is switched on.
 
 ## When NOT to use
 
@@ -67,19 +67,19 @@ browser-driven visual gate and QA on a fresh case rather than the builder's seed
 rendered surface the lenses are ordered by
 [reviewing-design-work](../reviewing-design-work/SKILL.md).
 
-### 3. Record the decision, clear the automated reviewer
+### 3. Record the decision, land through the repo's gate
 
-The run leaves behind *why*, and gets past whatever review the repo gates merges on.
+The run leaves behind *why*, and lands through whatever checks reviews in that repo.
 **Both are repo-detected, never chosen** — read the config before assuming either
 applies, and read the existing record so you do not relitigate a decision already made.
 
 This studio's slots: [logmind](../logmind/SKILL.md) (decision log — draft the entry
 with `logmind log --no-commit`, then commit your own files by name, because plain
 `logmind log` commits every changed file) and
-[clud-bug-collaboration](../clud-bug-collaboration/SKILL.md) (check colours, fix-push
-re-review, the settings an agent must not touch), with
-[token-frugal-tooling](../token-frugal-tooling/SKILL.md) as the one home for what those
-two share. Another org's tools fill the same slots; the obligation is not tool-specific.
+[clud-bug-collaboration](../clud-bug-collaboration/SKILL.md) (its briefs run
+obligation 2's review, and `clud-bug land` lands the piece), with
+[token-frugal-tooling](../token-frugal-tooling/SKILL.md) for logmind's short files. Another
+org's tools fill the same slots; the obligation is not tool-specific.
 
 ### 4. Survive time
 
@@ -100,7 +100,7 @@ unattended mode.
 | A large job, or several agents at once | 1: cut it, then estimate the cost |
 | Work came back "done" | 1 (verify against the diff), then 2 |
 | The slice changed a rendered surface | 2, including the browser-driven gate |
-| Repo has a decision log / review bot | 3, before the first non-trivial commit and the first push |
+| Repo has a decision log, or clud-bug switched on | 3, before the first non-trivial commit and the first push |
 | Crossing a limit reset, or resuming after one | 4 — re-fire any gate whose producer died mid-flight |
 | "Keep going while I'm away" | 4, **both** skills. No directive naming scope, no mode |
 
