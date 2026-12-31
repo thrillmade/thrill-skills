@@ -1,6 +1,6 @@
 ---
-version: "2.0.0"
-digest: "9e414a23f499"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.1"
+digest: "d31c51d7ccbf"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: token-frugal-tooling
 description: |
@@ -9,9 +9,9 @@ description: |
 
 # Token-frugal tooling — quick reference
 
-logmind keeps the files it generates short, so an agent spends few tokens
+logmind 1.x keeps the files it generates short, so an agent spends few tokens
 reading them. The defaults below land automatically; this skill is just so
-you don't re-learn them every session.
+you don't re-learn them every session. logmind 2.0 generates neither file.
 
 ## When to use
 
@@ -22,9 +22,10 @@ you don't re-learn them every session.
 
 ## When NOT to use
 
-- You need the mechanism behind a default, not just the default itself —
-  that detail is owned by the per-tool skill this one cross-references, not
-  duplicated here.
+- You need the mechanism behind a default, not just the default itself:
+  read logmind's own source at the version you have.
+- The project has moved to logmind 2.0. `logmind timeline` prints the reasons
+  there, and neither file exists.
 
 ## No quiet mode
 
@@ -43,7 +44,7 @@ view is opt-in. Both apply org-wide on next regen after a logmind upgrade.
 
 ## Verification
 
-- `logmind doctor` flags stale logmind templates, hooks and merge drivers
+- In 1.x, `logmind doctor` flags stale logmind templates, hooks and merge drivers
   and exits non-zero on drift. It does not probe clud-bug, and its version
   line is unreliable in v1.2.0 — check clud-bug's version with its own CLI.
 
@@ -57,5 +58,4 @@ view is opt-in. Both apply org-wide on next regen after a logmind upgrade.
 ## Sources
 
 - The logmind versions and defaults above are drawn from logmind's own
-  release notes; the primary citation lives in the logmind skill, which this
-  page compresses. The clud-bug line was checked against the 2.0.0 program.
+  release notes for 1.x. The clud-bug line was checked against the 2.0.0 program.
