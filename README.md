@@ -158,7 +158,7 @@ Copy `conventions-template` or `voice-template` and fill it in. Don't install it
 
 ### Only with a tool
 
-These 3 help only if you already use the tool. Each tool has its own repo, and logmind is being rebuilt.
+These 3 help only if you already use the tool. Each tool has its own repo.
 
 | Skill | What it does |
 |---|---|

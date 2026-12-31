@@ -48,7 +48,7 @@
       "authoring_home": "repo-mirrored:logmind",
       "distribution": "opt-in",
       "subscribers": ["udts"],
-      "notes": "release-sync: logmind's release workflow PRs its skill update here"
+      "notes": "copied here by hand when logmind is released: step 7 of the release in its CONTRIBUTING.md"
     },
     "designing-elite-ui": {
       "family": "design-critic-lenses",
