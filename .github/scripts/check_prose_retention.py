@@ -21,9 +21,9 @@ in all three the converting agent made room by deleting prose:
 
 Every existing check went green, because deleting content is *how* they went
 green. The size gate cannot catch it -- shrinking is what it asks for.
-check-doc-links cannot -- it only proves links resolve. One of the three
-deletions was justified in its own commit by the claim that check-doc-links
-"enforces it mechanically"; it does not, and after the deletion the rule was
+The link check of the time could not either -- it only proved links resolve.
+One of the three deletions was justified in its own commit by the claim that it
+"enforces it mechanically"; it did not, and after the deletion the rule was
 enforced nowhere. The sharpest case indicts the whole exercise: a conversion
 whose purpose was strengthening cross-skill routing deleted a cross-skill
 routing statement to fit.
@@ -54,7 +54,7 @@ Four moves make that separable, and all four are load-bearing:
    Scoped to SKILL.md links alone, this gate charged 3 to 8 invented "words"
    for de-linking any of the 37 external links in this catalog even when the
    sentence around them kept every word -- punishing exactly the link
-   maintenance `check-doc-links` exists to prompt.
+   maintenance a link check exists to prompt.
 
 2. COMPARE MULTISETS, NOT SEQUENCES. A line-level or sequence diff reports a
    moved paragraph as a deletion here plus an insertion there. Counting words

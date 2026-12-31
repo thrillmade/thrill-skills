@@ -162,19 +162,19 @@ README_SKILL_LINK_RE = re.compile(r"\(skills/([a-z0-9-]+)/SKILL\.md\)")
 
 # --- markdown link integrity gate (skills/) ---------------------------------
 #
-# #234: `check-links` (the logmind-installed required status check) is blind
-# to skills/ -- it walks docs/ only, so a merge gate reports green over the
-# one directory the catalog exists to protect, and that green is
+# #234: `check-links` (the logmind-installed required status check) was blind
+# to skills/ -- it walked docs/ only, so a merge gate reported green over the
+# one directory the catalog exists to protect, and that green was
 # indistinguishable from a real all-clear. Reproduced with a control in the
 # issue: an identical broken link in a skill body passes; the same break in
 # README.md is caught.
 #
-# Built HERE rather than routed through `.github/workflows/check-doc-links.yml`
+# Built HERE rather than routed through that check's workflow (since removed)
 # for two measured reasons (issue #234):
-#   1. That workflow's Go linkchecker install hardcodes its roots, and its own
-#      source defers config support -- setting `linkcheck.roots` is a silent
-#      no-op, so it cannot be pointed at skills/ by configuration.
-#   2. Its self-heal job can push commits to a PR branch with the instruction
+#   1. That workflow's Go linkchecker install hardcoded its roots, and its own
+#      source deferred config support -- setting `linkcheck.roots` was a silent
+#      no-op, so it could not be pointed at skills/ by configuration.
+#   2. Its self-heal job could push commits to a PR branch with the instruction
 #      "either remove the link line or fix the target path", aimed at a
 #      `## Cross-references` block -- which silently deletes the content this
 #      gate exists to protect, on the branch it is supposed to be protecting.

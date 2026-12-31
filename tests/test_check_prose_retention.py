@@ -237,7 +237,7 @@ def test_an_anchored_conversion_cannot_mask_a_deletion():
 def test_de_linking_an_external_reference_is_free():
     """Link maintenance is not prose loss.
 
-    `check-doc-links` exists because links rot, so repointing or unlinking one
+    Link checks exist because links rot, so repointing or unlinking one
     is routine work here. Scoped to SKILL.md links alone, this gate charged 3
     to 8 invented words for de-linking any of the 37 external links in the
     catalog even when the sentence kept every word -- the exact inverse of the
