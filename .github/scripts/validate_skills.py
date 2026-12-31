@@ -107,17 +107,11 @@ KIND_VALUES = {"rule", "writing", "design"}
 # leaving the large one open relocates the escape rather than
 # shutting it.
 #
-# There is no exception path because there is nothing to except.
-# Past this size a consuming reviewer truncates the body when
-# building its prompt, so the tail never reaches the model while the
-# author sees a complete file and a green build. An oversized skill
-# is already broken for its reader; blessing it does not make it
-# work, it only makes the breakage approved.
-#
-# 8192 is clud-bug's own DEFAULT_MAX_SKILL_BYTES
-# (src/core/prompt-builder.ts), whose comment ties it to SPEC 1.10.
-# Its shipped workflow templates override this DOWN to 4000, so a
-# repo on an unmodified template truncates earlier -- clud-bug#301.
+# The number comes from clud-bug before 2.0.0, which cut a skill off
+# there when it built its review prompt (DEFAULT_MAX_SKILL_BYTES).
+# 2.0.0 doesn't read skills. The limit stays, with no exceptions: an
+# agent loads the whole body every time, so each skill pays for its
+# length in every session that uses it.
 SIZE_LIMIT = 8192
 
 # The Agent Skills format: `description` "Must be 1-1024 characters"
@@ -1070,21 +1064,21 @@ def run(root: Path) -> list[str]:
 
         # --- Body size (see SIZE_LIMIT above) ---
         # The error carries the REASON deliberately. A maintainer who
-        # hits a bare limit files a bypass PR; one who is told the tail
-        # silently never reaches the reader fixes the skill instead.
+        # hits a bare limit files a bypass PR; one who is told what the
+        # length costs fixes the skill instead.
         body_bytes = len(body.encode("utf-8"))
         if body_bytes > SIZE_LIMIT:
             errors.append(
                 f"::error file={prefix}::body is {body_bytes} bytes, over the "
-                f"{SIZE_LIMIT}-byte limit by {body_bytes - SIZE_LIMIT}. Past this, a "
-                f"consuming reviewer truncates the body when building its prompt -- your "
-                f"reader silently does not receive the rest, and nothing reports it. "
+                f"{SIZE_LIMIT}-byte limit by {body_bytes - SIZE_LIMIT}. An "
+                f"agent loads the whole body every time it uses the skill, so the length "
+                f"is paid for in every session. "
                 f"Fixes, in order: cut narration and duplication; replace anything a "
                 f"neighbouring skill already owns with a relative markdown link to it; "
                 f"split ONLY if this is genuinely two topics, never to hit the number. "
                 f"Do NOT move instruction prose into references/ to buy bytes -- "
-                f"that consumer reads SKILL.md and nothing else, so the move deletes "
-                f"it for the reader it was written for. Shipping source material "
+                f"an agent opens those files only when it is told to, so a rule moved "
+                f"there can go unread. Shipping source material "
                 f"there is fine and unaffected; the rule is about relocating what "
                 f"the reader needs. There is no exception list for the limit."
             )

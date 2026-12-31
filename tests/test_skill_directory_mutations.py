@@ -114,9 +114,7 @@ MUTATIONS = [
     ),
     (
         GEN,
-        # The size reserve stops applying, so the directory grows past the cap
-        # and the consuming reviewer truncates its tail -- and the tail of a
-        # directory is skills that then look like they do not exist.
+        # The size reserve stops applying, so the directory grows past the cap.
         "the_size_reserve_is_disabled",
         "MAX_BODY_BYTES = 7900",
         "MAX_BODY_BYTES = 100000000",
@@ -184,7 +182,7 @@ MUTATIONS = [
     (
         VALIDATOR,
         # The rendered size stops being gated at the repo level, so the only
-        # thing standing between the catalog and a truncated directory is
+        # thing standing between the catalog and an oversized directory is
         # somebody remembering to run the generator by hand.
         "the_rendered_size_is_not_gated",
         "    size = gen_skill_directory.size_error(rendered)\n    if size:",

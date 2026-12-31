@@ -35,7 +35,7 @@ python3 .github/scripts/gen_skill_directory.py --check  # the generated director
 python3 .github/scripts/gen_skill_versions.py --check   # every version-history row was published
 python3 .github/scripts/stamp_versions.py --check       # every version/digest/origin stamp matches
 python3 .github/scripts/check_prose_retention.py        # no undeclared prose removal
-logmind check-links | grep -v 'missing -> ../timeline.md' # any file still listed has a broken link
+! logmind check-links | grep '  - ' | grep -v 'missing -> ../timeline.md'   # fails, and lists each broken link
 pytest tests/ -q                                        # the gates' own regression guard
 logmind log --no-commit --no-interactive "…" -r "…"     # writes the decision; commits nothing (see "Say why")
 ```
@@ -76,7 +76,8 @@ this is what it finds here.
 - **README.** Its 4 groups are the only list of them. A new skill gets a table row, and its name goes
   in that group's command: `npx skills add` skips a name it doesn't know and says nothing, so a
   test compares each command with its table. The 2 blank templates have a row and stay out of
-  the commands, because only clud-bug reads the `applies_to.author` line that holds them off.
+  the commands: an agent would load a blank one as if it were a real guide, and no tool reads the
+  `applies_to.author` line that says to hold it off.
 - **Removing a skill.** Take out its folder, its map entry, its README row, and its name in the
   command, then regenerate the directory. The version index keeps it, marked retired. If something
   replaces it, add a row to the table in
@@ -98,10 +99,8 @@ this is what it finds here.
   MINOR one (new guidance) yourself, in the edit that earns it. `validate_skills.py` owns the
   contract.
 - **Size.** The body cap is `SIZE_LIMIT` in `validate_skills.py`, which owns the argument; there
-  is no grandfather list and no exception path. The consumer that sets it is clud-bug, which
-  reads `SKILL.md` alone: `references/` appears nowhere in its source or templates, and its
-  prompt does `head -c $MAX_SKILL_BYTES`. Here, moving prose to `references/` takes it out of
-  review.
+  is no grandfather list and no exception path. An agent loads `SKILL.md` whole and opens
+  `references/` only when it is told to, so a rule moved there can go unread.
 - **Removing prose** from a `SKILL.md` needs a row in [`docs/prose-removals.md`](docs/prose-removals.md),
   or the retention gate fails it. That file says what counts and why the gate exists.
 - **Old inventories.** 3 reports from 2026-07-16 are kept as a record, and nothing updates them:
@@ -185,11 +184,12 @@ ancestry only (`git merge -s ours`), which **throws away, without a word, anythi
    python3 .github/scripts/validate_agents.py
    python3 .github/scripts/gen_skill_versions.py --check
    python3 .github/scripts/gen_skill_versions.py --lag
-   logmind check-links | grep -v 'missing -> ../timeline.md'   # no file may be listed
+   ! logmind check-links | grep '  - ' | grep -v 'missing -> ../timeline.md'   # fails on a broken link
    pytest tests/ -q
    ```
 
-5. Open the pull request into `main`. The owner merges it.
+5. Open the pull request into `main`. The owner merges it. Until the owner takes `check-links` off
+   the checks `main` requires, it can't merge: no workflow reports that check now.
 6. Confirm `main` has the branch's files: `git fetch origin && git diff --exit-code origin/main promote/<date>`.
 7. Run `bin/thrill update`, then `bin/thrill status`. If a skill or role is moving to or from another
    source, wait until that source's release is on its `main` too, and merge the release that takes
