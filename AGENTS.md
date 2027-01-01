@@ -10,7 +10,7 @@ guidance lives in one place.
 
 Finished work goes into `dev`, through clud-bug. When a piece is finished and committed, `clud-bug review <commit>` prints the briefs. Send each one whole to its own `reviewer` agent, fix what blocks, push, open a pull request into `dev`, and run `clud-bug land <pull request>` once every check has finished. [clud-bug's review record](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md) has the rest. Only the owner merges into `main`.
 
-clud-bug needs Node 22.12 or later, 2 hooks in your own Claude settings, and a `reviewer` agent. Without the hooks no review is saved, so `clud-bug land` refuses. [Its README](https://github.com/thrillmade/clud-bug#a-first-run) has the steps.
+clud-bug needs Node 22.12 or later, a `reviewer` agent, and the 2 hooks that `clud-bug lock` sets up. Without the hooks no review is saved, so `clud-bug land` refuses. [Its README](https://github.com/thrillmade/clud-bug#a-first-run) has the steps.
 
 ## Say why
 

@@ -12,11 +12,11 @@
   "refs": "refs/remotes/origin/*",
   "publishing_ref": "origin/main"
  },
- "versions_enumerated": 332,
+ "versions_enumerated": 334,
  "verification": {
   "current": "GATED. validate_skills.py recomputes every `current` from skills/<slug>/SKILL.md on every pull request. Needs no git history, so it holds at the depth-1 checkout CI uses.",
   "history": "NOT GATED. History content is derived from git and CI cannot recompute these rows; only that every row's `commit` is an ancestor of the checked revision is gated (`gen_skill_versions.py --check`). Regenerate them in a full clone with `.github/scripts/gen_skill_versions.py --write`.",
-  "history_rows_ungated": 282
+  "history_rows_ungated": 283
  },
  "skills": {
   "apca-contrast": {
@@ -144,8 +144,8 @@
    ]
   },
   "clud-bug-collaboration": {
-   "current": "c1f8cae6a92d",
-   "version": "2.0.0",
+   "current": "e17a50f00483",
+   "version": "2.0.1",
    "authoring_home": "catalog",
    "history": [
     {
@@ -1111,6 +1111,12 @@
      "version": "2.0.2",
      "commit": "c125c94",
      "date": "2026-12-31"
+    },
+    {
+     "v": "01f95a12ca35",
+     "version": "3.0.0",
+     "commit": "76559e3",
+     "date": "2026-12-31"
     }
    ]
   },
@@ -1917,6 +1923,12 @@
      "v": "9e414a23f499",
      "version": "2.0.0",
      "commit": "c125c94",
+     "date": "2026-12-31"
+    },
+    {
+     "v": "d31c51d7ccbf",
+     "version": "2.0.1",
+     "commit": "76559e3",
      "date": "2026-12-31"
     }
    ]
