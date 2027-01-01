@@ -1,6 +1,6 @@
 ---
 version: "2.0.1"
-digest: "e17a50f00483"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+digest: "2278b99ecbf2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: clud-bug-collaboration
 description: |
@@ -42,14 +42,14 @@ Switch a repository on only when a person asks. Follow [the first run](https://g
 
 ## What has to be in place
 
-- **On the machine:** the tools the first run lists, an agent named `reviewer`, and [the hooks](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md#hooks), in Claude Code's managed settings or the person's own.
+- **On the machine:** what the first run lists, an agent named `reviewer`, and [the hooks](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md#hooks), in managed settings or the person's own.
 - **In the repository:** a GitHub remote named `origin`, a landing branch that isn't `main` or `master`, and the settings file on that branch.
 
-Check the hooks before the first review. This prints both names, `before-command` and `agent-finished`:
+Before the first review, check that this prints `before-command` and `agent-finished`:
 
 ```bash
-grep -rhos 'clud-bug hook [a-z-]*' ~/.claude/settings.json \
-  /etc/claude-code '/Library/Application Support/ClaudeCode' | sort -u
+grep -hos 'clud-bug hook [a-z-]*' ~/.claude/settings.json
+grep -rhos --include='*.json' 'clud-bug hook [a-z-]*' /etc/claude-code '/Library/Application Support/ClaudeCode'
 ```
 
 Ask the person to add what's missing. `clud-bug lock` (2.1.0 or later) sets up the hooks. Don't edit their settings yourself.
@@ -86,7 +86,7 @@ It gives every reason at once, each with a `Next:` command. A commit named there
 
 - **Letting a blocking finding through.** `--owner` takes the person's own words, and lets through every blocking finding still open, not only the one they mention. Show them each one and let them decide. Never write those words yourself.
 - **Merging into `main` or `master`,** and any merge with GitHub's own button. `land` refuses `main`, but the hook doesn't stop a push there, so nothing will catch you.
-- **The settings file and the hooks.** Only a person changes them, or [moves the landing branch](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md#moving-the-landing-branch).
+- **The settings file and the hooks.** Only a person decides to change them or [move the landing branch](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md#moving-the-landing-branch).
 
 When the hook stops a command, don't look for another route to the same merge. If it says it can't tell the branch or the folder, write both out without variables.
 

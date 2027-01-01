@@ -1,8 +1,8 @@
 # Sources: clud-bug-collaboration
 
-Why [clud-bug-collaboration](../SKILL.md) holds what it holds: the research trail for maintainers. The skill states each rule as the catalog's own opinion; this file records where each came from. Everything was read, and the commands were run, against clud-bug 2.0.0 in December 2026.
+Why [clud-bug-collaboration](../SKILL.md) holds what it holds: the research trail for maintainers. The skill states each rule as the catalog's own opinion; this file records where each came from. Everything was read, and the commands were run, against clud-bug 2.0.0 in December 2026. `clud-bug lock` and managed settings were read against 2.1.0 in January 2027.
 
-When a new clud-bug is released, check the skill against these again: the program first, then its docs. The skill copies no version number but 2.0.0, no size, and no list of risks, so that a change there has fewer places to go stale.
+When a new clud-bug is released, check the skill against these again: the program first, then its docs. The skill copies no version number but 2.0.0 and, for `lock`, 2.1.0, no size, and no list of risks, so that a change there has fewer places to go stale.
 
 ## From the program
 
@@ -17,6 +17,7 @@ When a new clud-bug is released, check the skill against these again: the progra
 ## From clud-bug's docs
 
 - [The review record](https://github.com/thrillmade/clud-bug/blob/v2.0.0/docs/review-record.md) of 2.0.0: who may review, what a second look covers, what amending and rebasing drop, what `--owner` lets through, a part nobody could read, moving the landing branch, and the hooks.
+- [Hooks](https://github.com/thrillmade/clud-bug/blob/v2.1.0/docs/review-record.md#hooks) in the review record of 2.1.0: where `lock` puts the hooks on each system, and who can undo it. `clud-bug check` doesn't look at the hooks, so the skill reads the files. It takes only `.json` files in the managed folders, as Claude Code does.
 - [The README](https://github.com/thrillmade/clud-bug/tree/v2.0.0#a-first-run) of 2.0.0: what the machine and the repository need.
 - [The changelog](https://github.com/thrillmade/clud-bug/blob/main/CHANGELOG.md#upgrading-from-an-older-version): what 2.0.0 took out, and the upgrade.
 
