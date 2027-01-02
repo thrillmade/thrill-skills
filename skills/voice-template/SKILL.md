@@ -1,6 +1,6 @@
 ---
-version: "1.0.2"
-digest: "61e0306e7f65"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.3"
+digest: "70c43de81bc7"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: voice-template
 description: Template for one brand's voice guide - scope and precedence, who we are, three to five "X, not Y" traits with examples, a tone baseline, a tone map by situation, humour, person and pronouns, vocabulary, exceptions and owners, mechanics, before/after rewrites and how to check it. Copy to .claude/skills/voice-<brand>/SKILL.md, fill it in, and the writing skills apply it per defining-a-voice.
@@ -18,8 +18,8 @@ How <BRAND> sounds, for anyone writing its interface, marketing or web copy. The
 1. **Copy the directory** to `.claude/skills/voice-<brand>/` and set `name: voice-<brand>` to match. Keep one guide per brand.
 2. **Rewrite `description:` for the brand,** so the guide loads on that brand's copy: "Use when writing or reviewing any copy for <BRAND> — interface strings, pages, decks, email — or when copy sounds off-brand. <BRAND>'s traits, tone map, words and pronouns."
 3. **Fill in every section below.** Replace each `<…>` and delete the guidance lines in italics. A section that does not apply says so in one line; a missing section reads as forgotten.
-4. **When the guide is complete, delete both lines** — `applies_to:` and `author: _REPLACE_ME_` beneath it. The placeholder fails the slug check on purpose, so a half-filled guide never loads; leave it in and the skill stays silent. Don't put your login there: that scopes the voice to your own pull requests.
-5. **Keep it under the size cap.** A CI reviewer reads this file and nothing else, so everything a reviewer must hold goes here, not in a linked file.
+4. **When the guide is complete, delete both lines** — `applies_to:` and `author: _REPLACE_ME_` beneath it. Nothing reads them, so they don't hold a half-filled guide back: an agent can load it as if it were the brand's real voice. Commit the guide only when it is complete.
+5. **Keep it short, and all in this file.** An agent may load this file and never open one it links to, so everything a writer or reviewer must hold goes here.
 
 ## Scope and precedence
 

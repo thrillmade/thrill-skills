@@ -23,9 +23,8 @@ name: validate-skills
 #
 # 1. A filtered run interacts badly with `required_status_checks`. GitHub
 #    treats a filter-skipped check as "expected but never reported" and blocks
-#    the merge forever — the failure this repo's own check-doc-links.yml:8-12
-#    documents. No such rule exists here today, which is exactly why this is
-#    free to fix now and expensive later.
+#    the merge forever. No such rule exists here today, which is exactly why
+#    this is free to fix now and expensive later.
 #
 # 2. A filter has to enumerate every input, and the list only ever grows. This
 #    one already missed `skills/skill-size-budget.json` for its whole life —

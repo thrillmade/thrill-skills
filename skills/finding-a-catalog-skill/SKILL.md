@@ -1,6 +1,6 @@
 ---
-version: "1.0.11"
-digest: "39006ac42e75"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.14"
+digest: "89984de324cc"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: finding-a-catalog-skill
 description: >-
@@ -48,7 +48,8 @@ What a review flags, what it lets go, and what a claim has to cite.
 
 - `api-contract-enforcement` — public API shape changes
 - `critical-issues-only` — correctness, security, perf only
-- `evidence-based-review` — quote the code or cut the claim
+- `documentation-audit` — whole docs checked against code
+- `evidence-based-review` — quote or reproduce every finding
 - `guarding-a-regression` — trusting a regression test
 - `pii-and-compliance` — PII and secrets in logs
 - `proving-an-absence` — claiming a thing is missing
@@ -61,20 +62,20 @@ What a review flags, what it lets go, and what a claim has to cite.
 Handing work out, gating what comes back, surviving a long session.
 
 - `orchestrating-a-multi-agent-run` — start here: the four obligations
-- `orchestrating-agent-delegation` — the brief, model tiering, verify
-- `orchestrating-elite-agent-qa` — review, design check, QA
+- `orchestrating-agent-delegation` — split, brief, model, cost, check
+- `orchestrating-elite-agent-qa` — review, design check, QA, audits
 - `session-heartbeat` — beats, checkpoints, resuming
 - `unattended-operation` — what a handover permits
 
 ## The catalog itself
 Finding, judging and authoring skills; decision logging; CLI conventions.
 
-- `clud-bug-collaboration` — living with the review bot
+- `clud-bug-collaboration` — getting work reviewed and landed
 - `curating-a-skill-catalog` — the judging rubric and verdicts
 - `finding-a-catalog-skill` — this directory
 - `logmind` — when and how to log a decision
 - `retiring-a-superseded-decision` — retiring a stale ruling
-- `token-frugal-tooling` — quiet flags for the org's CLIs
+- `token-frugal-tooling` — why logmind's files look short
 
 ## Design: start here (L1)
 Three entry points. Each routes to the primitives below in work order.

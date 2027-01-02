@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "families": [
     {"id": "review-discipline", "title": "Reviewing a pull request", "routes": "What a review flags, what it lets go, and what a claim has to cite."},
     {"id": "orchestration", "title": "Running agents", "routes": "Handing work out, gating what comes back, surviving a long session."},
@@ -22,7 +22,7 @@
     },
     "evidence-based-review": {
       "family": "review-discipline",
-      "owns": "quote the code or cut the claim",
+      "owns": "quote or reproduce every finding",
       "authoring_home": "catalog",
       "distribution": "default-on",
       "subscribers": ["clud-bug", "clud-bug-app", "logmind", "udts", "protocol", "reporulez", "rezgen", "skdd"]
@@ -36,7 +36,7 @@
     },
     "clud-bug-collaboration": {
       "family": "catalog-and-tooling",
-      "owns": "living with the review bot",
+      "owns": "getting work reviewed and landed",
       "authoring_home": "catalog",
       "distribution": "default-on",
       "subscribers": ["clud-bug", "clud-bug-app", "logmind", "udts", "protocol", "reporulez", "rezgen", "skdd"],
@@ -48,7 +48,7 @@
       "authoring_home": "repo-mirrored:logmind",
       "distribution": "opt-in",
       "subscribers": ["udts"],
-      "notes": "release-sync: logmind's release workflow PRs its skill update here"
+      "notes": "copied here by hand when logmind is released: step 7 of the release in its CONTRIBUTING.md"
     },
     "designing-elite-ui": {
       "family": "design-critic-lenses",
@@ -100,7 +100,7 @@
     },
     "orchestrating-elite-agent-qa": {
       "family": "orchestration",
-      "owns": "review, design check, QA",
+      "owns": "review, design check, QA, audits",
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
@@ -172,11 +172,11 @@
     },
     "token-frugal-tooling": {
       "family": "catalog-and-tooling",
-      "owns": "quiet flags for the org's CLIs",
+      "owns": "why logmind's files look short",
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
-      "notes": "quick-reference for repos running both logmind and clud-bug; a repo with both installed might subscribe"
+      "notes": "quick-reference for repos running logmind; a repo with it installed might subscribe"
     },
     "token-naming-conventions": {
       "family": "design-primitives",
@@ -300,7 +300,7 @@
     },
     "orchestrating-agent-delegation": {
       "family": "orchestration",
-      "owns": "the brief, model tiering, verify",
+      "owns": "split, brief, model, cost, check",
       "authoring_home": "catalog",
       "distribution": "opt-in",
       "subscribers": [],
@@ -393,6 +393,14 @@
       "distribution": "opt-in",
       "subscribers": [],
       "notes": "L0; what a brand voice guide contains, where it lives, how the writing skills find it, and the one statement of precedence (the brand's guide sets tone, the clarity rules hold regardless). kind: writing. The scaffold is voice-template."
+    },
+    "documentation-audit": {
+      "family": "review-discipline",
+      "owns": "whole docs checked against code",
+      "authoring_home": "catalog",
+      "distribution": "opt-in",
+      "subscribers": [],
+      "notes": "documentation-discipline skill; every claim in a document against the code. proving-an-absence owns the search each verdict rests on, retiring-a-superseded-decision owns 1 old value everywhere, technical-writing owns docs an addition never got"
     },
     "proving-an-absence": {
       "family": "review-discipline",

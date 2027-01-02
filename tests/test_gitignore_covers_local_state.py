@@ -1,20 +1,14 @@
-"""Guard for #221: logmind's `file-structure --write` walks the working
-directory and honours .gitignore, but NOT .git/info/exclude (which is
-per-clone and untracked). Machine-local agent/runtime state that is kept out
-of git only via .git/info/exclude therefore leaks into the tracked, shared
-docs/file-structure.md on every regen.
+"""Guard for #221: machine-local agent/runtime state that is kept out of git
+only via .git/info/exclude is not kept out of anyone else's clone, because
+that file is per-clone and untracked.
 
-Fix on our side: mirror those patterns into the tracked .gitignore, which the
-generator *does* respect. This test pins that mirror so it can't silently
-drift back out of sync.
+Fix on our side: mirror those patterns into the tracked .gitignore. This test
+pins that mirror so it can't silently drift back out of sync.
 
 Reproduction (see issue #221):
     $ touch .claude/scheduled_tasks.lock
     $ git check-ignore -v .claude/scheduled_tasks.lock
     .git/info/exclude:8:**/.claude/scheduled_tasks.lock ...
-    $ logmind file-structure --write docs/file-structure.md
-    $ grep scheduled_tasks docs/file-structure.md
-    │   ├── scheduled_tasks.lock          <- leaked
 """
 import subprocess
 from pathlib import Path
@@ -24,7 +18,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 # Mirrors the machine-local patterns historically kept only in
-# .git/info/exclude (per-clone, untracked -> invisible to the generator).
+# .git/info/exclude (per-clone, untracked).
 # Keep in sync with .git/info/exclude if that file gains new entries.
 LOCAL_STATE_PATTERNS = [
     ".claude/scheduled_tasks.lock",
@@ -48,7 +42,7 @@ def test_gitignore_covers_known_local_state_patterns():
     text = _gitignore_text()
     missing = [p for p in LOCAL_STATE_PATTERNS if p not in text]
     assert not missing, (
-        "docs/file-structure.md leaks these paths (issue #221) because "
+        "another clone would not ignore these paths (issue #221) because "
         f".gitignore is missing them: {missing}"
     )
 
@@ -100,6 +94,6 @@ def test_gitignore_stays_in_sync_with_the_live_info_exclude():
     missing = [p for p in live if p not in text]
     assert not missing, (
         "this clone's .git/info/exclude has pattern(s) .gitignore does not "
-        f"mirror -- docs/file-structure.md will leak them on regen (#221): "
+        f"mirror -- another clone would not ignore them (#221): "
         f"{missing}"
     )

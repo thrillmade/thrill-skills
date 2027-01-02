@@ -1,6 +1,6 @@
 ---
-version: "1.0.4"
-digest: "4bd70d23c3e8"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.5"
+digest: "2d1cf35963f2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: writing-interface-copy
 description: >-
@@ -8,8 +8,8 @@ description: >-
   buttons, links, field labels, placeholders, headings, status badges, empty
   states, toasts, captions, confirmations and error messages — and when UI copy
   reads padded, wordy, robotic or like AI slop: the screen narrating itself
-  ("Here you can see…", "You are now viewing…"), a status written as a sentence
-  ("Waiting for you"), a label wrapped in a frame ("At the date", "Your current
+  ("Here you can see…", "You are now viewing…"), a status as a sentence
+  ("Waiting for you"), a label in a frame ("At the date", "Your current
   status is"), passive or actorless lines, filler ("simply", "just", "easy",
   "in order to", "make sure", "please note", "you should"), "click here" or
   "Learn more" links, a subtitle repeating its title, one thing called by two

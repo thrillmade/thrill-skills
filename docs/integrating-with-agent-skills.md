@@ -8,7 +8,6 @@ For a repo that holds copies of these skills. To install them, start with the [R
 - **Commit what the installer writes.** `npx skills` puts each skill in `.agents/skills/` and records it in `skills-lock.json`. For Claude Code it also adds a link in `.claude/skills/`. Commit all 3, and leave the links as links.
 - **Don't edit an installed copy.** The next update that changes the skill replaces your edit. To change a skill for everyone, [propose it here](#propose-a-skill). To change it only for you, copy it to a new folder with a new `name`.
 - **Pin a version if you need the same bytes every time.** `npx skills add thrillmade/thrill-skills#<commit>` records that commit, and `npx skills update` then leaves the skill where it is.
-- **If you use clud-bug,** it installs its own 4 review skills and lists them in `.claude/skills/.clud-bug.json`. Commit that file too. `clud-bug update` refreshes those 4.
 
 Nothing here opens a pull request in your repo, and this catalog doesn't know who has copies. You check, and you update.
 
@@ -33,7 +32,7 @@ It looks in both `.agents/skills` and `.claude/skills`, and counts a link and it
 | `retired` | The skill [has been removed](#when-a-skill-is-removed) from this catalog. |
 | `local-skill` | The skill isn't from this catalog. |
 
-It compares only `SKILL.md`. 4 skills also have a `references/` folder, and a change there doesn't show: `defining-a-voice`, `empirical-design-principles`, `writing-interface-copy`, and `writing-marketing-copy`.
+It compares only `SKILL.md`. Some skills also have a `references/` folder, and a change there doesn't show.
 
 It exits `0` when nothing needs you, `1` when a copy is stale, diverged, or retired, and `2` when it couldn't check anything. Treat `2` as a failure in your own CI.
 
@@ -93,7 +92,7 @@ Changes to an existing skill skip steps 1, 2, and 4. A maintainer can say no at 
 
 ## The placement map
 
-[`docs/placement-map.json`](placement-map.json) has an entry for every skill:
+[`docs/placement-map.json`](placement-map.json) has an entry for every skill, and one for every agent role in `.claude/agents/`, named `agents/<name>`. An agent role's entry has no `family` or `owns`.
 
 | Field | What it says |
 |---|---|
@@ -103,14 +102,3 @@ Changes to an existing skill skip steps 1, 2, and 4. A maintainer can say no at 
 | `family` and `owns` | Its group and its few words in [`finding-a-catalog-skill`](../skills/finding-a-catalog-skill/SKILL.md). |
 
 Nothing compares the map with what a repo really holds. When they differ, a person corrects one of them, by pull request like any other change.
-
-## By hand today
-
-clud-bug installs 4 of these skills from 1 pinned commit of this repo: `critical-issues-only`, `evidence-based-review`, `respect-existing-conventions`, and `clud-bug-collaboration`. Nothing moves that pin by itself.
-
-After an edit to 1 of the 4 reaches `main` here, open a pull request into clud-bug's `dev` that does both of these:
-
-1. Copies all 4 `skills/<name>/SKILL.md` files to `templates/skills/baseline/<name>.md`.
-2. Sets `BASELINE_SKILLS_REF` in `src/cli/skills.ts` to that commit.
-
-The pin moves all 4 at once. If you copy only the one you edited, the other 3 no longer match what the pin fetches.

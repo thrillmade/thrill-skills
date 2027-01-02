@@ -1,6 +1,6 @@
 ---
-version: "1.0.1"
-digest: "a411e589f386"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "1.0.2"
+digest: "0609d04d76ab"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: skill-frontmatter-quality
 description: Review SKILL.md frontmatter for trigger surface, specificity, voice, and completeness. Apply on PRs that add or modify a skills/*/SKILL.md file. Catches descriptions that won't be discoverable, that wave at the topic instead of naming concrete buckets, that drift from the prescriptive house voice, or that omit fields downstream tools depend on.
@@ -24,7 +24,7 @@ When reviewing a PR that adds or modifies a `skills/*/SKILL.md`, surface issues 
 
 5. **Frontmatter-body mismatch.** The frontmatter promises one thing (e.g. "flag X, Y, Z") and the body delivers a different list. Quote both. The description is the contract — fix whichever side is wrong.
 
-6. **`kind` that does not match what the skill judges.** A skill about prose carrying `kind: rule` can be the sole citation for a finding about code behaviour, which is reserved for `rule` skills. Check the body against the value: code correctness → `rule`, shipped prose → `writing`, the rendered surface → `design`. An absent `kind` means `rule`, so omitting it on a prose skill has the same effect as declaring it wrongly.
+6. **`kind` that does not match what the skill judges.** `kind` says what a skill may be cited for: only a `rule` skill can back a finding about code behavior on its own. No review tool sorts skills by it (clud-bug stopped as of 2.0.0), so nothing but this review catches a prose skill marked `rule`. Check the body against the value: code correctness → `rule`, shipped prose → `writing`, the rendered surface → `design`. An absent `kind` means `rule`, so omitting it on a prose skill has the same effect as declaring it wrongly.
 
 ## Do not surface
 

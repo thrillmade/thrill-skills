@@ -79,17 +79,6 @@ part that answers the question #229 is about: an agent reading `visual-polish`
 and `token-frugal-tooling` as bare names still cannot tell whether either
 covers what it is about to write, and a shortlist you cannot narrow is a list.
 
-One number outside this file's control, for the record: clud-bug's shipped
-workflow TEMPLATE overrides its skill cap down to 4000 (validate_skills.py:83,
-clud-bug#301). Against this body, that cap cuts the listing off partway and
-takes every section after the cut with it -- "Deliberately not here" included,
-which is the part that stops a reader concluding coverage is absent. The
-header's "not seeing a skill is not evidence that none exists" survives,
-because it sits in the first paragraph. Exactly how many rows are lost is one
-command against the rendered body, and it moves whenever the prose does, so it
-is not written down here. That is an argument with clud-bug, not a budget this
-catalog's own gate applies.
-
 CLI:
 
     python3 .github/scripts/gen_skill_directory.py            # report, write nothing
@@ -579,10 +568,8 @@ def size_error(body: str) -> str | None:
     return (
         f"the rendered directory is {n} bytes, past the {MAX_BODY_BYTES}-byte "
         f"reserve this generator keeps under the {SIZE_LIMIT}-byte skill cap "
-        f"(by {n - MAX_BODY_BYTES}). Past the cap a consuming reviewer truncates "
-        "the body, so the tail stops reaching the agent -- and the tail of a "
-        "DIRECTORY is skills that then look like they do not exist, which is the "
-        "failure this skill exists to prevent, reintroduced by its own size. "
+        f"(by {n - MAX_BODY_BYTES}). An agent loads the whole directory to find 1 "
+        "skill, so it has to stay short. "
         "The levers, cheapest first: "
         "(1) cut OWNS_MAX_BYTES in .github/scripts/gen_skill_directory.py, which "
         "is paid back once per skill; "

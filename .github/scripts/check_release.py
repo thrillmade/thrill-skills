@@ -29,6 +29,16 @@ first-parent line that is also on dev's first-parent line.
 
 Exits 0 only when that holds. Anything it cannot find out is a failure. Needs
 git, gh, and a full clone whose `origin` is this repository.
+
+Known limits. Each needs an unusual step, and the pull request's own list of
+changes still shows the difference.
+
+- A `Takes main <id>` line covers every file in that commit. It still counts
+  after its commit is reverted on dev, or when it comes from a side branch merged
+  with `-s ours`.
+- A line that main removed and dev had moved counts as already inside.
+- A branch cut from main with dev's files copied over it isn't a promotion by
+  rule 1, so it isn't checked as one.
 """
 
 from __future__ import annotations
