@@ -5,7 +5,7 @@
 **Alternatives considered:** Have the check add up the rows since the base: more code for something that happens once a release
 
 **Implications:**
-- 4 skills get 1 row each for this release, and each adds up rows that were already reviewed
+- 4 skills get 1 row each for this release, for cuts that were already reviewed
 
 ---
 
