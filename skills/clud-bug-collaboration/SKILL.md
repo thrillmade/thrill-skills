@@ -1,6 +1,6 @@
 ---
-version: "2.0.0"
-digest: "c1f8cae6a92d"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
+version: "2.0.1"
+digest: "2278b99ecbf2"  # is your copy current? github.com/thrillmade/thrill-skills/blob/main/docs/skill-versions.json
 origin: "https://github.com/thrillmade/thrill-skills"
 name: clud-bug-collaboration
 description: |
@@ -42,21 +42,22 @@ Switch a repository on only when a person asks. Follow [the first run](https://g
 
 ## What has to be in place
 
-- **On the machine:** the tools [the first run](https://github.com/thrillmade/clud-bug#a-first-run) lists, an agent named `reviewer`, and [the hooks](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md#hooks) in the person's own Claude settings.
+- **On the machine:** what the first run lists, an agent named `reviewer`, and [the hooks](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md#hooks), in managed settings or the person's own.
 - **In the repository:** a GitHub remote named `origin`, a landing branch that isn't `main` or `master`, and the settings file on that branch.
 
-Check the hooks before the first review. This prints both names, `before-command` and `agent-finished`:
+Before the first review, check that this prints `before-command` and `agent-finished`:
 
 ```bash
-grep -o 'clud-bug hook [a-z-]*' ~/.claude/settings.json
+grep -hos 'clud-bug hook [a-z-]*' ~/.claude/settings.json
+grep -rhos --include='*.json' 'clud-bug hook [a-z-]*' /etc/claude-code '/Library/Application Support/ClaudeCode'
 ```
 
-If something is missing, ask the person to add it. Don't edit their settings yourself.
+Ask the person to add what's missing. `clud-bug lock` (2.1.0 or later) sets up the hooks. Don't edit their settings yourself.
 
 ## From the commit to the landing
 
 1. **Finish first.** Work on a branch cut from the landing branch. Run the project's own checks, and write down why if it keeps [decision files](../logmind/SKILL.md). Then commit. A review covers 1 commit: it misses files you haven't committed, and a later commit needs a look of its own.
-2. **Print the briefs:** `clud-bug review HEAD`. You get 1, for Beetle, or 2 when the change is risky, with Wasp looking only at the risk. The settings name risky paths. When the work is risky in a way they don't name, say so: `clud-bug review HEAD --second "saved data"`. [orchestrating-agent-delegation](../orchestrating-agent-delegation/SKILL.md) says which work takes 2.
+2. **Print the briefs:** `clud-bug review HEAD`. You get 1, for Beetle, or 2 when the change is risky, with Wasp looking only at the risk. The settings name risky paths. When the work is risky in a way they don't name, say so: `clud-bug review HEAD --second "saved data"`. `orchestrating-agent-delegation` says which work takes 2.
 3. **Send each brief whole, to its own new `reviewer` agent.** Paste it all, from the line that starts `[clud-bug review cb-` to the end of its answer format. Never use an agent that built any of the work, or 1 agent for both briefs.
 4. **Fix in 1 pass.** Open the file behind each finding before you believe it. Fix everything you mean to fix, run the checks again, and commit. If nothing blocked and you change nothing, go to step 6. If a blocking finding is wrong, take step 5 without a new commit: the reviewer can answer that it isn't real.
 5. **Get 1 look at the fix:** `clud-bug review HEAD --after <review number>`, with the number from the first brief. Send it to the agent that did the first review, or to a new one. If it prints 2 briefs, use 2 agents. Then stop, even if something still blocks: tell the person.
@@ -85,7 +86,7 @@ It gives every reason at once, each with a `Next:` command. A commit named there
 
 - **Letting a blocking finding through.** `--owner` takes the person's own words, and lets through every blocking finding still open, not only the one they mention. Show them each one and let them decide. Never write those words yourself.
 - **Merging into `main` or `master`,** and any merge with GitHub's own button. `land` refuses `main`, but the hook doesn't stop a push there, so nothing will catch you.
-- **The settings file.** Only a person decides any change to it. [Moving the landing branch](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md#moving-the-landing-branch) is a person's job too.
+- **The settings file and the hooks.** Only a person decides to change them or [move the landing branch](https://github.com/thrillmade/clud-bug/blob/main/docs/review-record.md#moving-the-landing-branch).
 
 When the hook stops a command, don't look for another route to the same merge. If it says it can't tell the branch or the folder, write both out without variables.
 
