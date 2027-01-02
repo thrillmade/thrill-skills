@@ -164,7 +164,11 @@ ancestry only (`git merge -s ours`), which **throws away, without a word, anythi
 
    ```bash
    git fetch origin && git rev-parse origin/dev               # the frozen commit
+   python3 .github/scripts/check_prose_retention.py --base origin/main --head origin/dev
    ```
+
+   The second command adds up every cut since the last release, so it can ask for rows that no
+   single pull request needed. Land those on `dev` first, then freeze again.
 
 3. Cut the branch from that commit, take `main` in, and rebuild the version index:
 
